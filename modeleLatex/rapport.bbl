@@ -1,0 +1,11 @@
+\begin{thebibliography}{xx}
+
+\harvarditem{Doe}{2012}{doe}
+Doe, J.  \harvardyearleft 2012\harvardyearright , First and last latex example.
+\newblock from nowhere.
+
+\harvarditem[Olver et~al.]{Olver, Lozier, Boisvert \harvardand\ Clark}{2010}{nist10}
+Olver, F. W.~J., Lozier, D.~W., Boisvert, R.~F. \harvardand\ Clark, C.~W., eds  \harvardyearleft 2010\harvardyearright , {\em {NIST Handbook of Mathematical Functions}}, Cambridge University Press.
+\newline\harvardurl{http://dlmf.nist.gov/}
+
+\end{thebibliography}
