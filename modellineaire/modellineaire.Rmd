@@ -3,3 +3,17 @@
 df<-read.csv("data/ONISR-2018score.csv")
 ```
 
+```{r}
+# 1. Calcul du nombre total d'usagers impliqués par accident
+nb_total <- df$nb_tue + df$nb_hospitalise + df$nb_blesse + df$nb_indemne
+
+# 2. Création des 4 scores provisoires de sévérité
+df$score_absolu <- 10 * df$nb_tue + 3 * df$nb_hospitalise + 1 * df$nb_blesse
+df$score_norm   <- df$score_absolu / nb_total
+df$score_tues   <- 100 * df$nb_tue + 5 * df$nb_hospitalise + 1 * df$nb_blesse
+df$score_cout   <- (3.5 * df$nb_tue + 0.44 * df$nb_hospitalise + 0.018 * df$nb_blesse) / nb_total
+
+# Vérification rapide des moyennes et maximums
+summary(df[, c("score_absolu", "score_norm", "score_tues", "score_cout")])
+```
+
