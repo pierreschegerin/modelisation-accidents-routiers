@@ -2,7 +2,7 @@
 
 test
 
-test Karma
+test Karma_fr
 test 2
 test Taha
 
