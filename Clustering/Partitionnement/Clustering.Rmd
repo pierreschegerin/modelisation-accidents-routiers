@@ -1,55 +1,81 @@
 ---
-title: "projet maths"
+title: "Partition,nement"
 output: pdf_document
-date: "2026-12-07"
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-```
+#### Travail sur le partitionnement :
 
-## R Markdown
-
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
-summary(cars)
-```
-
-## Including Plots
-
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
-
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
-
-
+Chargeons nos données :
 
 ```{r}
-donne <- read.csv("./ONISR-2018.csv")
-
-score_de_severite <- donne$nb_blesse + donne$nb_tue + donne$nb_hospitalise
-
-score_de_severite_norm <-( score_de_severite-mean(score_de_severite))/sd(score_de_severite)
-
-
-score_sev_foc_mort <- donne$nb_blesse*1 + donne$nb_tue*3 + donne$nb_hospitalise*2
-
-score_sev_cout_soical <- (donne$nb_blesse*29000 + donne$nb_hospitalise*950000 +donne$nb_tue*5300000)/(530000+29000+950000)
-
-score_sev_soc_norm <- (score_sev_cout_soical - mean(score_sev_cout_soical))/sd(score_sev_cout_soical)
-
-var(score_sev_soc_norm)
-
+df <- read.csv("ONISR-2018.csv",stringsAsFactors = FALSE)
 ```
 
-
+Listons nos variables choisies et préparons les :
 
 ```{r}
-plot(score_de_severite_norm)
+#Nous allons utiliser une fonction de recodage par motif
+recode_pattern <- function(x, patterns, labels, default = "NR") {
+  out <- rep(default, length(x))
+  for (i in rev(seq_along(patterns))) {
+    idx <- !is.na(x) & grepl(patterns[i], x, ignore.case = TRUE)
+    out[idx] <- labels[i]
+  }
+  out
+}
 
+#On fait premièrement le regroupement
+#Premier : agglo ou non ?
+agg_clust = recode_pattern(
+  df$agg,
+  patterns = c("hors", "agglo"),
+  labels   = c("hors_agglo", "agglo")
+)
+#Deuxième : éclairage ou pas ou journée ?
+lum_clust <- recode_pattern(
+  df$lum,
+  patterns = c("plein jour",
+               "aube",
+               "nuit sans eclairage",
+               "nuit avec eclairage allume",
+               "nuit avec eclairage non allume"),
+  labels   = c("jour",
+               "crepuscule_aube",
+               "nuit_obscure",
+               "nuit_eclaire",
+               "nuit_obscure")
+)
+#Troisième, qualité de la visibilité :
+atm_clust <- recode_pattern(
+  df$atm,
+  patterns = c("normale", "pluie legere", "pluie forte",
+               "neige|grele", "brouillard|fumee",
+               "vent fort|tempete", "eblouissant",
+               "couvert", "autre", "non renseigne"),
+  labels   = c("normale", "pluie_legere", "pluie_forte",
+               "neige_grele", "brouillard",
+               "vent", "eblouissant",
+               "couvert", "autre", "autre")
+)
+#Type de route
+catr_clust <- recode_pattern(
+  df$catr,
+  patterns = c("autoroute", "nationale", "departementale",
+               "communale|parc|hors reseau|metropole|autre"),
+  labels   = c("autoroute", "nationale", "departementale", "autre_voie")
+)
+#La route est-elle pentue ou pas ?
+prof_clust <- recode_pattern(
+  df$prof,
+  patterns = c("plat", "pente", "sommet|bas"),
+  labels   = c("plat", "pente", "sommet_bas")
+)
+#Les mois :
+mois_clust <- as.integer(df$mois)
+#Que l'on intègre en fonction des saisons :
+saison_clust <- ifelse(mois_clust %in% c(12, 1, 2), "hiver",
+                 ifelse(mois_clust %in% c(3, 4, 5),  "printemps",
+                        ifelse(mois_clust %in% c(6, 7, 8),  "ete",
+                               ifelse(mois_clust %in% c(9, 10, 11), "automne", "NR"))))
+
+```
