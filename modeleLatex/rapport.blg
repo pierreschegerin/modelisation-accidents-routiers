@@ -1,46 +1,50 @@
-This is BibTeX, Version 0.99d (TeX Live 2025)
+This is BibTeX, Version 0.99d
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: rapport.aux
+Reallocating 'name_of_file' (item size: 1) to 5 items.
 The style file: agsm.bst
+Reallocating 'name_of_file' (item size: 1) to 4 items.
 Database file #1: Ref.bib
-You've used 2 entries,
+Warning--empty institution in Valor
+You've used 3 entries,
             2909 wiz_defined-function locations,
-            649 strings with 4952 characters,
-and the built_in function-call counts, 8229 in all, are:
-= -- 1342
-> -- 119
+            654 strings with 5451 characters,
+and the built_in function-call counts, 22770 in all, are:
+= -- 3788
+> -- 336
 < -- 0
-+ -- 643
-- -- 35
-* -- 700
-:= -- 1680
-add.period$ -- 3
-call.type$ -- 2
-change.case$ -- 27
-chr.to.int$ -- 2
-cite$ -- 2
-duplicate$ -- 25
-empty$ -- 49
-format.name$ -- 40
-if$ -- 1471
++ -- 1905
+- -- 105
+* -- 2044
+:= -- 4445
+add.period$ -- 4
+call.type$ -- 3
+change.case$ -- 42
+chr.to.int$ -- 3
+cite$ -- 4
+duplicate$ -- 36
+empty$ -- 71
+format.name$ -- 113
+if$ -- 4084
 int.to.chr$ -- 5
 int.to.str$ -- 0
 missing$ -- 1
-newline$ -- 11
-num.names$ -- 25
-pop$ -- 9
+newline$ -- 14
+num.names$ -- 36
+pop$ -- 13
 preamble$ -- 1
-purify$ -- 30
+purify$ -- 45
 quote$ -- 0
-skip$ -- 21
+skip$ -- 32
 stack$ -- 0
-substring$ -- 1879
+substring$ -- 5479
 swap$ -- 1
-text.length$ -- 28
+text.length$ -- 42
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 6
-warning$ -- 0
-while$ -- 42
+type$ -- 10
+warning$ -- 1
+while$ -- 63
 width$ -- 0
-write$ -- 30
+write$ -- 44
+(There was 1 warning)

@@ -1,10 +1,5 @@
 # Projet Math-Appli 1A – mon titre de projet
 
-test
-
-test Karma_fr
-test 2
-test Taha
 
 
 ## Table des matières
@@ -29,8 +24,7 @@ test Taha
 
 ## Étape 1 
 
-*à compléter*
-
+Construction des scores de sévérité
 ## Étape 2 
 
 *à compléter*
