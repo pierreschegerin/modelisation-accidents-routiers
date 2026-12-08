@@ -1,12 +1,79 @@
+---
+title: "projet maths"
+output: pdf_document
+date: "2026-12-07"
+---
 
-```{r}
-df<-read.csv("data/ONISR-2018score.csv")
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
 ```
 
-```{r}
-tail(names(df))
+## R Markdown
 
-mod1<- lm(df$score_absolu ~ df$agg + df$lum)
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+```{r}
+df<-read.csv("data/ONISR-2018score.csv",stringsAsFactors = TRUE)
+```
+
+
+**Définition des différents scores : **
+
+```{r}
+score_sev <- df$nb_blesse + df$nb_tue + df$nb_hospitalise
+
+score_sev_norm <-( score_sev-mean(score_sev))/sd(score_sev)
+
+
+score_sev_foc_mort <- df$nb_blesse*1 + df$nb_tue*3 + df$nb_hospitalise*2
+
+score_sev_cout_social <- (df$nb_blesse*26750 + df$nb_hospitalise*950000 +df$nb_tue*5300000)/(5300000+26750+950000)
+
+score_sev_soc_norm <- (score_sev_cout_social - mean(score_sev_cout_social))/sd(score_sev_cout_social)
+
+```
+
+
+**On lance un modèle contenant toutes les variables, pour selectionner les meilleures variables explicatives : **
+
+```{r}
+
+modc<-lm(score_sev ~ agg + lum + atm + col + plan + surf + prof + hrmn+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data=df)
+
+summary(modc)
+
+```
+**D'après le summary, les variables significatives (p-value < 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion et catr**
+
+
+```{r}
+
+#modèle linéaire avec les variables explicatives retenues
+mod1 <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+summary(mod1)
+#affichage de la matrice X et de sa dimension
+X<-model.matrix(mod1)
+head(X)
+dim(X)
+
+#resumé du modèle
 summary(mod1)
 ```
 
