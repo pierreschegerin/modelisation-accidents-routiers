@@ -25,27 +25,73 @@ score_sev_norm <-( score_sev-mean(score_sev))/sd(score_sev)
 
 score_sev_foc_mort <- df$nb_blesse*1 + df$nb_tue*14 + df$nb_hospitalise*2
 
-score_sev_cout_social <- (df$nb_blesse*26750 + df$nb_hospitalise*950000 +df$nb_tue*5300000)/(5300000+26750+950000)
+score_sev_cout_social <- (df$nb_blesse * 26750 + df$nb_hospitalise * 950000 
+                          + df$nb_tue * 5300000)/(5300000 + 26750 + 950000)
 
-score_sev_soc_norm <- (score_sev_cout_social - mean(score_sev_cout_social))/sd(score_sev_cout_social)
+score_sev_soc_norm <- (score_sev_cout_social - 
+                         mean(score_sev_cout_social))/sd(score_sev_cout_social)
 
 ```
 
-## Mise en place du modèle
+## Séléction des variables explicatives
 
-**On lance un modèle contenant toutes les variables, pour selectionner les meilleures variables explicatives :**
+**On lance un modèle contenant toutes les variables, pour selectionner les meilleures variables explicatives pour tous les scores :**
+
+**Score absolu :**
 
 ```{r}
 
 modc<-lm(score_sev ~ 
            agg + lum + atm + col + plan + surf + prof + hrmn + 
-           nb_moto + nb_velo + nb_voiture + nb_camion + catr + hrmn + int, data=df)
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
 
 summary(modc)
 
 ```
 
-**D'après le summary, les variables significatives (p-value \< 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion.**
+Pour le score absolu, les variables significatives (p-value \< 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion et catr.
+
+**Score normé :**
+
+```{r}
+
+modc<-lm(score_sev_norm ~ 
+           agg + lum + atm + col + plan + surf + prof + 
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+
+summary(modc)
+
+```
+
+Pour le score normé, les variables significatives (p-value \< 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion et catr.
+
+**Score focus mort :**
+
+```{r}
+
+modc<-lm(score_sev_foc_mort ~ 
+           agg + lum + atm + col + plan + surf + prof + 
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+
+summary(modc)
+
+```
+
+Pour le score focus mort, les variables significatives (p-value \< 5%) sont : agg, lum, atm, col, plan, surf, nb_moto, nb_velo, nb_voiture, nb_camion, catr et int.
+
+**Score coût sociétal normalisé :**
+
+```{r}
+
+modc<-lm(score_sev_cout_social ~ 
+           agg + lum + atm + col + plan + surf + prof + 
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+
+summary(modc)
+
+```
+
+Pour le score focus coût sociétal normalisé, les variables significatives (p-value \< 5%) sont : agg, lum, atm, col, plan, surf, nb_moto, nb_velo, nb_voiture, nb_camion, catr et int.
 
 **Vérification de l'absence de redondance entre les variables explicatives :**
 
@@ -56,9 +102,9 @@ chisq.test(table(df$agg, df$catr))
 
 ```
 
-Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable est très fort
+Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable est très fort, on n'utilisera donc pas catr.
 
-**Mise en place des modèles linéaires pour les 4 scores :**
+## Mise en place des modèles linéaires pour les 4 scores :
 
 ```{r}
 
@@ -66,9 +112,9 @@ mod_score <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camio
 
 mod_score_norme <- lm(score_sev_norm ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
 
-mod_score_foc_mort <- lm(score_sev_foc_mort ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
+mod_score_foc_mort <- lm(score_sev_foc_mort ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+atm+surf+int, data = df)
 
-mod_score_cout <- lm(score_sev_cout_social ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
+mod_score_cout <- lm(score_sev_cout_social ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+atm+surf+int, data = df)
 
 #resumé du modèle
 summary(mod_score)
@@ -78,34 +124,67 @@ summary(mod_score_cout)
 
 ```
 
-On obtient les coefficients de détemination suivants : - Pour le score absolu, $R^2=0.1166$ - Pour le score normalisé, $R^2=0.1166$ - Pour le score focus sur le nombre de tués, $R^2=0.1286$ - Pour le score du cout sociétal normalisé, $R^2=0.09305$
+On obtient les coefficients de détemination suivants : 
 
-## Affichage des matrices S, X, Beta et Epsilon :
+- Pour le score absolu, $R^2=0.1166$ 
 
-```{r}
-#affichage de la matrice X et de sa dimension
-X<-model.matrix(mod_score)
-head(X[, 1:6])
-dim(X)
+- Pour le score normalisé, $R^2=0.1166$ 
 
+- Pour le score focus sur le nombre de tués, $R^2=0.0856$ 
 
-```
+- Pour le score du cout sociétal normalisé, $R^2=0.09638$
+
+**Les scores absolu et normalisé obtiennent les R2 les plus élevés (11,7%)**
+
+Sur le modèle retenu, les principaux facteurs qui augmentent le nombre de victimes sont : 
+- la localisation hors agglomération (+0,151, liée à des vitesses plus élevées) 
+- les collisions multiples (+0,272) et frontales (+0,108) 
+- la conduite de nuit sans éclairage (+0,087). 
+
+À l'inverse, les routes rectilignes (-0,065) et les chocs arrière (-0,242) réduisent le score. 
+
+Enfin, nb_voiture augmente le score brut (+0,100) car une collision entre voitures implique davantage d'occupants au total qu'un accident impliquant un deux-roues (-0,165 pour les motos, -0,202 pour les vélos).
 
 ## Vérification hypothèses sur les résidus :
 
-1. Linéarité et centrage des erreurs ($E(\epsilon)=0$): 
-
-2. Homoscédasticité ($Var(\epsilon_i)=cste$):
-
-3. Normalité des erreurs ($$\epsilon \sim \mathcal{N}(0, \sigma^2 I_n)$$):
+**1. Linéarité et centrage des erreurs** ($E(\epsilon)=0$):
 
 ```{r}
-plot(mod_score_foc_mort)
-
+res <- residuals(mod_score)
+mean(res)
+summary(res)
 ```
 
-4. Indépendance des observations et absence de colinéarité :
+La distribution est extrêmement asymétrique à droite à cause des accidents mortels.
+La normalité des résidus 
+
+
+**2. Homoscédasticité** ($Var(\epsilon_i)=cste$):
 
 ```{r}
-vif(mod_score_foc_mort)
+pred <- fitted(mod_score)
+
+# Variance des erreurs pour les accidents prédits peu graves vs plus graves
+var(res[pred < median(pred)])
+var(res[pred >= median(pred)])
 ```
+Hypothèse non validée, plus les accidents sont graves, plus les paramètre deviennent difficiles à prédir.
+
+**3. Normalité des erreurs** ($\epsilon \sim \mathcal{N}(0, \sigma^2 I_n)$):
+
+```{r}
+sigma <- summary(mod_score)$sigma
+mean(abs(res) <= 2 * sigma) 
+```
+
+Bien que 95,7 % des résidus soient compris dans $[-2\sigma, +2\sigma]$, l'asymétrie très marquée de la distribution (médiane à $-0,18$ contre un maximum à $+35,34$) montre que l'hypothèse de normalité n'est pas strictement vérifiée. Toutefois, grâce au grand nombre d'observations ($n = 56\,496$), l'estimateur des moindres carrés reste convergent et interprétable.
+
+**4. Indépendance des observations et absence de colinéarité :**
+
+```{r}
+vif(mod_score)
+```
+
+Tous les GVIF sont inférieurs à 2 ce qui valide l'indépendance entre les variables 
+
+Toutes les valeurs ajustées $\text{GVIF}^{1/(2\cdot\text{Df})}$ sont inférieures à $1,67$ (bien sous le seuil de $2,5$), ce qui valide l'absence de multicolinéarité entre les variables explicatives.
