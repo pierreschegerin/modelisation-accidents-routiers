@@ -1,40 +1,18 @@
 ---
-title: "projet maths"
+title: "Projet de Maths Appliquées"
 output: pdf_document
-date: "2026-12-07"
+date: "2026-12-08"
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
-## R Markdown
-
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
-summary(cars)
-```
-
-## Including Plots
-
-You can also embed plots, for example:
-
-```{r pressure, echo=FALSE}
-plot(pressure)
-```
-
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
-
-
 ```{r}
 df<-read.csv("data/ONISR-2018score.csv",stringsAsFactors = TRUE)
 ```
 
-
-**Définition des différents scores : **
+**Définition des différents scores :**
 
 ```{r}
 score_sev <- df$nb_blesse + df$nb_tue + df$nb_hospitalise
@@ -50,8 +28,7 @@ score_sev_soc_norm <- (score_sev_cout_social - mean(score_sev_cout_social))/sd(s
 
 ```
 
-
-**On lance un modèle contenant toutes les variables, pour selectionner les meilleures variables explicatives : **
+**On lance un modèle contenant toutes les variables, pour selectionner les meilleures variables explicatives :**
 
 ```{r}
 
@@ -60,20 +37,28 @@ modc<-lm(score_sev ~ agg + lum + atm + col + plan + surf + prof + hrmn+nb_moto+n
 summary(modc)
 
 ```
-**D'après le summary, les variables significatives (p-value < 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion et catr**
 
+**D'après le summary, les variables significatives (p-value \< 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion et catr**
 
 ```{r}
 
-#modèle linéaire avec les variables explicatives retenues
-mod1 <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
-summary(mod1)
+#modèle linéaire avec les variables explicatives retenues pour les 4 scores différents
+
+mod_score <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+
+mod_score_norme <- lm(score_sev_norm ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+
+mod_score_foc_mort <- lm(score_sev_foc_mort ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+
+mod_score_cout <- lm(score_sev_cout_social ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+
 #affichage de la matrice X et de sa dimension
-X<-model.matrix(mod1)
+X<-model.matrix(mod_score)
 head(X)
 dim(X)
 
 #resumé du modèle
-summary(mod1)
+summary(mod_score)
 ```
 
+**Affichage des matrices R, S et beta : **
