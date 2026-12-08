@@ -9,10 +9,13 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ```{r}
+
+library(car)
+
 df<-read.csv("data/ONISR-2018score.csv",stringsAsFactors = TRUE)
 ```
 
-**Définition des différents scores :**
+## Définition des différents scores :
 
 ```{r}
 score_sev <- df$nb_blesse + df$nb_tue + df$nb_hospitalise
@@ -20,7 +23,7 @@ score_sev <- df$nb_blesse + df$nb_tue + df$nb_hospitalise
 score_sev_norm <-( score_sev-mean(score_sev))/sd(score_sev)
 
 
-score_sev_foc_mort <- df$nb_blesse*1 + df$nb_tue*3 + df$nb_hospitalise*2
+score_sev_foc_mort <- df$nb_blesse*1 + df$nb_tue*14 + df$nb_hospitalise*2
 
 score_sev_cout_social <- (df$nb_blesse*26750 + df$nb_hospitalise*950000 +df$nb_tue*5300000)/(5300000+26750+950000)
 
@@ -28,37 +31,81 @@ score_sev_soc_norm <- (score_sev_cout_social - mean(score_sev_cout_social))/sd(s
 
 ```
 
+## Mise en place du modèle
+
 **On lance un modèle contenant toutes les variables, pour selectionner les meilleures variables explicatives :**
 
 ```{r}
 
-modc<-lm(score_sev ~ agg + lum + atm + col + plan + surf + prof + hrmn+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data=df)
+modc<-lm(score_sev ~ 
+           agg + lum + atm + col + plan + surf + prof + hrmn + 
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + hrmn + int, data=df)
 
 summary(modc)
 
 ```
 
-**D'après le summary, les variables significatives (p-value \< 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion et catr**
+**D'après le summary, les variables significatives (p-value \< 5%) sont : agg, lum, col, plan, nb_moto, nb_velo, nb_voiture, nb_camion.**
+
+**Vérification de l'absence de redondance entre les variables explicatives :**
+
+On fait un test du Chi 2 pour vérifier ça :
+
+```{r}
+chisq.test(table(df$agg, df$catr))
+
+```
+
+Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable est très fort
+
+**Mise en place des modèles linéaires pour les 4 scores :**
 
 ```{r}
 
-#modèle linéaire avec les variables explicatives retenues pour les 4 scores différents
+mod_score <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
 
-mod_score <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+mod_score_norme <- lm(score_sev_norm ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
 
-mod_score_norme <- lm(score_sev_norm ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
+mod_score_foc_mort <- lm(score_sev_foc_mort ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
 
-mod_score_foc_mort <- lm(score_sev_foc_mort ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
-
-mod_score_cout <- lm(score_sev_cout_social ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+catr, data = df)
-
-#affichage de la matrice X et de sa dimension
-X<-model.matrix(mod_score)
-head(X)
-dim(X)
+mod_score_cout <- lm(score_sev_cout_social ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
 
 #resumé du modèle
 summary(mod_score)
+summary(mod_score_norme)
+summary(mod_score_foc_mort)
+summary(mod_score_cout)
+
 ```
 
-**Affichage des matrices R, S et beta : **
+On obtient les coefficients de détemination suivants : - Pour le score absolu, $R^2=0.1166$ - Pour le score normalisé, $R^2=0.1166$ - Pour le score focus sur le nombre de tués, $R^2=0.1286$ - Pour le score du cout sociétal normalisé, $R^2=0.09305$
+
+## Affichage des matrices S, X, Beta et Epsilon :
+
+```{r}
+#affichage de la matrice X et de sa dimension
+X<-model.matrix(mod_score)
+head(X[, 1:6])
+dim(X)
+
+
+```
+
+## Vérification hypothèses sur les résidus :
+
+1. Linéarité et centrage des erreurs ($E(\epsilon)=0$): 
+
+2. Homoscédasticité ($Var(\epsilon_i)=cste$):
+
+3. Normalité des erreurs ($$\epsilon \sim \mathcal{N}(0, \sigma^2 I_n)$$):
+
+```{r}
+plot(mod_score_foc_mort)
+
+```
+
+4. Indépendance des observations et absence de colinéarité :
+
+```{r}
+vif(mod_score_foc_mort)
+```
