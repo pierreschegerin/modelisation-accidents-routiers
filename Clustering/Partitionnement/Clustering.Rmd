@@ -79,3 +79,17 @@ saison_clust <- ifelse(mois_clust %in% c(12, 1, 2), "hiver",
                                ifelse(mois_clust %in% c(9, 10, 11), "automne", "NR"))))
 
 ```
+
+On va désormais l'assembler dans un sous-ensemble complet et changer la classe des variables en facteurs :
+
+```{r}
+
+keep <- complete.cases("agg_clust", "lum_clust", "atm_clust", "catr_clust", "prof_clust", "saison_clust")
+cluster <- df[keep, ]
+
+for (v in keep) {
+  cluster[[v]] <- as.factor(cluster[[v]])
+}
+
+cat("Accidents conservés :", nrow(cluster), "sur", nrow(df), "\n")
+```
