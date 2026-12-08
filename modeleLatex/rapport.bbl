@@ -1,8 +1,18 @@
 \begin{thebibliography}{xx}
 
+\harvarditem{{\em Bilan 2021 de la sécurité routière}}{n.d.}{Onisr2021}
+{\em Bilan 2021 de la sécurité routière}  \harvardyearleft
+  n.d.\harvardyearright , Technical report, Onisr.
+
 \harvarditem{Doe}{2012}{doe}
 Doe, J.  \harvardyearleft 2012\harvardyearright , First and last latex example.
 \newblock from nowhere.
+
+\harvarditem[Large et~al.]{Large, Carnis, Mignot \harvardand\
+  Martin}{2018}{M-Vasem}
+Large, M., Carnis, L., Mignot, D. \harvardand\ Martin, J.-L.  \harvardyearleft
+  2018\harvardyearright , Vasem valorisation socio-economique de la morbidité
+  routière, Technical report, Université Gustave Eiffel.
 
 \harvarditem[Olver et~al.]{Olver, Lozier, Boisvert \harvardand\
   Clark}{2010}{nist10}
@@ -17,8 +27,8 @@ Schoeters, A., Large, M., Koning, M., Carnis, L., Daniels, S., Mignot, D.,
   Urmeew, R., Wijnen, W., Bijleveld, F. \harvardand\ Van~der Horst, M.
   \harvardyearleft 2021\harvardyearright , {Monetary Valuation of the
   Prevention of Road Fatalities and Serious Road Injuries: Results of the
-  {VALOR} Project}, institution = {Université Gustave Eiffel and Vias
+  {VALOR} Project}, Technical report, Université Gustave Eiffel and Vias
   Institute and Bundesanstalt für Straßenwesen (BASt) and Netherlands
-  Institute for Transport Policy Analysis (KiM)}, Technical report.
+  Institute for Transport Policy Analysis (KiM).
 
 \end{thebibliography}
