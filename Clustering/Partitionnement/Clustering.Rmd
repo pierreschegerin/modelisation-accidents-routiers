@@ -83,13 +83,72 @@ saison_clust <- ifelse(mois_clust %in% c(12, 1, 2), "hiver",
 On va désormais l'assembler dans un sous-ensemble complet et changer la classe des variables en facteurs :
 
 ```{r}
+# Assemblage des variables
+cluster <- data.frame(
+  agg_clust,
+  lum_clust,
+  atm_clust,
+  catr_clust,
+  prof_clust,
+  saison_clust
+)
 
-keep <- complete.cases("agg_clust", "lum_clust", "atm_clust", "catr_clust", "prof_clust", "saison_clust")
-cluster <- df[keep, ]
+# Conversion en facteurs
+cluster[] <- lapply(cluster, as.factor)
 
-for (v in keep) {
-  cluster[[v]] <- as.factor(cluster[[v]])
-}
+# Suppression des lignes incomplètes
+keep <- complete.cases(cluster)
+cluster <- cluster[keep, , drop = FALSE]
 
-cat("Accidents conservés :", nrow(cluster), "sur", nrow(df), "\n")
+cat("Accidents conservés :", nrow(cluster),
+    "sur", nrow(df), "\n")
 ```
+
+Préparation de la méthode de k-means par méthode du one-hot :
+
+```{r}
+# Encodage One-Hot
+X_list <- lapply(names(cluster), function(v) {
+  
+  m <- model.matrix(
+    ~ . - 1,
+    data = cluster[v]
+  )
+  
+  colnames(m) <- paste0(v, "_", levels(cluster[[v]]))
+  
+  m / sqrt(2)
+})
+
+# Assemblage des matrices
+X <- do.call(cbind, X_list)
+```
+
+Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode du coude :
+
+```{r}
+set.seed(42)
+
+# Exemple avec K = 2 à 12
+k_values <- 2:12
+
+models <- lapply(k_values, function(k) {
+  kmeans(X, centers = k, nstart = 20)
+})
+
+sse <- sapply(models, function(m) m$tot.withinss)
+```
+
+Que nous pouvons visualiser par ce schéma :
+
+```{r}
+plot(k_values, sse,
+     type = "b",
+     xlab = "Nombre de clusters K",
+     ylab = "SSE",
+     main = "Méthode du coude")
+```
+
+Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ , ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
+
+Je vais choisir pour la suite de manière arbitraire cinq cluster. Nous nous reservons l'habilité de changer par la suite cette valeur si il nous semble plus intéressant de la changer.
