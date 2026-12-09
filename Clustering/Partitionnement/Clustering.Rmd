@@ -160,3 +160,37 @@ plot(k_values, sse,
 Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ (notamment visible en augmentant le nombre de cluster maximal), ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
 
 Je vais choisir pour la suite de manière arbitraire cinq cluster. Nous nous reservons l'habilité de changer par la suite cette valeur si il nous semble plus intéressant de la changer.
+
+### Continuation de l'étude :
+
+Nous allons désormais procéder à la suite de l'étude qui va consister à lancer les algorithmes de k-means.
+
+```{r}
+set.seed(42)
+k <- 5
+km <- kmeans(X, centers = k, nstart = 50)
+cluster$cluster <- km$cluster
+
+print(table(cluster$cluster))
+print(round(km$size / nrow(X), 3))
+```
+
+On remarque que la taille des clusters varie beaucoup mais reste de taille suffisamment importante pour que son étude soit justifier. Nous allons garder donc (pour l'instant k= 5).
+
+```{r}
+vars <- setdiff(names(cluster), "cluster")
+
+for (cid in sort(unique(cluster$cluster))) {
+  sub <- cluster[cluster$cluster == cid, , drop = FALSE]
+  pct_glob <- round(100 * nrow(sub) / nrow(cluster), 1)
+  
+  cat(sprintf("=== CLUSTER %s : %d accidents (%.1f%%) ===\n", cid, nrow(sub), pct_glob))
+  for (v in vars) {
+    tab <- sort(table(sub[[v]]), decreasing = TRUE)
+    pct_mod <- round(100 * tab[1] / nrow(sub), 1)
+    cat(sprintf("  - %-14s : %s (%.1f%%)\n", v, names(tab)[1], pct_mod))
+  }
+  cat("\n")
+}
+
+```
