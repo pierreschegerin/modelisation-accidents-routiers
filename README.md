@@ -7,18 +7,23 @@
 *à compléter*
 
 - [Arborescence du projet](#arborescence-du-projet)  
-- [Étape 1 : ???](#étape-1)  
+- [Étape 1 : Score de sévérité](#étape-1)  
 - [Étape 2 : ???](#étape-2)
 
 
 
 ## Arborescence du projet
 
-*à compléter*
-
-- `modeleLatex/` : modèle de fichiers latex et bibtex pour le rapport
-
-- `README.md` : ce fichier  
+- `Clustering/Partitionnement/` : à compléter (Nicolas)
+- `modeleLatex/` : modèle de fichiers LaTeX et BibTeX pour le rapport
+- `modellineaire/` : à décrire (Pierre)
+- `.gitignore` : liste des fichiers et dossiers ignorés par Git
+- `Fiche_contribution.md` : fiche de suivi des contributions du groupe
+- `README.md` : ce fichier
+- `S18.md` : fichier consigne
+- `Scores de sévérité.Rmd` : code R Markdown pour le calcul des scores de sévérité
+- `Scores-de-sévérité.pdf` : export PDF des résultats sur les scores de sévérité
+- `
 
 
 
