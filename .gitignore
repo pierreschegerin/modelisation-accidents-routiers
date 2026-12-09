@@ -9,3 +9,8 @@
 *.out
 *.gz
 *.Rproj
+*.toc
+*.fls
+.Rhistory
+.RData
+.Ruserdata
