@@ -12,7 +12,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 library(car)
 
-df<-read.csv("data/ONISR-2018.csv",stringsAsFactors = TRUE)
+df<-read.csv("data/ONISR-2018_clean.csv",stringsAsFactors = TRUE)
 
 ```
 

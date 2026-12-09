@@ -104,6 +104,6 @@ colSums(is.na(df_impute[, c("agg", "lum", "atm", "col", "plan", "surf", "prof",
 L'imputation par le mode ("rectiligne" pour plan, "plat" pour prof) concentre légèrement la masse sur la modalité majoritaire (environ $+0,4\,\%$ sur la proportion de routes rectilignes) et sous-estime marginalement la variance de ces deux variables. Toutefois, au vu du très faible taux de manquants ($< 2,3\,\%$), l'impact sur les estimateurs $\hat{\beta}$ et le $R^2$ est négligeable, tout en permettant de conserver $100\,\%$ de l'échantillon ($n = 57\,783$). 
 
 ```{r}
-write.csv(df_impute, "data/ONISR-2018score_clean.csv", row.names = FALSE)
+write.csv(df_impute, "data/ONISR-2018_clean.csv", row.names = FALSE)
 ```
 
