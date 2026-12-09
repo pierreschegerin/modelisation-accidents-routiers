@@ -12,25 +12,22 @@ knitr::opts_chunk$set(echo = TRUE)
 
 library(car)
 
-#dfscore contient le nombre de tués, blessés et hospitalisés pour calculer les scores
-dfscore<-read.csv("data/ONISR-2018.csv",stringsAsFactors = TRUE)
-
-df<-read.csv("data/ONISR-2018mod.csv",stringsAsFactors = TRUE)
+df<-read.csv("data/ONISR-2018.csv",stringsAsFactors = TRUE)
 
 ```
 
 ## Définition des différents scores :
 
 ```{r}
-score_sev <- dfscore$nb_blesse + dfscore$nb_tue + dfscore$nb_hospitalise
+score_sev <- df$nb_blesse + df$nb_tue + df$nb_hospitalise
 
 score_sev_norm <-(score_sev-mean(score_sev))/sd(score_sev)
 
 
-score_sev_foc_mort <- dfscore$nb_blesse*1 + dfscore$nb_tue*14 + dfscore$nb_hospitalise*2
+score_sev_foc_mort <- df$nb_blesse*1 + df$nb_tue*14 + df$nb_hospitalise*2
 
-score_sev_cout_social <- (dfscore$nb_blesse * 26750 + dfscore$nb_hospitalise * 950000 
-                          + dfscore$nb_tue * 5300000)/(5300000 + 26750 + 950000)
+score_sev_cout_social <- (df$nb_blesse * 26750 + df$nb_hospitalise * 950000 
+                          + df$nb_tue * 5300000)/(5300000 + 26750 + 950000)
 
 score_sev_soc_norm <- (score_sev_cout_social - 
                          mean(score_sev_cout_social))/sd(score_sev_cout_social)
@@ -47,7 +44,7 @@ score_sev_soc_norm <- (score_sev_cout_social -
 
 modc<-lm(score_sev ~ 
            agg + lum + atm + col + plan + surf + prof + hrmn + 
-           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int + circ +nbv, data=df)
 
 summary(modc)
 
@@ -61,7 +58,8 @@ Pour le score absolu, les variables significatives (p-value \< 5%) sont : agg, l
 
 modc<-lm(score_sev_norm ~ 
            agg + lum + atm + col + plan + surf + prof + 
-           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int + circ + nbv, data=df)
+
 
 summary(modc)
 
@@ -75,7 +73,7 @@ Pour le score normé, les variables significatives (p-value \< 5%) sont : agg, l
 
 modc<-lm(score_sev_foc_mort ~ 
            agg + lum + atm + col + plan + surf + prof + 
-           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int + circ + nbv, data=df)
 
 summary(modc)
 
@@ -89,7 +87,7 @@ Pour le score focus mort, les variables significatives (p-value \< 5%) sont : ag
 
 modc<-lm(score_sev_cout_social ~ 
            agg + lum + atm + col + plan + surf + prof + 
-           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int, data=df)
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int + circ + nbv, data=df)
 
 summary(modc)
 

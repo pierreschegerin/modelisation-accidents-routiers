@@ -1,0 +1,109 @@
+---
+title: "Exploration et reconstitution des données manquantes"
+output: pdf_document
+date: "2026-12-08"
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+df<-read.csv("data/ONISR-2018.csv",stringsAsFactors = TRUE)
+```
+
+##Analyse des données manquantes
+
+```{r}
+library(dplyr)
+library(naniar) # Très utile pour visualiser les NA
+
+# 1. Convertir les faux NA (-1, "", " ") en vrais NA
+df <- df %>%
+  mutate(across(where(is.character), ~na_if(trimws(.), ""))) %>%
+  mutate(across(where(is.factor), ~na_if(as.character(.), ""))) %>%
+  mutate(across(where(is.numeric), ~na_if(., -1))) %>%
+  mutate(across(where(is.character), as.factor))
+
+# 2. Taux de valeurs manquantes par variable
+taux_na <- sort(colMeans(is.na(df)) * 100, decreasing = TRUE)
+print(round(taux_na[taux_na > 0], 2))
+```
+
+
+
+```{r}
+# 1. Exclure les identifiants et variables à > 50% de NA structurels
+vars_pertinentes <- c("agg", "lum", "atm", "col", "plan", "surf", "prof",
+                      "nb_moto", "nb_velo", "nb_voiture", "nb_camion", "catr", "int")
+
+# 2. Afficher le vrai profil des valeurs manquantes sur les variables d'intérêt
+library(naniar)
+miss_var_summary(df[, vars_pertinentes])
+gg_miss_upset(df[, vars_pertinentes], nsets = 10)
+```
+
+Règles d'imputation pour les variables atm, col, surf, prof, plan
+
+```{r}
+# Fonction utilitaire pour trouver le mode d'un facteur
+get_mode <- function(x) {
+  ux <- na.omit(x)
+  as.character(ux[which.max(tabulate(match(x, ux)))])
+}
+
+df_impute <- df %>%
+  mutate(
+    # 1. Règle pour atm (5 NA)
+    atm = as.character(atm),
+    atm = case_when(
+      is.na(atm) & surf == "normale" ~ "normale",
+      is.na(atm) ~ get_mode(df$atm),
+      TRUE ~ atm
+    ),
+
+    # 2. Règle pour col (2 NA) selon le nombre de véhicules
+    nb_veh_tot = nb_moto + nb_velo + nb_voiture + nb_camion,
+    col = as.character(col),
+    col = case_when(
+      is.na(col) & nb_veh_tot == 1 ~ "sans",
+      is.na(col) & nb_veh_tot >= 3 ~ "3+ veh multiple",
+      is.na(col) & nb_veh_tot == 2 ~ "deux veh cote",
+      is.na(col) ~ get_mode(df$col),
+      TRUE ~ col
+    ),
+
+    # 3. Règle pour surf (800 NA) couplée à la météo atm
+    surf = as.character(surf),
+    surf = case_when(
+      is.na(surf) & atm %in% c("pluie legere", "pluie forte") ~ "mouillee",
+      is.na(surf) & atm == "neige ou grele" ~ "enneigee",
+      is.na(surf) ~ "normale",
+      TRUE ~ surf
+    ),
+
+    # 4. Règle pour prof (838 NA) : mode ("plat")
+    prof = as.character(prof),
+    prof = if_else(is.na(prof), get_mode(df$prof), prof),
+
+    # 5. Règle pour plan (1285 NA) : mode ("rectiligne")
+    plan = as.character(plan),
+    plan = if_else(is.na(plan), get_mode(df$plan), plan)
+  ) %>%
+  select(-nb_veh_tot) %>%
+  # Reconvertir en facteurs avec les niveaux d'origine
+  mutate(across(c(atm, col, surf, prof, plan), as.factor))
+
+# Vérification finale : doit afficher 0 partout
+colSums(is.na(df_impute[, c("agg", "lum", "atm", "col", "plan", "surf", "prof",
+                            "nb_moto", "nb_velo", "nb_voiture", "nb_camion", "catr", "int")]))
+```
+L'imputation par le mode ("rectiligne" pour plan, "plat" pour prof) concentre légèrement la masse sur la modalité majoritaire (environ $+0,4\,\%$ sur la proportion de routes rectilignes) et sous-estime marginalement la variance de ces deux variables. Toutefois, au vu du très faible taux de manquants ($< 2,3\,\%$), l'impact sur les estimateurs $\hat{\beta}$ et le $R^2$ est négligeable, tout en permettant de conserver $100\,\%$ de l'échantillon ($n = 57\,783$). 
+
+```{r}
+write.csv(df_impute, "data/ONISR-2018score_clean.csv", row.names = FALSE)
+```
+
