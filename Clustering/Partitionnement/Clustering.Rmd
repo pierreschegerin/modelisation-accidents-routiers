@@ -9,6 +9,7 @@ Chargeons nos données :
 
 ```{r}
 df <- read.csv("ONISR-2018.csv",stringsAsFactors = FALSE, na.strings = c("", "NA"))
+id_ligne <- seq_len(nrow(df))
 ```
 
 Listons nos variables choisies et préparons les :
@@ -23,7 +24,7 @@ recode_pattern <- function(x, patterns, labels, default = "NR") {
   }
   out
 }
-
+#Rappel : nos données sont sans accents
 #On fait premièrement le regroupement
 #Premier : agglo ou non ?
 agg_clust = recode_pattern(
@@ -55,7 +56,7 @@ atm_clust <- recode_pattern(
   labels   = c("normale", "pluie_legere", "pluie_forte",
                "neige_grele", "brouillard",
                "vent", "eblouissant",
-               "couvert", "autre", "autre")
+               "couvert", "autre", "NR")
 )
 #Type de route
 catr_clust <- recode_pattern(
@@ -84,52 +85,99 @@ On va désormais l'assembler dans un sous-ensemble complet et changer la classe 
 
 ```{r}
 # Assemblage des variables
-cluster <- data.frame(
+cluster_vars <- data.frame(
   agg_clust,
   lum_clust,
   atm_clust,
   catr_clust,
   prof_clust,
-  saison_clust, 
+  saison_clust,
   stringsAsFactors = FALSE
 )
 
-# Conversion en facteurs
-cluster[] <- lapply(cluster, as.factor)
-#Suppression des NA (devrait servir à rien)
-cluster <- cluster[complete.cases(cluster), , drop = FALSE]
-#Suppression de NR si drop_nr == TRUE
-drop_nr <- TRUE
-if (drop_nr) {
-  no_nr <- apply(cluster, 1, function(row) !any(row == "NR"))
-  cluster <- cluster[no_nr, , drop = FALSE]
-}
+# Création du tableau principal avec les identifiants
+cluster_data <- data.frame(
+  id_ligne = id_ligne,
+  cluster_vars
+)
+
+# Conversion des variables en facteurs
+vars_clust <- names(cluster_vars)
+
+cluster_data[vars_clust] <- lapply(
+  cluster_data[vars_clust],
+  factor
+)
 
 # Suppression des lignes incomplètes
-# Conversion en facteurs et suppression des niveaux vides
-cluster[] <- lapply(cluster, function(col) droplevels(factor(col)))
+cluster_data <- cluster_data[
+  complete.cases(cluster_data),
+  ,
+  drop = FALSE
+]
 
-cat("Accidents conservés :", nrow(cluster), "sur", nrow(df), "\n")
+# Suppression éventuelle des NR
+drop_nr <- TRUE
+
+if (drop_nr) {
+  no_nr <- apply(
+    cluster_data[vars_clust],
+    1,
+    function(row) !any(row == "NR")
+  )
+  
+  cluster_data <- cluster_data[
+    no_nr,
+    ,
+    drop = FALSE
+  ]
+}
+
+# Suppression des niveaux inutilisés
+cluster_data[vars_clust] <- lapply(
+  cluster_data[vars_clust],
+  droplevels
+)
+
+# Informations sur le filtrage
+cat("Accidents initiaux :", nrow(df), "\n")
+cat("Accidents conservés :", nrow(cluster_data), "\n")
+cat("Accidents supprimés :", nrow(df) - nrow(cluster_data), "\n")
 ```
 
 Préparation de la méthode de k-means par méthode du one-hot :
 
 ```{r}
 # Encodage One-Hot
-X_list <- lapply(names(cluster), function(v) {
+X_list <- lapply(vars_clust, function(v) {
   
-  m <- model.matrix(
-    ~ . - 1,
-    data = cluster[v]
+  f <- droplevels(cluster_data[[v]])
+  
+  # Création de la matrice one-hot
+  m <- vapply(
+    levels(f),
+    function(mod) as.numeric(f == mod),
+    numeric(length(f))
   )
   
-  colnames(m) <- paste0(v, "_", levels(cluster[[v]]))
+  # Nommer les colonnes
+  colnames(m) <- paste0(v, "_", levels(f))
   
-  m / sqrt(2)
+  # Pondération : chaque variable a le même poids
+  m <- m / sqrt(2)
+  
+  return(m)
 })
+
+# Suppression des éventuelles matrices NULL
+X_list <- Filter(Negate(is.null), X_list)
 
 # Assemblage des matrices
 X <- do.call(cbind, X_list)
+
+# Vérifications
+dim(X)
+head(X)
 ```
 
 Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode du coude :
@@ -137,7 +185,8 @@ Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode
 ```{r}
 set.seed(42)
 
-# Exemple avec K = 2 à 12
+set.seed(42)
+
 k_values <- 2:12
 
 models <- lapply(k_values, function(k) {
@@ -150,11 +199,13 @@ sse <- sapply(models, function(m) m$tot.withinss)
 Que nous pouvons visualiser par ce schéma :
 
 ```{r}
-plot(k_values, sse,
-     type = "b",
-     xlab = "Nombre de clusters K",
-     ylab = "Somme erreur carré",
-     main = "Méthode du coude")
+plot(
+  k_values, sse,
+  type = "b",
+  xlab = "Nombre de clusters",
+  ylab = "Somme des carrés intra-clusters",
+  main = "Méthode du coude"
+)
 ```
 
 Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ (notamment visible en augmentant le nombre de cluster maximal), ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
@@ -167,30 +218,59 @@ Nous allons désormais procéder à la suite de l'étude qui va consister à lan
 
 ```{r}
 set.seed(42)
-k <- 5
-km <- kmeans(X, centers = k, nstart = 50)
-cluster$cluster <- km$cluster
 
-print(table(cluster$cluster))
-print(round(km$size / nrow(X), 3))
+k <- 5
+
+km <- kmeans(X, centers = k, nstart = 50)
+
+# Ajout des résultats au tableau qui conserve les identifiants
+cluster_data$cluster <- km$cluster
+
+# Effectifs
+table(cluster_data$cluster)
+
+# Proportions
+round(km$size / nrow(X), 3)
 ```
 
 On remarque que la taille des clusters varie beaucoup mais reste de taille suffisamment importante pour que son étude soit justifier. Nous allons garder donc (pour l'instant k= 5).
 
 ```{r}
-vars <- setdiff(names(cluster), "cluster")
+vars <- vars_clust
 
-for (cid in sort(unique(cluster$cluster))) {
-  sub <- cluster[cluster$cluster == cid, , drop = FALSE]
-  pct_glob <- round(100 * nrow(sub) / nrow(cluster), 1)
+for (cid in sort(unique(cluster_data$cluster))) {
   
-  cat(sprintf("=== CLUSTER %s : %d accidents (%.1f%%) ===\n", cid, nrow(sub), pct_glob))
+  sub <- cluster_data[
+    cluster_data$cluster == cid,
+    vars,
+    drop = FALSE
+  ]
+  
+  pct_glob <- round(
+    100 * nrow(sub) / nrow(cluster_data),
+    1
+  )
+  
+  cat(sprintf(
+    "=== CLUSTER %s : %d accidents (%.1f%%) ===\n",
+    cid, nrow(sub), pct_glob
+  ))
+  
   for (v in vars) {
+    
     tab <- sort(table(sub[[v]]), decreasing = TRUE)
-    pct_mod <- round(100 * tab[1] / nrow(sub), 1)
-    cat(sprintf("  - %-14s : %s (%.1f%%)\n", v, names(tab)[1], pct_mod))
+    
+    pct_mod <- round(
+      100 * tab[1] / nrow(sub),
+      1
+    )
+    
+    cat(sprintf(
+      "  - %-14s : %s (%.1f%%)\n",
+      v, names(tab)[1], pct_mod
+    ))
   }
+  
   cat("\n")
 }
-
 ```
