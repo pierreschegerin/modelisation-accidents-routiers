@@ -146,7 +146,6 @@ $$
 $$
 
 
-
 \section{Construction des scores de sévérité} \label{Score_sévérité}
 Afin de pouvoir trouver un modèle statistique permettant de modéliser la sévérité d'un accident nous avons construit plusieurs scores de sévérité. Un score de sévérité absolu, le même score normalisé, un score prettant une attention plus particulière aux victimes tuées et enfin un quatrième score, normalisé, relatif aux coût socio économique.
 
@@ -160,10 +159,24 @@ Ainsi nous avons choisi d'attribuer un poids de 25 pour chaque personne tuée un
 \subsection{Score de sévérité lié aux cout socio économique}
 Enfin pour le dernier score en rapport avec le coût socio économique nous avions besoin d'estimer le coût pour chaque catégorie. Nous avions tout d'abbord pensé à prendre en compte uniquement le coût de la prise en charge des soins et nous avions fait le constat qu'une personne décédé à un cout inférieur à une personne hospitalisé. Constat validé par \cite{M-Vasem} qui évaluait à 2315 euros le cout d'un bléssé léger, 10546 euros le cout d'un bléssé grave et 5116 le cout d'une personne tuée sur la route en 2017. Mais le coût de l'hospitalisation seul ne peut pas correspondre aux coût socio économique total. Ainsi en se basant sur les travaux de \cite{Valor} nous avons pu trouvé la valeur de la vie statistique (VVS) qui était de $5,35$ millions d'euros, $830 000$ euros pour une personne hospitalisé et pour la valeur d'un bléssé nous avons pris $0.05 \% $ de la VVS ,comme recommande le \cite{Onisr2021} de l'Onisr, ce qui nous donne une valeur de 26750 euros. Ainsi nous avons pondéré le nombre de chaque catégorie par la valeur correspondante puis divisé le tout par la somme des $3$ coûts pour avoir un premier socre et nous l'avons ensuite normalisé comme nous l'avons fait pour le score absolu.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Exploration et reconstitution des données manquantes}
+
+\subsection{Informations sur la base ONISR}
 
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\section{Détermination du meilleur modèle linéaire pour prédire le score absolu}
 
+\subsection{Interprétation}
+
+ma super équation
+$$
+\int_0^1x^2dx=\frac13.
+$$
+\subsection{Interprétation}
 
 
 \section{Conclusions}\label{conclusions}
