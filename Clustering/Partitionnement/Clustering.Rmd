@@ -83,13 +83,35 @@ saison_clust <- ifelse(mois_clust %in% c(12, 1, 2), "hiver",
 On va désormais l'assembler dans un sous-ensemble complet et changer la classe des variables en facteurs :
 
 ```{r}
+# Assemblage des variables
+cluster <- data.frame(
+  agg_clust,
+  lum_clust,
+  atm_clust,
+  catr_clust,
+  prof_clust,
+  saison_clust
+)
 
-keep <- complete.cases("agg_clust", "lum_clust", "atm_clust", "catr_clust", "prof_clust", "saison_clust")
-cluster <- df[keep, ]
+# Conversion en facteurs
+cluster[] <- lapply(cluster, as.factor)
 
-for (v in keep) {
-  cluster[[v]] <- as.factor(cluster[[v]])
-}
+# Suppression des lignes incomplètes
+keep <- complete.cases(cluster)
+cluster <- cluster[keep, , drop = FALSE]
 
-cat("Accidents conservés :", nrow(cluster), "sur", nrow(df), "\n")
+cat("Accidents conservés :", nrow(cluster),
+    "sur", nrow(df), "\n")
+```
+
+Préparation de la méthode de k-means par méthode du one-hot :
+
+```{r}
+form <- as.formula(paste("~", paste(var_cat, collapse = " + "), "- 1"))
+X_list <- lapply(var_cat, function(v) {
+  m <- model.matrix(~ cluster[[v]] - 1)
+  colnames(m) <- paste0(v, "_", levels(cluster[[v]]))
+  m / sqrt(2)
+})
+X <- do.call(cbind, X_list)
 ```
