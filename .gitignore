@@ -14,4 +14,4 @@
 .Rhistory
 .RData
 .Ruserdata
-.fdb_latexmk
+*.fdb_latexmk
