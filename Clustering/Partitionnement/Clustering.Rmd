@@ -107,11 +107,48 @@ cat("Accidents conservés :", nrow(cluster),
 Préparation de la méthode de k-means par méthode du one-hot :
 
 ```{r}
-form <- as.formula(paste("~", paste(var_cat, collapse = " + "), "- 1"))
-X_list <- lapply(var_cat, function(v) {
-  m <- model.matrix(~ cluster[[v]] - 1)
+# Encodage One-Hot
+X_list <- lapply(names(cluster), function(v) {
+  
+  m <- model.matrix(
+    ~ . - 1,
+    data = cluster[v]
+  )
+  
   colnames(m) <- paste0(v, "_", levels(cluster[[v]]))
+  
   m / sqrt(2)
 })
+
+# Assemblage des matrices
 X <- do.call(cbind, X_list)
 ```
+
+Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode du coude :
+
+```{r}
+set.seed(42)
+
+# Exemple avec K = 2 à 12
+k_values <- 2:12
+
+models <- lapply(k_values, function(k) {
+  kmeans(X, centers = k, nstart = 20)
+})
+
+sse <- sapply(models, function(m) m$tot.withinss)
+```
+
+Que nous pouvons visualiser par ce schéma :
+
+```{r}
+plot(k_values, sse,
+     type = "b",
+     xlab = "Nombre de clusters K",
+     ylab = "SSE",
+     main = "Méthode du coude")
+```
+
+Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ , ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
+
+Je vais choisir pour la suite de manière arbitraire cinq cluster. Nous nous reservons l'habilité de changer par la suite cette valeur si il nous semble plus intéressant de la changer.
