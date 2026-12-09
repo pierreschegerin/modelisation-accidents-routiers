@@ -55,6 +55,23 @@ get_mode <- function(x) {
   as.character(ux[which.max(tabulate(match(x, ux)))])
 }
 
+# Fonction d'imputation selon les proportions observées
+impute_prop <- function(x) {
+  x_char <- as.character(x)
+  obs <- x_char[!is.na(x_char)]
+  props <- prop.table(table(obs))
+  
+  na_idx <- is.na(x_char)
+  x_char[na_idx] <- sample(
+    x = names(props),
+    size = sum(na_idx),
+    replace = TRUE,
+    prob = as.numeric(props)
+  )
+  return(x_char)
+}
+
+
 df_impute <- df %>%
   mutate(
     # 1. Règle pour atm (5 NA)
@@ -76,22 +93,9 @@ df_impute <- df %>%
       TRUE ~ col
     ),
 
-    # 3. Règle pour surf (800 NA) couplée à la météo atm
-    surf = as.character(surf),
-    surf = case_when(
-      is.na(surf) & atm %in% c("pluie legere", "pluie forte") ~ "mouillee",
-      is.na(surf) & atm == "neige ou grele" ~ "enneigee",
-      is.na(surf) ~ "normale",
-      TRUE ~ surf
-    ),
-
-    # 4. Règle pour prof (838 NA) : mode ("plat")
-    prof = as.character(prof),
-    prof = if_else(is.na(prof), get_mode(df$prof), prof),
-
-    # 5. Règle pour plan (1285 NA) : mode ("rectiligne")
-    plan = as.character(plan),
-    plan = if_else(is.na(plan), get_mode(df$plan), plan)
+    # 3. Imputation proportionnelle aux fréquences observées pour prof et plan
+    prof = impute_prop(prof),
+    plan = impute_prop(plan)
   ) %>%
   select(-nb_veh_tot) %>%
   # Reconvertir en facteurs avec les niveaux d'origine
