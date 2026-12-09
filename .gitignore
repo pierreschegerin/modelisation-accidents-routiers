@@ -1,6 +1,6 @@
-.DS_Store
+*.DS_Store
 *.csv
-.Rproj.user
+*.Rproj.user
 *.history
 *.aux
 *.bbl
@@ -11,7 +11,7 @@
 *.Rproj
 *.toc
 *.fls
-.Rhistory
-.RData
-.Ruserdata
+*.Rhistory
+*.RData
+*.Ruserdata
 *.fdb_latexmk

@@ -29,19 +29,19 @@ Information générale :
 
 ---
 
-**Contributions de l’intelligence artificielle s’il y a lieu → un travail ”no IA” est pertinent et encouragé**
+**Contributions de l’intelligence artificielle**
 
 | Outil d’IA | Version / Modèle | Utilisation principale |
 | --- | --- | --- |
-| ? | ? | ? |
-| ? | ? | ? |
+| Gemini | hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture |
+| Chat GPT | Luna 5.6 | Recherche bibilographique |
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l’IA | Vérification humaine |
 | --- | --- | --- | --- | --- |
-| | | Recherche d’informations | | |
+|08/12 |Chat GPT | Recherche d’informations | A trouver les références bibliographique en ligne  |Parfois les documents étaient les bons parfois non  |
 | | | Génération ou correction de code | | |
-| | | Aide à la conception | | |
+|09/12 |Gemini | Aide à la conception |A créer un filtre pour classer les données par région en fonction du departement | Regarder si le filtre donnait un résultat|
 | | | Analyse de données | | |
-| | | Reformulation rédactionnelle | | |
+|09/12 | Gemini | Reformulation rédactionnelle | Relecture et correction des fautes| vérification de non modification majeur |
 | | | Aide à la gestion de projet | | |
 ```[cite: 1, 2]
