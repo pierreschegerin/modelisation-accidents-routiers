@@ -1,6 +1,5 @@
 .DS_Store
-ONISR-2018.csv
-ONISR-2018score.csv
+*.csv
 .Rproj.user
 *.history
 *.aux
