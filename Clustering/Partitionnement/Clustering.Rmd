@@ -187,7 +187,7 @@ set.seed(42)
 
 set.seed(42)
 
-k_values <- 2:12
+k_values <- 2:100
 
 models <- lapply(k_values, function(k) {
   kmeans(X, centers = k, nstart = 20)
@@ -274,3 +274,13 @@ for (cid in sort(unique(cluster_data$cluster))) {
   cat("\n")
 }
 ```
+
+On peut déjà voir que le partitionnement trouvé de cette manière sépare de manière nette certaines variables (agglo) tandis que d'autres ne parviennent pas à se distinguer (saisons).
+
+Si on essaie de comprendre ces cinqs premiers clusters avant de chercher d'autres informations, on peut déjà profiler :
+
+1.  L'accident type est un accident qui a lieu durant la nuit (non éclairée) en zone rurale avec une météo normale (bien que cela soit moins le cas que les autres clusters), il est probable que ce soit sur une route départementale. On remarque que bien que la zone soit majoritairement plate, elle l'est moins souvent que les clusters 2, 4 et 5 (clusters agglo).
+2.  L'accident type est un accident de jour en zone urbaine sous une météo clémente dans une voie autre que {autoroute, route nationale, départementale} (à comprendre : communale).
+3.  L'accident type est un accident hors-agglomération de jour sur une départementale. On remarque que contrairement au cluster 1, l'accident est de jour et il a plus lieu en été au contraire du cluster 1 qui favorise l'hiver. On remarque que la météo est moins clémente dans le cluster 1 que dans le troisième.
+4.  L'accident type est un accident en agglomération durant la nuit en zone éclairée. La météo est clémente en général.
+5.  L'accident type est un accident en zone urbaine sur une départementale avec une météo clémente. L'accident se produit en général le jour.
