@@ -5,8 +5,6 @@ Reallocating 'name_of_file' (item size: 1) to 5 items.
 The style file: agsm.bst
 Reallocating 'name_of_file' (item size: 1) to 4 items.
 Database file #1: Ref.bib
-Warning--I'm ignoring Onisr2021's extra "title" field
---line 40 of file Ref.bib
 Warning--empty author in Onisr2021
 You've used 5 entries,
             2909 wiz_defined-function locations,
@@ -33,11 +31,11 @@ int.to.str$ -- 0
 missing$ -- 1
 newline$ -- 20
 num.names$ -- 47
-pop$ -- 21
+pop$ -- 19
 preamble$ -- 1
 purify$ -- 70
 quote$ -- 0
-skip$ -- 51
+skip$ -- 53
 stack$ -- 0
 substring$ -- 7330
 swap$ -- 8
@@ -49,4 +47,4 @@ warning$ -- 1
 while$ -- 88
 width$ -- 0
 write$ -- 72
-(There were 2 warnings)
+(There was 1 warning)
