@@ -1,5 +1,5 @@
 ---
-title: "Partition,nement"
+title: "Partitionnement"
 output: pdf_document
 ---
 
@@ -8,7 +8,7 @@ output: pdf_document
 Chargeons nos données :
 
 ```{r}
-df <- read.csv("ONISR-2018.csv",stringsAsFactors = FALSE)
+df <- read.csv("ONISR-2018.csv",stringsAsFactors = FALSE, na.strings = c("", "NA"))
 ```
 
 Listons nos variables choisies et préparons les :
@@ -90,18 +90,26 @@ cluster <- data.frame(
   atm_clust,
   catr_clust,
   prof_clust,
-  saison_clust
+  saison_clust, 
+  stringsAsFactors = FALSE
 )
 
 # Conversion en facteurs
 cluster[] <- lapply(cluster, as.factor)
+#Suppression des NA (devrait servir à rien)
+cluster <- cluster[complete.cases(cluster), , drop = FALSE]
+#Suppression de NR si drop_nr == TRUE
+drop_nr <- TRUE
+if (drop_nr) {
+  no_nr <- apply(cluster, 1, function(row) !any(row == "NR"))
+  cluster <- cluster[no_nr, , drop = FALSE]
+}
 
 # Suppression des lignes incomplètes
-keep <- complete.cases(cluster)
-cluster <- cluster[keep, , drop = FALSE]
+# Conversion en facteurs et suppression des niveaux vides
+cluster[] <- lapply(cluster, function(col) droplevels(factor(col)))
 
-cat("Accidents conservés :", nrow(cluster),
-    "sur", nrow(df), "\n")
+cat("Accidents conservés :", nrow(cluster), "sur", nrow(df), "\n")
 ```
 
 Préparation de la méthode de k-means par méthode du one-hot :
@@ -145,10 +153,10 @@ Que nous pouvons visualiser par ce schéma :
 plot(k_values, sse,
      type = "b",
      xlab = "Nombre de clusters K",
-     ylab = "SSE",
+     ylab = "Somme erreur carré",
      main = "Méthode du coude")
 ```
 
-Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ , ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
+Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ (notamment visible en augmentant le nombre de cluster maximal), ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
 
 Je vais choisir pour la suite de manière arbitraire cinq cluster. Nous nous reservons l'habilité de changer par la suite cette valeur si il nous semble plus intéressant de la changer.
