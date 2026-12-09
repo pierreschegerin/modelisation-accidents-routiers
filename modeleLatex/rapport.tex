@@ -127,7 +127,7 @@
 
 
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
-\author{Nicolas Barthelemy , Adrien Chausse , Pierre Schegerin, Taha Nour Akh El Arab}
+\author{Nicolas Barthelemy, Adrien Chausse, Pierre Schegerin, Taha Nour Akh El Arab}
 
 \begin{document}
 
@@ -163,21 +163,33 @@ Enfin pour le dernier score en rapport avec le coût socio économique nous avio
 
 \section{Exploration et reconstitution des données manquantes}
 
-\subsection{Informations sur la base ONISR}
+\subsection{Présentation de la base et diagnostic des valeurs manquantes}
+
+La base ONISR étudiée fournit des informations sur 45 variables à propos de 57 783 observations d'accidents. 
+Ces variables peuvent être séparées en trois blocs : 
+- Les variables de bilan humain (nb_tue, nb_hospitalise, nb_blesse), complètes à 100\%, qui servent uniquement à construire les scores cibles $S$.
+- Les variables descriptives de l'accident : contexte spatio-temporel (agg, lum, atm, int, catr), géométrie de la voirie (plan, prof, surf), typologie du choc (col) et parc impliqué (nb_voiture, nb_moto, nb_velo, nb_camion).
+- Les identifiants administratifs et géométriques secondaires (voie, v1, v2, larrout, lartpc), dont l'exploitation nécessite un tri préalable.
+
+\subsection{Stratégie de reconstitution}
+
+\subsection{Validation de la reconstitution}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{Détermination du meilleur modèle linéaire pour prédire le score absolu}
+\section{Modélisation linéaire de la sévérité des accidents}
+
+\subsection{Définition}
+
+\subsection{Sélection des variables explicatives et choix du modèle}
 
 \subsection{Interprétation}
 
-ma super équation
-$$
-\int_0^1x^2dx=\frac13.
-$$
-\subsection{Interprétation}
+\subsection{Validation des hypothèses et limites de la modélisation linéaire}
 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Conclusions}\label{conclusions}
 
