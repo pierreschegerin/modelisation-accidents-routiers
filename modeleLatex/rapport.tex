@@ -167,11 +167,30 @@ Enfin pour le dernier score en rapport avec le coût socio-économique nous avio
 
 \subsection{Présentation de la base et diagnostic des valeurs manquantes}
 
-Sur les $n = 57\,783$ accidents étudiés, les variables de bilan humain (nb\_tue, nb\_hospitalise, nb\_blesse) sont renseignées à $100\,\%$. L'examen des taux de manquants (Tableau 1) conduit à distinguer trois groupes de variables :Les variables d'identification et de géométrie fine ($> 25\,\%$ de NA) : les repères routiers (v1, v2, voie, pr, pr1) et largeurs de chaussée (lartpc, larrout) sont absents en milieu urbain ou en l'absence de terre-plein central. Ils sont écartés de l'analyse.Les variables géographiques et annexes ($0,09\,\%$ à $5,51\,\%$ de NA) : les coordonnées (lat, long, gps), l'adresse (adr) et les descripteurs secondaires (circ, vosp, nbv, situ, infra, env1) ne sont pas utilisés dans le modèle linéaire (les coordonnées géographiques étant réservées à l'analyse spatiale). Les variables explicatives retenues ($2,57\,\%$ de lignes incomplètes, soit $1\,483$ dossiers) : seules cinq variables du modèle présentent des oublis de saisie, plan ($2,22\,\%$), prof ($1,45\,\%$), surf ($1,38\,\%$), atm ($0,01\,\%$) et col ($<0,01\,\%$), avec $649$ dossiers où plan, prof et surf manquent simultanément. Ces $1\,483$ observations sont reconstituées afin de conserver l'intégralité de l'échantillon.
+\subsection{Exploration et diagnostic des valeurs manquantes}
+
+La base étudiée recense 57 783 accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
+
+D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en trois groupes :
+
+\begin{itemize}
+
+
+    \item \textbf{Variables non imputables :}
+    \begin{itemize}
+    
+    	\item Variables massivement incomplètes ($> 25\,\%$ de \texttt{NA}) : les repères routiers (\texttt{v1}, \texttt{v2}, \texttt{voie}, \texttt{pr}, \texttt{pr1}) et largeurs de voirie (\texttt{lartpc}, \texttt{larrout}) reflètent surtout des absences structurelles (rues sans numérotation ou routes sans terre-plein central). Leur imputation est écartée car elle générerait trop de bruit.
+	
+	\item Variables géographiques ($0,09\,\%$ à $5,51\,\%$ de \texttt{NA}), difficilement imputables : reconstituer les coordonnées GPS (\texttt{lat}, \texttt{long}, \texttt{gps}) ou l'adresse (\texttt{adr}) déplacerait artificiellement des accidents, faussant l'analyse spatiale ultérieure.
+    \end{itemize}
+    
+    \item \textbf{Variables imputables ($< 6\,\%$ de \texttt{NA}) :} l'ensemble des autres variables caractérisant l'accident et l'infrastructure présente de faibles taux d'oublis : \texttt{circ} ($5,51\,\%$), \texttt{plan} ($2,22\,\%$), \texttt{prof} ($1,45\,\%$), \texttt{surf} ($1,38\,\%$), \texttt{vosp} ($0,91\,\%$), \texttt{nbv} ($0,88\,\%$), \texttt{situ} ($0,85\,\%$), \texttt{infra} ($0,81\,\%$), \texttt{env1} ($0,79\,\%$), \texttt{atm} ($0,01\,\%$) et \texttt{col} ($<0,01\,\%$), avec notamment $649$ dossiers où \texttt{plan}, \texttt{prof} et \texttt{surf} manquent simultanément. Ces onze variables sont reconstituées afin de conserver l'intégralité des $57\,783$ observations.
+    
+    \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR brute ($n = 57\,783$).}
+\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR ($n = 57\,783$).}
 \label{tab:taux_na_complet}
 \small
 \begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
@@ -191,6 +210,8 @@ Sur les $n = 57\,783$ accidents étudiés, les variables de bilan humain (nb\_tu
 \end{table}
 
 \subsection{Stratégie de reconstitution}
+
+
 
 \subsection{Validation de la reconstitution}
 
