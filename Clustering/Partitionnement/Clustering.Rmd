@@ -187,7 +187,7 @@ set.seed(42)
 
 set.seed(42)
 
-k_values <- 2:100
+k_values <- 2:12
 
 models <- lapply(k_values, function(k) {
   kmeans(X, centers = k, nstart = 20)
