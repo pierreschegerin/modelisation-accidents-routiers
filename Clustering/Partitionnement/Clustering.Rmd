@@ -176,8 +176,8 @@ X_list <- Filter(Negate(is.null), X_list)
 X <- do.call(cbind, X_list)
 
 # Vérifications
-dim(X)
-head(X)
+#dim(X)
+#head(X)
 ```
 
 Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode du coude :
@@ -284,6 +284,66 @@ Si on essaie de comprendre ces cinqs premiers clusters avant de chercher d'autre
 3.  L'accident type est un accident hors-agglomération de jour sur une départementale. On remarque que contrairement au cluster 1, l'accident est de jour et il a plus lieu en été au contraire du cluster 1 qui favorise l'hiver. On remarque que la météo est moins clémente dans le cluster 1 que dans le troisième.
 4.  L'accident type est un accident en agglomération durant la nuit en zone éclairée. La météo est clémente en général.
 5.  L'accident type est un accident en zone urbaine sur une départementale avec une météo clémente. L'accident se produit en général le jour.
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+
+# Passage au format long
+cluster_long <- cluster_data %>%
+  select(cluster, all_of(vars_clust)) %>%
+  pivot_longer(
+    cols = all_of(vars_clust),
+    names_to = "variable",
+    values_to = "modalite"
+  )
+
+# Calcul des proportions par cluster et variable
+proportions <- cluster_long %>%
+  count(cluster, variable, modalite) %>%
+  group_by(cluster, variable) %>%
+  mutate(proportion = n / sum(n)) %>%
+  ungroup()
+
+# Heatmap
+ggplot(proportions,
+       aes(x = factor(cluster),
+           y = modalite,
+           fill = proportion)) +
+  
+  geom_tile(color = "white", linewidth = 0.4) +
+  
+  geom_text(
+    aes(label = percent(proportion, accuracy = 1)),
+    size = 3
+  ) +
+  
+  facet_wrap(~variable, scales = "free_y") +
+  
+  scale_fill_gradient(
+    low = "#F2F4F7",
+    high = "#2166AC",
+    labels = percent
+  ) +
+  
+  labs(
+    title = "Composition des cinq clusters",
+    subtitle = "Proportion de chaque modalité au sein de chaque cluster",
+    x = "Cluster",
+    y = NULL,
+    fill = "Proportion"
+  ) +
+  
+  theme_minimal(base_size = 11) +
+  theme(
+    strip.text = element_text(face = "bold"),
+    axis.text.x = element_text(face = "bold"),
+    panel.grid = element_blank(),
+    legend.position = "right"
+  )
+```
 
 ### Géographie :
 
