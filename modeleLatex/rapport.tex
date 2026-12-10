@@ -129,6 +129,8 @@
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
 \author{Nicolas Barthelemy, Adrien Chausse, Pierre Schegerin, Taha Nour Akh El Arab}
 
+\usepackage{booktabs}
+
 \begin{document}
 
 
@@ -165,11 +167,28 @@ Enfin pour le dernier score en rapport avec le coût socio-économique nous avio
 
 \subsection{Présentation de la base et diagnostic des valeurs manquantes}
 
-La base ONISR étudiée fournit des informations sur 45 variables à propos de 57 783 observations d'accidents. 
-Ces variables peuvent être séparées en trois blocs : 
-- Les variables de bilan humain (nb\_tue, nb\_hospitalise, nb\_blesse), complètes à 100\%, qui servent uniquement à construire les scores cibles $S$.
-- Les variables descriptives de l'accident : contexte spatio-temporel (agg, lum, atm, int, catr), géométrie de la voirie (plan, prof, surf), typologie du choc (col) et parc impliqué (nb\_voiture, nb\_moto, nb\_velo, nb\_camion).
-- Les identifiants administratifs et géométriques secondaires (voie, v1, v2, larrout, lartpc), dont l'exploitation nécessite un tri préalable.
+Sur les $n = 57\,783$ accidents étudiés, les variables de bilan humain (nb\_tue, nb\_hospitalise, nb\_blesse) sont renseignées à $100\,\%$. L'examen des taux de manquants (Tableau 1) conduit à distinguer trois groupes de variables :Les variables d'identification et de géométrie fine ($> 25\,\%$ de NA) : les repères routiers (v1, v2, voie, pr, pr1) et largeurs de chaussée (lartpc, larrout) sont absents en milieu urbain ou en l'absence de terre-plein central. Ils sont écartés de l'analyse.Les variables géographiques et annexes ($0,09\,\%$ à $5,51\,\%$ de NA) : les coordonnées (lat, long, gps), l'adresse (adr) et les descripteurs secondaires (circ, vosp, nbv, situ, infra, env1) ne sont pas utilisés dans le modèle linéaire (les coordonnées géographiques étant réservées à l'analyse spatiale). Les variables explicatives retenues ($2,57\,\%$ de lignes incomplètes, soit $1\,483$ dossiers) : seules cinq variables du modèle présentent des oublis de saisie, plan ($2,22\,\%$), prof ($1,45\,\%$), surf ($1,38\,\%$), atm ($0,01\,\%$) et col ($<0,01\,\%$), avec $649$ dossiers où plan, prof et surf manquent simultanément. Ces $1\,483$ observations sont reconstituées afin de conserver l'intégralité de l'échantillon.
+
+\begin{table}[htbp]
+\centering
+\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR brute ($n = 57\,783$).}
+\label{tab:taux_na_complet}
+\small
+\begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
+\toprule
+\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \\
+\midrule
+\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
+\texttt{v2} (indice alpha.)  & 95,33 & \texttt{long} (longitude)     & 3,15 & \texttt{situ} (situation)      & 0,85 \\
+\texttt{lartpc} (larg. TPC)  & 76,99 & \texttt{plan} (tracé en plan) & 2,22 & \texttt{infra} (aménagement)   & 0,81 \\
+\texttt{larrout} (larg. ch.) & 76,28 & \texttt{prof} (profil long)   & 1,45 & \texttt{env1} (proche école)   & 0,79 \\
+\texttt{voie} (num. route)   & 37,89 & \texttt{surf} (surface)       & 1,38 & \texttt{gps} (codage GPS)      & 0,09 \\
+\texttt{pr1} (distance PR)   & 27,77 & \texttt{adr} (adresse post.)  & 0,96 & \texttt{atm} (météo)           & 0,01 \\
+\texttt{pr} (point repère)   & 27,30 & \texttt{vosp} (voie réservée) & 0,91 & \texttt{col} (collision)       & $<$0,01 \\
+\texttt{circ} (régime circ.) & 5,51  &                               &      &                                &      \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Stratégie de reconstitution}
 
