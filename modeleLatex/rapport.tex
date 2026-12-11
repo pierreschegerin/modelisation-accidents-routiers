@@ -17,6 +17,7 @@
 %\usepackage[applemac]{inputenc} %MAC encoding
 \usepackage[utf8]{inputenc} %UNIX encoding
 %\usepackage[ansinew]{inputenc} %WINDOWS encoding
+\usepackage{amsmath}
 
 %graphique
 \usepackage{color, graphicx, wrapfig, subcaption}
@@ -129,7 +130,6 @@
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
 \author{Nicolas Barthelemy, Adrien Chausse, Pierre Schegerin, Taha Nour Akh El Arab}
 
-\usepackage{booktabs}
 
 \begin{document}
 
@@ -153,13 +153,13 @@ Afin de pouvoir trouver un modèle statistique permettant de modéliser la sév�
 
 \subsection{Score de sévérité absolu et normalisé}
 Le score de sévérité absolu a été construit en comptant de manière égale le nombre de victimes tuées, hospitalisées et blessées. 
-Nous avons attribué un poids égale à 1 pour le nombre de victimes ayant subi un préjudice physique et à 0 le nombre de personnes indemnes. 
-Ce score nous a permis ensuite de construire le score normalisé avec la formule $S_n = \frac{S-\mu}{\sigma}$ où $S$ et $S_n$ représentent respectivement le score absolu et le score normalisé, $\mu$ et $\sigma$ représentent eux la moyenne et l'écart-type de $S$
+Nous avons attribué un poids égale à 1 pour le nombre de victimes ayant subi un préjudice physique et à 0 le nombre de personnes indemnes. Soit $S = \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$, avec $S$ le nombre score de sévérité absolu.
+Ce score nous a permis ensuite de construire le score normalisé avec la formule $S_n = \frac{S-\mu}{\sigma}$ où $S_n$ représente le score normalisé, $\mu$ et $\sigma$ représentent respectivement la moyenne et l'écart-type de $S$.
 \subsection{Score de sévérité axé sur le nombre de tués}
 Pour le 3\up{e} score où la morbidité était plus importante il nous fallait trouver des coefficients adaptés pour faire ressortir la mort par rapport à une hospitalisation ou une blessure. Nous avons commencé par calculer le nombre total de morts qui était de 3392 et le nombre de blessé plus d'hospitalisé qui était de 72529. On trouve un rapport de 22 entre ces deux chiffres.
-Ainsi nous avons choisi d'attribuer un poids de 25 pour chaque personne tuée un poids de 1 pour les personnes hospitalisées et un poids de 1 pour les personnes blessées. Nous avons gardé un poids de 0 pour les personnes sans préjudices physique. En augmentant le poids pour les personnes tuées elles ont une part plus élevée sur le score final par rapport aux autres victimes. Ce score pourra faire ressortir des variables jusqu'à présent cachées par le nombre de blessées souvent plus important. 
+Ainsi nous avons choisi d'attribuer un poids de 25 pour chaque personne tuée un poids de 1 pour les personnes hospitalisées et un poids de 1 pour les personnes blessées. Nous avons gardé un poids de 0 pour les personnes sans préjudices physique. Le score était donc de $S_{ft} =25 \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$. En augmentant le poids pour les personnes tuées elles ont une part plus élevée sur le score final par rapport aux autres victimes. Ce score pourra faire ressortir des variables jusqu'à présent cachées par le nombre de blessées souvent plus important. 
 \subsection{Score de sévérité lié au coût socio-économique}
-Enfin pour le dernier score en rapport avec le coût socio-économique nous avions besoin d'estimer le coût pour chaque catégorie. Nous avions tout d'abord pensé à prendre en compte uniquement le coût de la prise en charge des soins et nous avions fait le constat qu'une personne décédé a un coût inférieur à une personne hospitalisée. Constat validé par \cite{M-Vasem} qui évaluait à 2315 euros le coût d'un blessé léger, 10546 euros le coût d'un blessé grave et 5116 le coût d'une personne tuée sur la route en 2017. Mais le coût de l'hospitalisation seul ne peut pas correspondre au coût socio-économique total. Ainsi en nous basant sur les travaux de \cite{Valor} nous avons pu trouver la valeur de la vie statistique (VVS) qui était de $5,35$ millions d'euros, $830 000$ euros pour une personne hospitalisé et pour la valeur d'un blessé nous avons pris $0,5 \% $ de la VVS ,comme recommande le \cite{Onisr2021} de l'Onisr, ce qui nous donne une valeur de 26750 euros. Ainsi nous avons pondéré le nombre de chaque catégorie par la valeur correspondante puis divisé le tout par la somme des $3$ coûts pour avoir un premier score et nous l'avons ensuite normalisé comme nous l'avons fait pour le score absolu.
+Enfin pour le dernier score en rapport avec le coût socio-économique nous avions besoin d'estimer le coût pour chaque catégorie. Nous avions tout d'abord pensé à prendre en compte uniquement le coût de la prise en charge des soins et nous avions fait le constat qu'une personne décédé a un coût inférieur à une personne hospitalisée. Constat validé par \cite{M-Vasem} qui évaluait à 2315 euros le coût d'un blessé léger, 10546 euros le coût d'un blessé grave et 5116 le coût d'une personne tuée sur la route en 2017. Mais le coût de l'hospitalisation seul ne peut pas correspondre au coût socio-économique total. Ainsi en nous basant sur les travaux de \cite{Valor} nous avons pu trouver la valeur de la vie statistique (VVS) qui était de $5,35$ millions d'euros, $830 000$ euros pour une personne hospitalisé et pour la valeur d'un blessé nous avons pris $0,5 \% $ de la VVS ,comme recommande le \cite{Onisr2021} de l'Onisr, ce qui nous donne une valeur de $26750$ euros. Ainsi nous avons pondéré le nombre de chaque catégorie par la valeur correspondante puis divisé le tout par la somme des $3$ coûts pour avoir un premier score $S_{cse} = 5350000\text{nbr\_tué}+830000\text{nbr\_hospitalisé}+26750\text{nbr\_blessé}$. Ensuite nous l'avons ensuite normalisé comme nous l'avons fait pour le score absolu.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -191,22 +191,22 @@ D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se ré
 \caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR ($n = 57\,783$).}
 \label{tab:taux_na_complet}
 \small
+\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
-\toprule
-\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \\
-\midrule
-\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
+\noalign{\hrule height 0.08em}
+\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \rule[-1.0ex]{0pt}{0pt} \\
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
 \texttt{v2} (indice alpha.)  & 95,33 & \texttt{long} (longitude)     & 3,15 & \texttt{situ} (situation)      & 0,85 \\
 \texttt{lartpc} (larg. TPC)  & 76,99 & \texttt{plan} (tracé en plan) & 2,22 & \texttt{infra} (aménagement)   & 0,81 \\
 \texttt{larrout} (larg. ch.) & 76,28 & \texttt{prof} (profil long)   & 1,45 & \texttt{env1} (proche école)   & 0,79 \\
 \texttt{voie} (num. route)   & 37,89 & \texttt{surf} (surface)       & 1,38 & \texttt{gps} (codage GPS)      & 0,09 \\
 \texttt{pr1} (distance PR)   & 27,77 & \texttt{adr} (adresse post.)  & 0,96 & \texttt{atm} (météo)           & 0,01 \\
 \texttt{pr} (point repère)   & 27,30 & \texttt{vosp} (voie réservée) & 0,91 & \texttt{col} (collision)       & $<$0,01 \\
-\texttt{circ} (régime circ.) & 5,51  &                               &      &                                &      \\
-\bottomrule
+\texttt{circ} (régime circ.) & 5,51  &                               &      &                                & \rule[-1.0ex]{0pt}{0pt} \\
+\noalign{\hrule height 0.08em}
 \end{tabular}
-\end{table}
-
+\end{table}	
 \subsection{Stratégie de reconstitution}
 Pour reconstituer les onze variables descriptives, nous appliquons une procédure en trois règles, combinant contraintes physiques et imputation par tendance centrale (médiane ou mode) :
 

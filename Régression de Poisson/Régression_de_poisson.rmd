@@ -2,7 +2,7 @@
 title: "Régression de Poisson"
 author: "Adrien Chausse"
 date: "2026-12-11"
-output: html_document
+output: pdf_document
 ---
 
 ```{r setup, include=FALSE}
@@ -33,5 +33,31 @@ mod1<- glm(Freq~ autoroutes_km_2023+routes_nationales_km_2023+routes_dept_commun
 
 summary(mod1)
 ```
+
+
+
+
+**Modèle sans Paris**
+```{r}
+donnee_sans_75 <- subset(df_final ,dep != 75)
+
+mod2 <- glm(Freq~ autoroutes_km_2023+routes_nationales_km_2023+routes_dept_communales_km_2023+pistes_cyclables_km_2025+voies_vertes_km_2025+offset(log(population_totale)),data = donnee_sans_75,family = "poisson")
+
+summary(mod2)
+```
+
+**Modèle avec les pourcentages d'utilisation des transports par les actifs**
+
+```{r}
+mod3 <- glm( Freq ~ transport_deux_roues_motorise_pct_2023+transport_velo_pct_2023+transport_transports_en_commun_pct_2023+transport_voiture_pct_2023+offset(log(population_totale)),data = df_final, family = poisson)
+
+summary(mod3)
+
+```
+
+
+
+
+
 
 

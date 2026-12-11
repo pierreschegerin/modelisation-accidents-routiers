@@ -1,37 +1,86 @@
-# Projet Math-Appli 1A – mon titre de projet
+# Modélisation de la sévérité et de la fréquence des accidents routiers
 
+Projet de mathématiques appliquées (1A, ENSIMAG) – équipe 55.
 
+Étude de l'accidentologie routière à partir des bases de l'ONISR (accidents corporels de l'année 2018) : construction de scores de sévérité, modèle linéaire, partitionnement et régression de Poisson.
 
 ## Table des matières
 
-*à compléter*
+- [Aperçu du projet](#aperçu-du-projet)
+- [Arborescence du projet](#arborescence-du-projet)
+- [1. Scores de sévérité](#1-scores-de-sévérité)
+- [2. Données manquantes et imputation](#2-données-manquantes-et-imputation)
+- [3. Modèle linéaire](#3-modèle-linéaire)
+- [4. Partitionnement (clustering)](#4-partitionnement-clustering)
+- [5. Régression de Poisson](#5-régression-de-poisson)
+- [Données](#données)
 
-- [Arborescence du projet](#arborescence-du-projet)  
-- [Étape 1 : Score de sévérité](#étape-1)  
-- [Étape 2 : ???](#étape-2)
+## Aperçu du projet
 
+L'objectif est d'étudier la sévérité et la fréquence des accidents de la route :
 
+- construire plusieurs scores de sévérité (absolu, normalisé, focus sur le nombre de tués, coût sociétal normalisé) ;
+- explorer et reconstituer les données manquantes de la base ONISR ;
+- déterminer le meilleur modèle linéaire pour prédire un score de sévérité à partir des variables explicatives ;
+- rechercher des regroupements spatiaux ou non par des méthodes de partitionnement ;
+- modéliser la fréquence des accidents par une régression de Poisson avec une mesure d'exposition.
 
 ## Arborescence du projet
 
-- `Clustering/Partitionnement/` : à compléter (Nicolas)
+- `Clustering/Partitionnement/` : `Clustering.Rmd` – recodage des variables, k-means et choix du nombre de clusters
 - `modeleLatex/` : modèle de fichiers LaTeX et BibTeX pour le rapport
-- `modellineaire/` : à décrire (Pierre)
+- `modellineaire/` :
+  - `donnesmanquantes.Rmd` : exploration, imputation et validation des données manquantes
+  - `modellineaire.Rmd` : modèles linéaires sur les scores de sévérité
+- `Régression de Poisson/` : `Régression_de_poisson.rmd` et données par département (population, réseau routier, pistes cyclables)
 - `.gitignore` : liste des fichiers et dossiers ignorés par Git
 - `Fiche_contribution.md` : fiche de suivi des contributions du groupe
 - `README.md` : ce fichier
-- `S18.md` : fichier consigne
+- `S18.md` : sujet du projet
+- `ONISR-2018.csv` : base ONISR des accidents corporels 2018
+- `description-des-bases-de-donnees-annuelles.pdf` : description des bases de données annuelles de l'ONISR
 - `Scores de sévérité.Rmd` : code R Markdown pour le calcul des scores de sévérité
 - `Scores-de-sévérité.pdf` : export PDF des résultats sur les scores de sévérité
-- `
 
+## 1. Scores de sévérité
 
+À partir de `ONISR-2018.csv`, quatre scores sont construits dans `Scores de sévérité.Rmd` :
 
-## Étape 1 
+- le score absolu : nombre de blessés + nombre de tués + nombre d'hospitalisés ;
+- le score normalisé : le score absolu centré-réduit ;
+- le score « focus morts » : blessés × 1 + tués × 3 + hospitalisés × 2 ;
+- le score de coût sociétal normalisé : coût des victimes (blessés, hospitalisés, tués) centré-réduit.
 
-Construction des scores de sévérité
-## Étape 2 
+## 2. Données manquantes et imputation
 
-*à compléter*
+`modellineaire/donnesmanquantes.Rmd` :
 
-...
+- conversion des faux manquants (`-1`, chaînes vides) en vrais `NA` ;
+- visualisation des taux et des profils de valeurs manquantes (`naniar`) ;
+- imputation par règles métier puis par le mode (variables qualitatives) ou la médiane (variables numériques) ;
+- validation de l'imputation (test de variance, indice de Gini, comparaison des R² et des coefficients avant/après) ;
+- export de la base nettoyée `data/ONISR-2018_clean.csv`.
+
+## 3. Modèle linéaire
+
+`modellineaire/modellineaire.Rmd` : pour chacun des quatre scores de sévérité, un modèle linéaire est estimé (`lm`) avec les variables explicatives de l'ONISR (agg, lum, atm, col, plan, surf, prof, hrmn, nb_moto, nb_velo, nb_voiture, nb_camion, catr, int, circ, nbv…). Les modèles sont comparés, la multicolinéarité est contrôlée (`vif`), les hypothèses sur les résidus sont vérifiées, puis les résultats sont interprétés.
+
+## 4. Partitionnement (clustering)
+
+`Clustering/Partitionnement/Clustering.Rmd` : recodage des variables qualitatives en groupes cohérents, puis k-means. Le nombre de clusters est choisi par la méthode du coude puis par la méthode de la silhouette ; le partitionnement à 5 clusters est finalement retenu et interprété.
+
+## 5. Régression de Poisson
+
+`Régression de Poisson/Régression_de_poisson.rmd` : les accidents sont agrégés par département puis fusionnés avec les données d'exposition (population) et de réseau routier. On ajuste un modèle linéaire généralisé poissonnien
+
+$$
+\log(\mathbb{E}(N)) = \log(e) + X\beta,
+$$
+
+où $N$ est le nombre d'accidents, $e$ la population départementale (utilisée en `offset(log(population_totale))`) et $X$ les variables explicatives (longueurs de réseau routier, pistes cyclables, voies vertes). Un second modèle sans Paris (département 75) permet de vérifier la robustesse des résultats.
+
+## Données
+
+- `ONISR-2018.csv` : accidents corporels 2018 de l'[ONISR](https://www.onisr.securite-routiere.gouv.fr/) (voir aussi `description-des-bases-de-donnees-annuelles.pdf`)
+- `Régression de Poisson/` : population départementale, longueurs de réseau routier, pistes cyclables et voies vertes par département
+- Données annexes du sujet : trafic moyen journalier annuel, population par âge, parc automobile
