@@ -1,6 +1,6 @@
 *.DS_Store
-*.csv
-*.Rproj.user
+.csv
+.Rproj.user
 *.history
 *.aux
 *.bbl
@@ -8,7 +8,7 @@
 *.log
 *.out
 *.gz
-*.Rproj
+.Rproj
 *.toc
 *.fls
 *.Rhistory
