@@ -169,9 +169,9 @@ Enfin pour le dernier score en rapport avec le coût socio-économique nous avio
 
 \subsection{Exploration et diagnostic des valeurs manquantes}
 
-La base étudiée recense 57 783 accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
+La base étudiée recense $57\,783$ accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
 
-D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en trois groupes :
+D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en 2 groupes :
 
 \begin{itemize}
 
@@ -211,7 +211,25 @@ D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se ré
 
 \subsection{Stratégie de reconstitution}
 
+Pour reconstituer les onze variables descriptives sans recourir à une boîte noire ni déformer la base, nous appliquons une procédure en trois règles :
 
+\begin{itemize}
+    \item \textbf{Règles déterministes (\texttt{atm}, \texttt{col}) :} les variables fortement contraintes physiquement sont déduites des colonnes connues. Une chaussée sèche (\texttt{surf = "normale"}) impose une météo \texttt{"normale"} (ou le mode global par défaut). Le type de collision \texttt{col} est déterminé par le nombre total de véhicules impliqués $N_{\text{véh}}$ : 
+    
+    \begin{itemize}
+    
+     \item \texttt{"sans"} si $N_{\text{véh}}=1$ 
+     
+     \item \texttt{"deux veh cote"} si $N_{\text{véh}}=2$
+     
+     \item \texttt{"3+ veh multiple"} si $N_{\text{véh}} \ge 3$
+     
+     \end{itemize}
+
+    \item \textbf{Règle hybride météo-chaussée (\texttt{surf}) :} la pluie impose \texttt{"mouillee"} et la neige/grêle \texttt{"enneigee"}. Hors précipitations, la chaussée pouvant rester humide, la valeur est tirée selon la distribution empirique observée par temps sec, évitant toute incohérence physique.
+
+    \item \textbf{Tirage aléatoire empirique (\texttt{plan}, \texttt{prof}, \texttt{circ}, \texttt{vosp}, \texttt{nbv}, \texttt{situ}, \texttt{infra}, \texttt{env1}) :} ces caractéristiques locales n'étant pas déductibles des autres variables, leurs \texttt{NA} ($< 6\,\%$) sont tirés avec remise selon les fréquences observées (avec graine fixée). Contrairement à l'imputation par le mode, cette méthode préserve les proportions et la variance d'origine tout en récupérant $100\,\%$ des $57\,783$ observations.
+\end{itemize}
 
 \subsection{Validation de la reconstitution}
 
