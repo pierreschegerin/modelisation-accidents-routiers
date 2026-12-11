@@ -129,6 +129,8 @@
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
 \author{Nicolas Barthelemy, Adrien Chausse, Pierre Schegerin, Taha Nour Akh El Arab}
 
+\usepackage{booktabs}
+
 \begin{document}
 
 
@@ -165,13 +167,51 @@ Enfin pour le dernier score en rapport avec le coût socio-économique nous avio
 
 \subsection{Présentation de la base et diagnostic des valeurs manquantes}
 
-La base ONISR étudiée fournit des informations sur 45 variables à propos de 57 783 observations d'accidents. 
-Ces variables peuvent être séparées en trois blocs : 
-- Les variables de bilan humain (nb\_tue, nb\_hospitalise, nb\_blesse), complètes à 100\%, qui servent uniquement à construire les scores cibles $S$.
-- Les variables descriptives de l'accident : contexte spatio-temporel (agg, lum, atm, int, catr), géométrie de la voirie (plan, prof, surf), typologie du choc (col) et parc impliqué (nb\_voiture, nb\_moto, nb\_velo, nb\_camion).
-- Les identifiants administratifs et géométriques secondaires (voie, v1, v2, larrout, lartpc), dont l'exploitation nécessite un tri préalable.
+\subsection{Exploration et diagnostic des valeurs manquantes}
+
+La base étudiée recense 57 783 accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
+
+D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en trois groupes :
+
+\begin{itemize}
+
+
+    \item \textbf{Variables non imputables :}
+    \begin{itemize}
+    
+    	\item Variables massivement incomplètes ($> 25\,\%$ de \texttt{NA}) : les repères routiers (\texttt{v1}, \texttt{v2}, \texttt{voie}, \texttt{pr}, \texttt{pr1}) et largeurs de voirie (\texttt{lartpc}, \texttt{larrout}) reflètent surtout des absences structurelles (rues sans numérotation ou routes sans terre-plein central). Leur imputation est écartée car elle générerait trop de bruit.
+	
+	\item Variables géographiques ($0,09\,\%$ à $5,51\,\%$ de \texttt{NA}), difficilement imputables : reconstituer les coordonnées GPS (\texttt{lat}, \texttt{long}, \texttt{gps}) ou l'adresse (\texttt{adr}) déplacerait artificiellement des accidents, faussant l'analyse spatiale ultérieure.
+    \end{itemize}
+    
+    \item \textbf{Variables imputables ($< 6\,\%$ de \texttt{NA}) :} l'ensemble des autres variables caractérisant l'accident et l'infrastructure présente de faibles taux d'oublis : \texttt{circ} ($5,51\,\%$), \texttt{plan} ($2,22\,\%$), \texttt{prof} ($1,45\,\%$), \texttt{surf} ($1,38\,\%$), \texttt{vosp} ($0,91\,\%$), \texttt{nbv} ($0,88\,\%$), \texttt{situ} ($0,85\,\%$), \texttt{infra} ($0,81\,\%$), \texttt{env1} ($0,79\,\%$), \texttt{atm} ($0,01\,\%$) et \texttt{col} ($<0,01\,\%$), avec notamment $649$ dossiers où \texttt{plan}, \texttt{prof} et \texttt{surf} manquent simultanément. Ces onze variables sont reconstituées afin de conserver l'intégralité des $57\,783$ observations.
+    
+    \end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR ($n = 57\,783$).}
+\label{tab:taux_na_complet}
+\small
+\begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
+\toprule
+\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \\
+\midrule
+\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
+\texttt{v2} (indice alpha.)  & 95,33 & \texttt{long} (longitude)     & 3,15 & \texttt{situ} (situation)      & 0,85 \\
+\texttt{lartpc} (larg. TPC)  & 76,99 & \texttt{plan} (tracé en plan) & 2,22 & \texttt{infra} (aménagement)   & 0,81 \\
+\texttt{larrout} (larg. ch.) & 76,28 & \texttt{prof} (profil long)   & 1,45 & \texttt{env1} (proche école)   & 0,79 \\
+\texttt{voie} (num. route)   & 37,89 & \texttt{surf} (surface)       & 1,38 & \texttt{gps} (codage GPS)      & 0,09 \\
+\texttt{pr1} (distance PR)   & 27,77 & \texttt{adr} (adresse post.)  & 0,96 & \texttt{atm} (météo)           & 0,01 \\
+\texttt{pr} (point repère)   & 27,30 & \texttt{vosp} (voie réservée) & 0,91 & \texttt{col} (collision)       & $<$0,01 \\
+\texttt{circ} (régime circ.) & 5,51  &                               &      &                                &      \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Stratégie de reconstitution}
+
+
 
 \subsection{Validation de la reconstitution}
 

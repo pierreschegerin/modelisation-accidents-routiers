@@ -176,8 +176,8 @@ X_list <- Filter(Negate(is.null), X_list)
 X <- do.call(cbind, X_list)
 
 # Vérifications
-dim(X)
-head(X)
+#dim(X)
+#head(X)
 ```
 
 Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode du coude :
@@ -187,7 +187,7 @@ set.seed(42)
 
 set.seed(42)
 
-k_values <- 2:100
+k_values <- 2:12
 
 models <- lapply(k_values, function(k) {
   kmeans(X, centers = k, nstart = 20)
@@ -208,7 +208,7 @@ plot(
 )
 ```
 
-Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ (notamment visible en augmentant le nombre de cluster maximal), ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
+Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ (notamment visible en augmentant le nombre de cluster maximal bien que l'on aie l'impression d'un coude en 12 ici), ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
 
 Je vais choisir pour la suite de manière arbitraire cinq cluster. Nous nous reservons l'habilité de changer par la suite cette valeur si il nous semble plus intéressant de la changer.
 
@@ -277,10 +277,210 @@ for (cid in sort(unique(cluster_data$cluster))) {
 
 On peut déjà voir que le partitionnement trouvé de cette manière sépare de manière nette certaines variables (agglo) tandis que d'autres ne parviennent pas à se distinguer (saisons).
 
-Si on essaie de comprendre ces cinqs premiers clusters avant de chercher d'autres informations, on peut déjà profiler :
+Si on essaie de comprendre ces cinqs premiers clusters avant de chercher d'autres informations, on peut déjà profiler (hypothèses d'interprétation car les données restent largement incomplètes) :
 
 1.  L'accident type est un accident qui a lieu durant la nuit (non éclairée) en zone rurale avec une météo normale (bien que cela soit moins le cas que les autres clusters), il est probable que ce soit sur une route départementale. On remarque que bien que la zone soit majoritairement plate, elle l'est moins souvent que les clusters 2, 4 et 5 (clusters agglo).
 2.  L'accident type est un accident de jour en zone urbaine sous une météo clémente dans une voie autre que {autoroute, route nationale, départementale} (à comprendre : communale).
 3.  L'accident type est un accident hors-agglomération de jour sur une départementale. On remarque que contrairement au cluster 1, l'accident est de jour et il a plus lieu en été au contraire du cluster 1 qui favorise l'hiver. On remarque que la météo est moins clémente dans le cluster 1 que dans le troisième.
 4.  L'accident type est un accident en agglomération durant la nuit en zone éclairée. La météo est clémente en général.
 5.  L'accident type est un accident en zone urbaine sur une départementale avec une météo clémente. L'accident se produit en général le jour.
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(scales)
+
+# Passage au format long
+cluster_long <- cluster_data %>%
+  select(cluster, all_of(vars_clust)) %>%
+  pivot_longer(
+    cols = all_of(vars_clust),
+    names_to = "variable",
+    values_to = "modalite"
+  )
+
+# Calcul des proportions par cluster et variable
+proportions <- cluster_long %>%
+  count(cluster, variable, modalite) %>%
+  group_by(cluster, variable) %>%
+  mutate(proportion = n / sum(n)) %>%
+  ungroup()
+
+# Heatmap
+ggplot(proportions,
+       aes(x = factor(cluster),
+           y = modalite,
+           fill = proportion)) +
+  
+  geom_tile(color = "white", linewidth = 0.4) +
+  
+  geom_text(
+    aes(label = percent(proportion, accuracy = 1)),
+    size = 3
+  ) +
+  
+  facet_wrap(~variable, scales = "free_y") +
+  
+  scale_fill_gradient(
+    low = "#F2F4F7",
+    high = "#2166AC",
+    labels = percent
+  ) +
+  
+  labs(
+    title = "Composition des cinq clusters",
+    subtitle = "Proportion de chaque modalité au sein de chaque cluster",
+    x = "Cluster",
+    y = NULL,
+    fill = "Proportion"
+  ) +
+  
+  theme_minimal(base_size = 11) +
+  theme(
+    strip.text = element_text(face = "bold"),
+    axis.text.x = element_text(face = "bold"),
+    panel.grid = element_blank(),
+    legend.position = "right"
+  )
+```
+
+### Géographie :
+
+Essayons de voir en France métropolitaine où se passent les accidents ainsi que leurs nature de cluster. Par soucis de difficulté, nous allons prendre seulement les points de France métropolitaine (`gps`:`M`) en espérant que leur nombre permette une visualisation de la France :
+
+```{r, fig.width=9, fig.height=8, dpi=500}
+library(ggplot2)
+
+# Construction du tableau cartographique
+carte_data <- data.frame(
+  id_ligne = cluster_data$id_ligne,
+  cluster  = factor(cluster_data$cluster),
+  gps      = df$gps[cluster_data$id_ligne],
+  lat      = as.numeric(df$lat[cluster_data$id_ligne]) / 100000,
+  long     = as.numeric(df$long[cluster_data$id_ligne]) / 100000
+)
+
+n_avant <- nrow(carte_data)
+
+# On ne conserve que la France métropolitaine avec des coordonnées plausibles
+carte_data <- carte_data[
+  !is.na(carte_data$gps) &
+    carte_data$gps == "M" &
+    is.finite(carte_data$lat) &
+    is.finite(carte_data$long) &
+    carte_data$long >= -5.5 & carte_data$long <= 10 &
+    carte_data$lat >= 41 & carte_data$lat <= 51.5,
+]
+
+# Vérification du nombre de points et des lignes écartées
+cat("Lignes retirées par le filtre géographique :", n_avant - nrow(carte_data), "\n")
+cat("Nombre de points affichés :", nrow(carte_data), "\n")
+cat("Proportion des accidents conservés géolocalisés :",
+    round(100 * nrow(carte_data) / nrow(cluster_data), 2), "%\n")
+
+# Couleurs des cinq clusters
+couleurs <- c(
+  "1" = "#E64B35",
+  "2" = "#4DBBD5",
+  "3" = "#00A087",
+  "4" = "#3C5488",
+  "5" = "#F39B7F"
+)
+
+# Tracé
+ggplot(carte_data, aes(x = long, y = lat, color = cluster)) +
+  geom_point(size = 0.5, alpha = 0.4) +
+  scale_color_manual(values = couleurs) +
+  guides(color = guide_legend(override.aes = list(size = 3.5, alpha = 1))) +
+  coord_quickmap(xlim = c(-5.5, 10), ylim = c(41, 51.5)) +
+  labs(
+    title = "Répartition géographique des accidents par cluster",
+    subtitle = "Accidents géolocalisés en France métropolitaine",
+    x = "Longitude",
+    y = "Latitude",
+    color = "Cluster"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    legend.position = "right"
+  )
+
+
+
+```
+
+Essayons avec une carte en ligne :
+
+Pour que cette carte fonctionne, installer les librairies systèmes nécessaires via le terminal ubuntu :\
+
+```         
+sudo apt update
+sudo apt install -y \
+  libgdal-dev \
+  libgeos-dev \
+  libproj-dev \
+  libsqlite3-dev \
+  pkg-config
+```
+
+Puis redémarre R avant d'installer (ou mettre à jour) ces paquets :
+
+```         
+install.packages(c("rlang", "sf", "terra", "maptiles", "tidyterra"))
+```
+
+```{r}
+library(sf)
+library(terra)
+library(maptiles)
+library(tidyterra)
+library(ggplot2)
+
+# Conversion des accidents en objets géographiques (WGS84 -> Web Mercator)
+points_sf <- st_as_sf(
+  carte_data,
+  coords = c("long", "lat"),
+  crs = 4326
+) |>
+  st_transform(3857)
+
+# Téléchargement du fond OpenStreetMap
+# Note : zoom = 6 couvre bien la France métropolitaine ; si get_tiles renvoie
+# une erreur ou une image trop petite/lourde, ajuste zoom (ex. 5 ou 6) et vérifie l'emprise.
+fond <- get_tiles(
+  points_sf,
+  provider = "OpenStreetMap",
+  zoom = 6,
+  crop = TRUE
+)
+
+# Affichage de la carte
+# Avec un raster RGB (tuiles OSM), geom_spatraster_rgb() est souvent plus direct
+# que geom_spatraster() selon la version de tidyterra.
+ggplot() +
+  geom_spatraster_rgb(data = fond) +
+  geom_sf(
+    data = points_sf,
+    aes(color = cluster),
+    size = 0.35,
+    alpha = 0.55
+  ) +
+  scale_color_manual(values = couleurs) +
+  guides(color = guide_legend(override.aes = list(size = 3.5, alpha = 1))) +
+  labs(
+    title = "Répartition géographique des accidents par cluster",
+    subtitle = "France métropolitaine — Fond OpenStreetMap",
+    x = NULL,
+    y = NULL,
+    color = "Cluster",
+    caption = "Fond cartographique : © OpenStreetMap contributors"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    legend.position = "right"
+  )
+
+```
