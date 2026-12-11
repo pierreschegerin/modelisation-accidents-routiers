@@ -383,8 +383,8 @@ On peut déjà voir que le partitionnement trouvé de cette manière sépare de 
 
 Si on essaie de comprendre ces cinqs premiers clusters avant de chercher d'autres informations, on peut déjà profiler (hypothèses d'interprétation car les données restent largement incomplètes) :
 
-1.  L'accident type est un accident qui a lieu durant la nuit (non éclairée) en zone rurale avec une météo normale (bien que cela soit moins le cas que les autres clusters), il est probable que ce soit sur une route départementale. On remarque que bien que la zone soit majoritairement plate, elle l'est moins souvent que les clusters 2, 4 et 5 (clusters agglo).
-2.  L'accident type est un accident de jour en zone urbaine sous une météo clémente dans une voie autre que {autoroute, route nationale, départementale} (à comprendre : communale).
+1.  L'accident type est un accident de jour en zone urbaine sous une météo clémente dans une voie autre que {autoroute, route nationale, départementale} (à comprendre : communale).
+2.  L'accident type est un accident qui a lieu durant la nuit (non éclairée) en zone rurale avec une météo normale (bien que cela soit moins le cas que les autres clusters), il est probable que ce soit sur une route départementale. On remarque que bien que la zone soit majoritairement plate, elle l'est moins souvent que les clusters 1, 4 et 5 (clusters agglo).
 3.  L'accident type est un accident hors-agglomération de jour sur une départementale. On remarque que contrairement au cluster 1, l'accident est de jour et il a plus lieu en été au contraire du cluster 1 qui favorise l'hiver. On remarque que la météo est moins clémente dans le cluster 1 que dans le troisième.
 4.  L'accident type est un accident en agglomération durant la nuit en zone éclairée. La météo est clémente en général.
 5.  L'accident type est un accident en zone urbaine sur une départementale avec une météo clémente. L'accident se produit en général le jour.
@@ -585,6 +585,121 @@ ggplot() +
   theme(
     plot.title = element_text(face = "bold", size = 14),
     legend.position = "right"
+  )
+
+```
+
+Ces représentation géographiques sont très intéressantes mais très peu visibles : la majorité des 57 000 accidents ont lieu en France métropolitaine. Il serait intéressant de pouvoir accéder à une répartition géographique quelque peu plus clair.
+
+Pour cela, nous allons procéder à la création d'une carte de France par départements où seuls les clusters majoritaires seront représentés par département.
+
+```{r}
+library(dplyr)
+
+# Création d'une base complète avec les clusters
+df_geo <- df %>%
+  mutate(id_ligne = seq_len(n())) %>%
+  left_join(
+    cluster_data %>%
+      select(id_ligne, cluster),
+    by = "id_ligne"
+  )
+
+# Nombre d'accidents par département et par cluster
+dep_clusters <- df_geo %>%
+  filter(!is.na(dep), !is.na(cluster)) %>%
+  count(dep, cluster, name = "effectif")
+
+# Nombre total d'accidents classés par département
+dep_total <- dep_clusters %>%
+  group_by(dep) %>%
+  summarise(total = sum(effectif), .groups = "drop")
+
+# Cluster dominant
+dep_majoritaire <- dep_clusters %>%
+  group_by(dep) %>%
+  slice_max(effectif, n = 1, with_ties = TRUE) %>%
+  ungroup() %>%
+  left_join(dep_total, by = "dep") %>%
+  mutate(proportion = effectif / total)
+
+head(dep_majoritaire)
+```
+
+Il semble déjà y avoir une majorité d'accident du cluster 3 (hors agglo de jour sur une départementale) malgré le fait qu'il ne soit pas majoritaire au niveau national. Cela peut être dû à deux choses :
+
+1- Le nombre d'exemple pris ici ne sont pas représentatif de la France.
+
+2- Les agglomérations sont très concentrées ainsi le nombre d'accident y est très important et le reste des départements qui constitueraient alors la majorité des départements mais la minorité des accidents feraient partis des cluster hors-agglomération).
+
+Essayons de l'afficher sur une carte :
+
+```{r}
+library(sf)
+library(dplyr)
+library(ggplot2)
+
+departements <- st_read("departements.geojson", quiet = TRUE)
+# Harmoniser les codes départementaux
+normalise_dep <- function(x) {
+  x <- trimws(as.character(x))
+  
+  # Compléter les codes numériques sur deux caractères
+  idx <- grepl("^[0-9]{1,2}$", x)
+  x[idx] <- sprintf("%02d", as.integer(x[idx]))
+  
+  x
+}
+
+dep_clusters <- dep_clusters %>%
+  mutate(dep = normalise_dep(dep))
+
+departements <- departements %>%
+  mutate(code = normalise_dep(code))
+dep_majoritaire <- dep_clusters %>%
+  group_by(dep) %>%
+  mutate(
+    total = sum(effectif),
+    max_effectif = max(effectif),
+    nb_exaequo = sum(effectif == max_effectif)
+  ) %>%
+  filter(effectif == max_effectif) %>%
+  slice(1) %>%
+  ungroup() %>%
+  mutate(
+    cluster_dom = ifelse(
+      nb_exaequo > 1,
+      "Ex aequo",
+      paste("Cluster", cluster)
+    ),
+    proportion = effectif / total
+  )
+
+#Passons à la construction de la carte :
+carte_dep <- departements %>%
+  left_join(
+    dep_majoritaire,
+    by = c("code" = "dep")
+  )
+
+ggplot(carte_dep) +
+  geom_sf(aes(fill = cluster_dom),
+          color = "white",
+          linewidth = 0.2) +
+  scale_fill_brewer(
+    palette = "Set1",
+    na.value = "grey85",
+    name = "Cluster dominant"
+  ) +
+  labs(
+    title = "Cluster dominant par département",
+    subtitle = "Accidents corporels en France en 2018",
+    caption = "Les départements sans données classifiées sont en gris."
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold")
   )
 
 ```
