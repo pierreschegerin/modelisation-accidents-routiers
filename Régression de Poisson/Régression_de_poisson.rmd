@@ -1,0 +1,19 @@
+---
+title: "Régression de Poisson"
+author: "Adrien Chausse"
+date: "2026-12-11"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+population <- read.csv("./donnees_departements.csv")
+accident <- read.csv("./ONISR-2018-population-v2.csv")
+mode_de_trans <- read.csv("./Proton Drive Download - 2026-12-11/mode de transport.csv")
+piste_cycl <- read.csv("./Proton Drive Download - 2026-12-11/Piste cyclables.csv")
+type_de_route <- read.csv("./TCRD_076.csv")
+```
+
