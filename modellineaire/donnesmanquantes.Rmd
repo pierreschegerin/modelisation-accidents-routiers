@@ -102,5 +102,52 @@ L'imputation par le mode ("rectiligne" pour plan, "plat" pour prof) concentre l�
 
 ```{r}
 write.csv(df_impute, "data/ONISR-2018_clean.csv", row.names = FALSE)
+
 ```
+
+```{r}
+# A. Pour la variable numérique (nbv) : comparaison des variances + test de Fisher
+var_avant <- var(df$nbv, na.rm = TRUE)
+var_apres <- var(df_impute$nbv)
+cat("Variation relative de variance (nbv) :", round((var_apres - var_avant) / var_avant * 100, 2), "%\n")
+
+var.test(df$nbv, df_impute$nbv) # p-value > 0.05 => pas de différence significative de variance
+
+# B. Pour les variables qualitatives : indice de dispersion de Gini-Simpson (1 - sum(p_i^2))
+gini <- function(x) {
+  p <- prop.table(table(na.omit(x)))
+  1 - sum(p^2)
+}
+
+vars_qual <- c("plan", "prof", "surf", "circ", "vosp", "situ", "infra", "env1", "atm", "col")
+comp_disp <- data.frame(
+  Gini_Avant = round(sapply(df[vars_qual], gini), 4),
+  Gini_Apres = round(sapply(df_impute[vars_qual], gini), 4)
+)
+comp_disp$Ecart_pct <- round((comp_disp$Gini_Apres - comp_disp$Gini_Avant) / comp_disp$Gini_Avant * 100, 2)
+print(comp_disp)
+```
+
+```{r}
+for (v in c("plan", "prof", "surf", "circ")) {
+  p_avant <- prop.table(table(df[[v]])) * 100
+  p_apres <- prop.table(table(df_impute[[v]])) * 100
+  cat(v, "- Écart max :", round(max(abs(p_apres - p_avant)), 2), "points de %\n")
+}
+
+lignes_na <- !complete.cases(df[, c("agg", "lum", "atm", "col", "plan", "surf", "prof")])
+
+t.test(score_sev[!lignes_na], score_sev[lignes_na])
+
+mod_brut   <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df)
+mod_impute <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df_impute)
+
+# 1. Comparaison des R2 ajustés
+c(R2_brut = summary(mod_brut)$adj.r.squared, R2_impute = summary(mod_impute)$adj.r.squared)
+
+# 2. Écart maximal sur les coefficients estimés
+max(abs(coef(mod_impute) - coef(mod_brut)))
+
+```
+
 
