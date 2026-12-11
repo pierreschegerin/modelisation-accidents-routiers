@@ -180,6 +180,10 @@ X <- do.call(cbind, X_list)
 #head(X)
 ```
 
+#### Choix du nombre de cluster :
+
+- **Méthode du coude**
+
 Nous pouvons ensuite essayer de trouver le bon nombre de cluster par la méthode du coude :
 
 ```{r}
@@ -210,9 +214,82 @@ plot(
 
 Nous pouvons voir que la méthode du coude ne nous offre pas de choix clair : la courbe semnble suivre une fonction du type $f(x) = k_1-k_2e^{-k_3\cdot x}$ (notamment visible en augmentant le nombre de cluster maximal bien que l'on aie l'impression d'un coude en 12 ici), ainsi le point coude ne semble pas exister. Il faudra donc choisir une valeur de manière arbitraire qui est à la fois intéressante (réduis de manière non-négligeable la distance) et interprétable ( nombre de clusters possible à interpréter dans le temps impartis ).
 
-Je vais choisir pour la suite de manière arbitraire cinq cluster. Nous nous reservons l'habilité de changer par la suite cette valeur si il nous semble plus intéressant de la changer.
+- **Méthode de la silhouette :**
 
-### Continuation de l'étude :
+La méthode du coude n'ayant pas fonctionné, nous allons effectuer un autre test nommé la méthode de la silhouette. La méthode consiste a prendre en compte l'inertie intra-cluster (comme la méthode du coude) ainsi que l'inertie extra-cluster, ce qui permet de voir si les clusters sont bien au mieux répartis. L'algorithme est cependant bien plus complexe que la méthode du coude $O(n^2) \neq O(n)$. Dans l'algorithme suivant, je choisis de ne prendre que 3000 valeurs pour la méthode plutôt que les plus de 57000.
+
+```{r}
+library(cluster)
+
+set.seed(42)
+
+# Nombre de clusters à tester
+k_values <- 2:20
+
+# Échantillon commun à tous les tests
+n_sample <- min(3000, nrow(X))
+idx_sample <- sample(seq_len(nrow(X)), n_sample)
+
+# Distances entre les observations de l'échantillon
+dist_sample <- dist(X[idx_sample, , drop = FALSE])
+
+# Stockage des résultats
+resultats <- data.frame(
+  k = k_values,
+  inertie = NA_real_,
+  silhouette = NA_real_
+  )
+
+modeles <- vector("list", length(k_values))
+
+for (i in seq_along(k_values)) {
+  
+  k <- k_values[i]
+  
+  set.seed(42)
+  km <- kmeans(X, centers = k, nstart = 30)
+  
+  modeles[[i]] <- km
+  
+  # Inertie intra-classe
+  resultats$inertie[i] <- km$tot.withinss
+  
+  # Silhouette sur l'échantillon
+  sil <- silhouette(
+    km$cluster[idx_sample],
+    dist_sample
+  )
+  
+  resultats$silhouette[i] <- mean(sil[, "sil_width"])
+}
+
+print(resultats)
+```
+
+```{r}
+# Silhouette
+ggplot(resultats, aes(x = k, y = silhouette)) +
+  geom_line() +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = k_values) +
+  labs(
+    title = "Choix du nombre de clusters par silhouette",
+    x = "Nombre de clusters",
+    y = "Silhouette moyenne"
+  ) +
+  theme_minimal()
+```
+
+Analysons donc nos résultats :
+
+1.  La méthode du coude ne présente pas de résultats clairs.
+2.  La méthode de la silhouette nous propose différents choix en fonction de la finesse voulue. Il semblerait que 1à cluster soit un bon choix pour la régression linéaire car la courbe augmente moins vite après passer par ce nombre de cluster. On peut aussi le nombre de cluster 5 : le score y est effectivement moins important que pour 2 clusters. Cependant, il reste plus intéressant de l'interpréter car (comme on verra en interprétant les 5 clusters), les deux clusters ne feront parraître la différence agglo et hors_agglo, l'interprétation serait donc moins intéressante que pour 5 clusters.
+
+Je vais donc choisir de prendre 10 clusters comme outil pour la regréssion linéaire et 5 clusters pour interprétation (10 présentant une difficulté trop importante à bien analyser et différencier un à un).
+
+### Préparation des 10 clusters :
+
+### Continuation de l'étude via 5 clusters :
 
 Nous allons désormais procéder à la suite de l'étude qui va consister à lancer les algorithmes de k-means.
 
