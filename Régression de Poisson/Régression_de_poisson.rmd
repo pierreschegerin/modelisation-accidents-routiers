@@ -9,6 +9,8 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
+**Importation des données**
+
 ```{r}
 population <- read.csv("./donnees_departements.csv")
 accident <- read.csv("./ONISR-2018-population-v2.csv")
@@ -17,3 +19,8 @@ piste_cycl <- read.csv("./Proton Drive Download - 2026-12-11/Piste cyclables.csv
 type_de_route <- read.csv("./TCRD_076.csv")
 ```
 
+**Tri des données**
+
+```{r}
+nb_accident <- table(accident$dep)
+```
