@@ -49,40 +49,27 @@ gg_miss_upset(df[, vars_pertinentes], nsets = 10)
 Règles d'imputation pour les variables atm, col, surf, prof, plan
 
 ```{r}
+set.seed(42) # Pour que le tirage soit 100 % reproductible
+
 # Fonction utilitaire pour trouver le mode d'un facteur
 get_mode <- function(x) {
   ux <- na.omit(x)
   as.character(ux[which.max(tabulate(match(x, ux)))])
 }
 
-# Fonction d'imputation selon les proportions observées
-impute_prop <- function(x) {
-  x_char <- as.character(x)
-  obs <- x_char[!is.na(x_char)]
-  props <- prop.table(table(obs))
-  
-  na_idx <- is.na(x_char)
-  x_char[na_idx] <- sample(
-    x = names(props),
-    size = sum(na_idx),
-    replace = TRUE,
-    prob = as.numeric(props)
-  )
-  return(x_char)
-}
-
+# Proportions des surfaces observées hors précipitations (pour surf)
+surf_temps_sec <- df$surf[!is.na(df$surf) & !(df$atm %in% c("pluie legere", "pluie forte", "neige ou grele"))]
+props_sec <- prop.table(table(as.character(surf_temps_sec)))
 
 df_impute <- df %>%
   mutate(
-    # 1. Règle pour atm (5 NA)
+    # 1. atm et col : règles métier (inchangées)
     atm = as.character(atm),
     atm = case_when(
       is.na(atm) & surf == "normale" ~ "normale",
       is.na(atm) ~ get_mode(df$atm),
       TRUE ~ atm
     ),
-
-    # 2. Règle pour col (2 NA) selon le nombre de véhicules
     nb_veh_tot = nb_moto + nb_velo + nb_voiture + nb_camion,
     col = as.character(col),
     col = case_when(
@@ -92,22 +79,75 @@ df_impute <- df %>%
       is.na(col) ~ get_mode(df$col),
       TRUE ~ col
     ),
-
-    # 3. Imputation proportionnelle aux fréquences observées pour prof et plan
-    prof = impute_prop(prof),
-    plan = impute_prop(plan)
+    # 2. surf : règle météo + mode ("normale")
+    surf = as.character(surf),
+    surf = case_when(
+      is.na(surf) & atm %in% c("pluie legere", "pluie forte") ~ "mouillee",
+      is.na(surf) & atm == "neige ou grele" ~ "enneigee",
+      is.na(surf) ~ "normale",
+      TRUE ~ surf
+    ),
+    # 3. Médiane pour la variable numérique nbv, mode pour les qualitatives
+    nbv = if_else(is.na(nbv), median(nbv, na.rm = TRUE), as.numeric(nbv)),
+    across(c(prof, plan, circ, vosp, situ, infra, env1),
+           ~if_else(is.na(.), get_mode(.), as.character(.)))
   ) %>%
   select(-nb_veh_tot) %>%
-  # Reconvertir en facteurs avec les niveaux d'origine
-  mutate(across(c(atm, col, surf, prof, plan), as.factor))
+  mutate(across(c(atm, col, surf, prof, plan, circ, vosp, situ, infra, env1), as.factor))
 
-# Vérification finale : doit afficher 0 partout
-colSums(is.na(df_impute[, c("agg", "lum", "atm", "col", "plan", "surf", "prof",
-                            "nb_moto", "nb_velo", "nb_voiture", "nb_camion", "catr", "int")]))
+# Vérification finale sur les 11 variables imputées : doit afficher 0 partout
+colSums(is.na(df_impute[, c("atm", "col", "surf", "prof", "plan", "circ", "vosp", "nbv", "situ", "infra", "env1")]))
 ```
 L'imputation par le mode ("rectiligne" pour plan, "plat" pour prof) concentre légèrement la masse sur la modalité majoritaire (environ $+0,4\,\%$ sur la proportion de routes rectilignes) et sous-estime marginalement la variance de ces deux variables. Toutefois, au vu du très faible taux de manquants ($< 2,3\,\%$), l'impact sur les estimateurs $\hat{\beta}$ et le $R^2$ est négligeable, tout en permettant de conserver $100\,\%$ de l'échantillon ($n = 57\,783$). 
 
 ```{r}
 write.csv(df_impute, "data/ONISR-2018_clean.csv", row.names = FALSE)
+
 ```
+
+```{r}
+# A. Pour la variable numérique (nbv) : comparaison des variances + test de Fisher
+var_avant <- var(df$nbv, na.rm = TRUE)
+var_apres <- var(df_impute$nbv)
+cat("Variation relative de variance (nbv) :", round((var_apres - var_avant) / var_avant * 100, 2), "%\n")
+
+var.test(df$nbv, df_impute$nbv) # p-value > 0.05 => pas de différence significative de variance
+
+# B. Pour les variables qualitatives : indice de dispersion de Gini-Simpson (1 - sum(p_i^2))
+gini <- function(x) {
+  p <- prop.table(table(na.omit(x)))
+  1 - sum(p^2)
+}
+
+vars_qual <- c("plan", "prof", "surf", "circ", "vosp", "situ", "infra", "env1", "atm", "col")
+comp_disp <- data.frame(
+  Gini_Avant = round(sapply(df[vars_qual], gini), 4),
+  Gini_Apres = round(sapply(df_impute[vars_qual], gini), 4)
+)
+comp_disp$Ecart_pct <- round((comp_disp$Gini_Apres - comp_disp$Gini_Avant) / comp_disp$Gini_Avant * 100, 2)
+print(comp_disp)
+```
+
+```{r}
+for (v in c("plan", "prof", "surf", "circ")) {
+  p_avant <- prop.table(table(df[[v]])) * 100
+  p_apres <- prop.table(table(df_impute[[v]])) * 100
+  cat(v, "- Écart max :", round(max(abs(p_apres - p_avant)), 2), "points de %\n")
+}
+
+lignes_na <- !complete.cases(df[, c("agg", "lum", "atm", "col", "plan", "surf", "prof")])
+
+t.test(score_sev[!lignes_na], score_sev[lignes_na])
+
+mod_brut   <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df)
+mod_impute <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df_impute)
+
+# 1. Comparaison des R2 ajustés
+c(R2_brut = summary(mod_brut)$adj.r.squared, R2_impute = summary(mod_impute)$adj.r.squared)
+
+# 2. Écart maximal sur les coefficients estimés
+max(abs(coef(mod_impute) - coef(mod_brut)))
+
+```
+
 

@@ -44,7 +44,7 @@ score_sev_soc_norm <- (score_sev_cout_social -
 
 modc<-lm(score_sev ~ 
            agg + lum + atm + col + plan + surf + prof + hrmn + 
-           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int + circ +nbv, data=df)
+           nb_moto + nb_velo + nb_voiture + nb_camion + catr + int + circ + nbv, data=df)
 
 summary(modc)
 

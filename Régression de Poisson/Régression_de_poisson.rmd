@@ -12,15 +12,26 @@ knitr::opts_chunk$set(echo = TRUE)
 **Importation des données**
 
 ```{r}
-population <- read.csv("./donnees_departements.csv")
+
 accident <- read.csv("./ONISR-2018-population-v2.csv")
-mode_de_trans <- read.csv("./Proton Drive Download - 2026-12-11/mode de transport.csv")
-piste_cycl <- read.csv("./Proton Drive Download - 2026-12-11/Piste cyclables.csv")
-type_de_route <- read.csv("./TCRD_076.csv")
+donne <- read.csv("./donnees_departements_consolidees-v2.csv")
 ```
 
 **Tri des données**
 
 ```{r}
-nb_accident <- table(accident$dep)
+nb_accident <- as.data.frame(table(dep = accident$dep))
+
+df_final <- merge(nb_accident, donne, by.x = "dep", by.y = "code_departement", all.x = TRUE)
 ```
+
+
+
+**Régression de Poisson**
+```{r}
+mod1<- glm(Freq~ autoroutes_km_2023+routes_nationales_km_2023+routes_dept_communales_km_2023+pistes_cyclables_km_2025+voies_vertes_km_2025+offset(log(population_totale)),data = df_final,family = "poisson")
+
+summary(mod1)
+```
+
+
