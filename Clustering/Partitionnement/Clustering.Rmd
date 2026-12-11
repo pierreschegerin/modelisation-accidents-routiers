@@ -8,7 +8,7 @@ output: pdf_document
 Chargeons nos données :
 
 ```{r}
-df <- read.csv("ONISR-2018.csv",stringsAsFactors = FALSE, na.strings = c("", "NA"))
+df <- read.csv("ONISR-2018_clean.csv",stringsAsFactors = FALSE, na.strings = c("", "NA"))
 id_ligne <- seq_len(nrow(df))
 ```
 
@@ -289,9 +289,36 @@ Je vais donc choisir de prendre 10 clusters comme outil pour la regréssion lin�
 
 ### Préparation des 10 clusters :
 
+On va donc préparer un fichier csv pour que l'on puisse utiliser les clusters dans le cadre d'une regression linéaire :
+
+```{r}
+# Nombre de clusters retenu
+k_final <- 10
+
+# Récupération du modèle correspondant
+km_final <- modeles[[which(k_values == k_final)]]
+
+# Création du tableau d'affectation
+clusters_export <- data.frame(
+  id_ligne = cluster_data$id_ligne,
+  cluster = factor(km_final$cluster)
+)
+
+# Vérifications
+stopifnot(nrow(clusters_export) == nrow(cluster_data))
+stopifnot(!anyDuplicated(clusters_export$id_ligne))
+
+# Export CSV
+write.csv(
+  clusters_export,
+  paste0("clusters_k", k_final, ".csv"),
+  row.names = FALSE
+)
+```
+
 ### Continuation de l'étude via 5 clusters :
 
-Nous allons désormais procéder à la suite de l'étude qui va consister à lancer les algorithmes de k-means.
+Nous allons désormais procéder à la suite de l'étude qui va consister en l'analyse des clusters obtenus par la méthode des k-means.
 
 ```{r}
 set.seed(42)
