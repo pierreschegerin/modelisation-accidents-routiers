@@ -110,15 +110,14 @@ Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable 
 
 ## Mise en place des modèles linéaires pour les 4 scores :
 
-**Changement des références avec relevel : **
+**Changement des références avec relevel pour le score absolu : **
 
 ```{r}
 df_score <- df
 
-# 1. Correction des deux libellés sans tiret dans 'col' (recommandé)
-levels(df_score$col)[levels(df_score$col) == "col3+ veh multiple"] <- "3+ veh - multiple"
-levels(df_score$col)[levels(df_score$col) == "coldeux veh cote"]   <- "deux veh - cote"
-# (Note : si le préfixe "col" n'est pas dans levels(df$col), utilise "3+ veh multiple" et "deux veh cote")
+# Fusion automatique par détection de motif
+levels(df_score$col)[grepl("3\\+ veh\\s+multiple", levels(df_score$col))] <- "3+ veh - multiple"
+levels(df_score$col)[grepl("deux veh\\s+cote", levels(df_score$col))]     <- "deux veh - cote"
 
 # 2. Relevel sur les modalités de référence "classiques"
 df_score$agg  <- relevel(df_score$agg,  ref = "en agglo")
@@ -126,10 +125,12 @@ df_score$lum  <- relevel(df_score$lum,  ref = "plein jour")
 df_score$col  <- relevel(df_score$col,  ref = "deux veh - cote")
 df_score$plan <- relevel(df_score$plan, ref = "rectiligne")
 
+mod_score <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df_score)
+summary(mod_score)
 
 ```
 
-**Regroupement de modalité**
+**Regroupement de modalité pour le score absolu**
 
 ```{r}
 # Exemple de regroupement si ces modalités ont p > 0.05 dans mod_score_temp :
@@ -142,23 +143,63 @@ mod_score <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voit
 summary(mod_score)
 ```
 
+**Changement des références avec relevel pour le score absolu : **
+
+```{r}
+df_cout <- df
+
+# 1. Fusion des deux doublons sans tiret dans 'col'
+levels(df_cout$col)[grepl("3\\+ veh\\s+multiple", levels(df_cout$col))] <- "3+ veh - multiple"
+levels(df_cout$col)[grepl("deux veh\\s+cote", levels(df_cout$col))]     <- "deux veh - cote"
+
+# 2. Relevel vers les modalités "classiques" / de référence
+df_cout$agg  <- relevel(df_cout$agg,  ref = "en agglo")
+df_cout$lum  <- relevel(df_cout$lum,  ref = "plein jour")
+df_cout$col  <- relevel(df_cout$col,  ref = "deux veh - cote")
+df_cout$plan <- relevel(df_cout$plan, ref = "rectiligne")
+df_cout$atm  <- relevel(df_cout$atm,  ref = "normale")
+df_cout$surf <- relevel(df_cout$surf, ref = "normale")
+df_cout$int  <- relevel(df_cout$int,  ref = "aucune") # si erreur, remplace par "aucune"
+
+# 3. Modèle intermédiaire pour obtenir les p-values par rapport aux nouvelles références
+mod_cout_temp <- lm(score_sev_cout_social ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion + atm + surf + int, data = df_cout)
+summary(mod_cout_temp)
+```
+
+
+**Regroupement de modalité pour le score absolu**
+
+```{r}
+# 3. Regroupement dans "autre" pour les variables ayant > 1 modalité non significative (p > 0.05)
+levels(df_cout$atm)[levels(df_cout$atm) %in% c("neige ou grele", "pluie forte", "vent fort ou tempete")] <- "autre"
+
+levels(df_cout$surf)[levels(df_cout$surf) %in% c("boue", "corps gras", "enneigee", "inondee", "verglacee")] <- "autre"
+
+levels(df_cout$int)[levels(df_cout$int) %in% c("4+ branches", "en T", "en X", "en Y", "giratoire")] <- "autre"
+
+# 4. Modèle linéaire final pour le coût sociétal
+mod_score_cout <- lm(score_sev_cout_social ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion + atm + surf + int, data = df_cout)
+summary(mod_score_cout)
+```
+
 
 On obtient les coefficients de détemination suivants : 
 
 - Pour le score absolu, $R^2=0.1164$ 
 
-- Pour le score du cout sociétal normalisé, $R^2=0.09638$
+- Pour le score du cout sociétal normalisé, $R^2=0.09587$
 
 **Le scores absolu obtient le R2 les plus élevé (11,6%)**
 
-Sur le modèle retenu, les principaux facteurs qui augmentent le nombre de victimes sont : 
-- la localisation hors agglomération (+0,151, liée à des vitesses plus élevées) 
-- les collisions multiples (+0,272) et frontales (+0,108) 
-- la conduite de nuit sans éclairage (+0,087). 
+Les principaux facteurs qui augmentent ce score sont :
+- la localisation hors agglomération (+0,153, liée à des vitesses plus élevées)
+- les collisions multiples (+0,466) et frontales (+0,301)
+- la conduite de nuit sans éclairage (+0,090)
+- les routes en courbe à droite (+0,064) ou en S (+0,087) par rapport à une route rectiligne
 
-À l'inverse, les routes rectilignes (-0,065) et les chocs arrière (-0,242) réduisent le score. 
+À l'inverse, les chocs arrière (-0,046) et les accidents sans collision (-0,096) réduisent le score par rapport à un choc latéral.
 
-Enfin, nb_voiture augmente le score brut (+0,100) car une collision entre voitures implique davantage d'occupants au total qu'un accident impliquant un deux-roues (-0,165 pour les motos, -0,202 pour les vélos).
+Enfin, nb_voiture augmente le score brut (+0,099) car une collision entre voitures implique davantage d'occupants au total qu'un accident impliquant un deux-roues (-0,164 pour les motos, -0,202 pour les vélos).
 
 ## Vérification hypothèses sur les résidus :
 
@@ -171,7 +212,6 @@ summary(res)
 ```
 
 La distribution est extrêmement asymétrique à droite à cause des accidents mortels.
-La normalité des résidus 
 
 
 **2. Homoscédasticité** ($Var(\epsilon_i)=cste$):

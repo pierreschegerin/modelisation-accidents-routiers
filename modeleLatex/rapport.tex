@@ -228,6 +228,21 @@ La reconstitution préserve la structure de la base : la variance de \texttt{nbv
 
 \subsection{Définition}
 
+Afin d'expliquer le score de sévérité $S$ d'un accident corporel à partir des caractéristiques environnementales, routières et matérielles de la base ONISR ($n = 57\,783$ observations), nous formulons un modèle linéaire gaussien multiple :
+\begin{equation}
+S = X\beta + \varepsilon
+\end{equation}
+où :
+\begin{itemize}
+    \item $S \in \mathbb{R}^n$ est le vecteur de la variable réponse (le score de sévérité étudié) ;
+    \item $X \in \mathbb{R}^{n \times p}$ est la matrice des variables explicatives issues des variables explicatives $x_1, \dots, x_p$ ;
+
+    \item $\beta \in \mathbb{R}^p$ est le vecteur des paramètres inconnus à estimer par la méthode des moindres carrés ordinaires (MCO) ;
+    \item $\varepsilon \in \mathbb{R}^n$ est le vecteur des erreurs aléatoires, supposé vérifier les hypothèses standards de Gauss-Markov et de normalité : $\mathbb{E}(\varepsilon) = 0$ et $\operatorname{Var}(\varepsilon) = \sigma^2 I_n$, soit $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_n)$.
+\end{itemize}
+
+Pour une variable qualitative à $K$ modalités, l'identifiabilité du modèle est assurée par le choix d'une modalité de référence : le coefficient $\beta_k$ associé à une modalité $k$ mesure alors l'écart moyen de sévérité par rapport à cette référence, toutes choses égales par ailleurs.
+
 \subsection{Sélection des variables explicatives et choix du modèle}
 
 \subsection{Interprétation}
@@ -239,6 +254,13 @@ La reconstitution préserve la structure de la base : la variance de \texttt{nbv
 
 \section{Clustering}
 
+\subsection{Nicolas}
+
+\subsection{Nikolat}
+
+\subsection{Nicquaulla}
+
+\subsection{Ajout des groupes dans le modèle linéaire}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
