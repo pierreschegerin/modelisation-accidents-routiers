@@ -11,6 +11,8 @@ knitr::opts_chunk$set(echo = TRUE)
 ```{r}
 
 library(car)
+library(forcats)
+
 
 df<-read.csv("data/ONISR-2018_clean.csv",stringsAsFactors = TRUE)
 
@@ -108,35 +110,46 @@ Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable 
 
 ## Mise en place des modèles linéaires pour les 4 scores :
 
+**Changement des références avec relevel : **
+
 ```{r}
+df_score <- df
 
-mod_score <- lm(score_sev ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
+# 1. Correction des deux libellés sans tiret dans 'col' (recommandé)
+levels(df_score$col)[levels(df_score$col) == "col3+ veh multiple"] <- "3+ veh - multiple"
+levels(df_score$col)[levels(df_score$col) == "coldeux veh cote"]   <- "deux veh - cote"
+# (Note : si le préfixe "col" n'est pas dans levels(df$col), utilise "3+ veh multiple" et "deux veh cote")
 
-mod_score_norme <- lm(score_sev_norm ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion, data = df)
+# 2. Relevel sur les modalités de référence "classiques"
+df_score$agg  <- relevel(df_score$agg,  ref = "en agglo")
+df_score$lum  <- relevel(df_score$lum,  ref = "plein jour")
+df_score$col  <- relevel(df_score$col,  ref = "deux veh - cote")
+df_score$plan <- relevel(df_score$plan, ref = "rectiligne")
 
-mod_score_foc_mort <- lm(score_sev_foc_mort ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+atm+surf+int, data = df)
-
-mod_score_cout <- lm(score_sev_cout_social ~ agg+lum+col+plan+nb_moto+nb_velo+nb_voiture+nb_camion+atm+surf+int, data = df)
-
-#resumé du modèle
-summary(mod_score)
-summary(mod_score_norme)
-summary(mod_score_foc_mort)
-summary(mod_score_cout)
 
 ```
 
+**Regroupement de modalité**
+
+```{r}
+# Exemple de regroupement si ces modalités ont p > 0.05 dans mod_score_temp :
+df_score$lum <- fct_collapse(df_score$lum,
+  autre = c("nuit avec eclairage non allume", "crepuscule ou aube")
+)
+
+# Modèle final propre :
+mod_score <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df_score)
+summary(mod_score)
+```
+
+
 On obtient les coefficients de détemination suivants : 
 
-- Pour le score absolu, $R^2=0.1166$ 
-
-- Pour le score normalisé, $R^2=0.1166$ 
-
-- Pour le score focus sur le nombre de tués, $R^2=0.0856$ 
+- Pour le score absolu, $R^2=0.1164$ 
 
 - Pour le score du cout sociétal normalisé, $R^2=0.09638$
 
-**Les scores absolu et normalisé obtiennent les R2 les plus élevés (11,7%)**
+**Le scores absolu obtient le R2 les plus élevé (11,6%)**
 
 Sur le modèle retenu, les principaux facteurs qui augmentent le nombre de victimes sont : 
 - la localisation hors agglomération (+0,151, liée à des vitesses plus élevées) 
