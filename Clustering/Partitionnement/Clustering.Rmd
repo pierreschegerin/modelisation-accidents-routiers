@@ -703,3 +703,109 @@ ggplot(carte_dep) +
   )
 
 ```
+
+On remarque que les clusters majoritaires sont les clusters 1 et 3 et que les clusters 2 et 4 ne sont pas majoritaire dans aucun département.
+
+On peut aussi analyser le fait que bien que les accidents en zone urbaine soient les plus nombreux, ils sont aussi les plus concentrés ce qui permet au cluster 3 de couvrir la plus grande partie du territoire bien qu'il ne représente "que" 23% des accidents (contre 33% pour le cluster 1).
+
+En testant les départements, on peut voir aussi que le 86 Vienne (département de Poitier) est le seul à posséder une égalité. On voit aussi avec le code joint ci-dessous que les clusters égalitaire sont les clusters 1 et 3 :
+
+```{r}
+dep_clusters %>%
+  group_by(dep) %>%
+  filter(effectif == max(effectif)) %>%
+  arrange(dep, cluster) %>%
+  select(dep, cluster, effectif) %>%
+  print(n = Inf)
+
+```
+
+Il serait désormais intéressant de voir les clusters majoritaire ainsi que les clusters secondaires des départements.
+
+Installer via le terminal R :
+
+install.packages("ggpattern")
+
+```{r}
+library(dplyr)
+library(tidyr)
+
+dep_top2 <- dep_clusters %>%
+  group_by(dep) %>%
+  arrange(desc(effectif), cluster, .by_group = TRUE) %>%
+  mutate(
+    rang = row_number(),
+    total = sum(effectif)
+  ) %>%
+  filter(rang <= 2) %>%
+  select(dep, rang, cluster, effectif, total) %>%
+  pivot_wider(
+    names_from = rang,
+    values_from = c(cluster, effectif),
+    names_glue = "{.value}_{rang}"
+  ) %>%
+  mutate(
+    prop_1 = effectif_1 / total,
+    prop_2 = effectif_2 / total,
+    egalite = effectif_1 == effectif_2
+  )
+library(ggpattern)
+
+carte_top2 <- departements %>%
+  left_join(dep_top2, by = c("code" = "dep")) %>%
+  mutate(
+    cluster_1 = factor(cluster_1, levels = 1:5,
+                       labels = paste("Cluster", 1:5)),
+    cluster_2 = factor(cluster_2, levels = 1:5,
+                       labels = paste("Cluster", 1:5))
+  )
+
+couleurs <- c(
+  "Cluster 1" = "#E76F51",
+  "Cluster 2" = "#90EE90",
+  "Cluster 3" = "#2A9D8F",
+  "Cluster 4" = "#E9C46A",
+  "Cluster 5" = "#8064A2"
+)
+
+ggplot() +
+  geom_sf(
+    data = carte_top2,
+    aes(fill = cluster_1),
+    color = "white",
+    linewidth = 0.2
+  ) +
+  geom_sf_pattern(
+    data = carte_top2 %>% filter(!is.na(cluster_2)),
+    aes(pattern_fill = cluster_2),
+    pattern = "stripe",
+    pattern_angle = 45,
+    pattern_density = 0.35,
+    pattern_spacing = 0.018,
+    pattern_colour = "white", # Ajoute un micro-liseré blanc entre les deux couleurs
+    pattern_size = 0.1,       # Épaisseur très fine du liseré
+    fill = NA,
+    color = NA
+  ) +
+  scale_fill_manual(
+    values = couleurs,
+    na.value = "grey85",
+    name = "Cluster dominant"
+  ) +
+  scale_pattern_fill_manual(
+    values = couleurs,
+    name = "Deuxième cluster"
+  ) +
+  labs(
+    title = "Répartition des deux clusters dominants par département",
+    subtitle = "Accidents corporels en France en 2018",
+    caption = "Fond : cluster le plus fréquent. Hachures : deuxième cluster."
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(face = "bold")
+  )
+```
+
+C'est directement plus difficile à interpréter.
