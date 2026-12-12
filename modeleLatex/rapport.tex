@@ -228,17 +228,151 @@ La reconstitution préserve la structure de la base : la variance de \texttt{nbv
 
 \subsection{Définition}
 
+Afin d'expliquer le score de sévérité $S$ d'un accident corporel à partir des caractéristiques environnementales, routières et matérielles de la base ONISR ($n = 57\,783$ observations), nous formulons un modèle linéaire gaussien multiple :
+\begin{equation}
+S = X\beta + \varepsilon
+\end{equation}
+où :
+\begin{itemize}
+    \item $S \in \mathbb{R}^n$ est le vecteur de la variable réponse (le score de sévérité étudié) ;
+    \item $X \in \mathbb{R}^{n \times p}$ est la matrice des variables explicatives issues des variables explicatives $x_1, \dots, x_p$ ;
+
+    \item $\beta \in \mathbb{R}^p$ est le vecteur des paramètres inconnus à estimer par la méthode des moindres carrés ordinaires (MCO) ;
+    \item $\varepsilon \in \mathbb{R}^n$ est le vecteur des erreurs aléatoires, supposé vérifier les hypothèses standards de Gauss-Markov et de normalité : $\mathbb{E}(\varepsilon) = 0$ et $\operatorname{Var}(\varepsilon) = \sigma^2 I_n$, soit $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_n)$.
+\end{itemize}
+
+Pour une variable qualitative à $K$ modalités, l'identifiabilité du modèle est assurée par le choix d'une modalité de référence : le coefficient $\beta_k$ associé à une modalité $k$ mesure alors l'écart moyen de sévérité par rapport à cette référence, toutes choses égales par ailleurs.
+
 \subsection{Sélection des variables explicatives et choix du modèle}
+
+La sélection du modèle optimal s'est déroulée en quatre étapes successives sur les quatre scores définis à la section 2 :
+
+\begin{enumerate}
+    \item \textbf{Régression exploratoire complète et filtrage par significativité :} Un modèle complet intégrant l'ensemble des variables explicatives candidates (\texttt{agg}, \texttt{lum}, \texttt{atm}, \texttt{col}, \texttt{plan}, \texttt{surf}, \texttt{prof}, \texttt{hrmn}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{catr}, \texttt{int}, \texttt{circ}, \texttt{nbv}) a été estimé pour chaque score. Les variables dont aucune modalité n'était significative au seuil $\alpha = 5\%$ (notamment l'heure \texttt{hrmn}, le profil en long \texttt{prof} et le régime de circulation \texttt{circ}) ont été écartées.
+    \item \textbf{Élimination de la redondance (colinéarité structurelle) :} Un test d'indépendance du $\chi^2$ entre la localisation (\texttt{agg}) et la catégorie de route (\texttt{catr}) révèle une dépendance structurelle très forte ($\chi^2 = 24\,896$ pour $7$ degrés de liberté, $p < 2,2 \times 10^{-16}$, soit un ratio $\chi^2/\text{ddl} = 3\,557 \gg 1$). Afin d'éviter toute redondance d'information, la variable \texttt{catr} est supprimée au profit de \texttt{agg}.
+    \item \textbf{Nettoyage, redéfinition des références et regroupement de modalités :}
+    \begin{itemize}
+        \item Deux libellés redondants dans la variable \texttt{col} (dus à des espaces multiples) ont été fusionnés.
+        \item Les modalités de référence ont été fixées sur les situations standards les plus fréquentes (\texttt{en agglo}, \texttt{plein jour}, \texttt{deux veh cote}, \texttt{rectiligne}, et \texttt{normale} pour \texttt{atm}/\texttt{surf}, \texttt{aucune} pour \texttt{int}).
+        \item Les modalités non significatives ($p > 0,05$) ont été regroupées dans une catégorie \texttt{"autre"} (par exemple \texttt{crepuscule ou aube} et \texttt{nuit avec eclairage non allume} pour \texttt{lum} dans le modèle du score absolu) afin de gagner en parcimonie sans dégrader la qualité d'ajustement.
+    \end{itemize}
+    \item \textbf{Comparaison des scores et choix du modèle retenu :} Le tableau~\ref{tab:comp_scores} synthétise les performances des modèles obtenus pour chacun des quatre scores.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison des performances des modèles linéaires selon le score de sévérité}
+\label{tab:comp_scores}
+\small
+\begin{tabular}{l p{4.8cm} c c c c}
+\toprule
+\textbf{Score modélisé} & \textbf{Variables retenues} & \textbf{ddl rés.} & $\boldsymbol{R^2}$ & $\boldsymbol{R^2_{\text{ajusté}}}$ & \textbf{Stat. $\boldsymbol{F}$} \\
+\midrule
+\textbf{Score absolu ($S$)} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion} & $57\,765$ & \textbf{0,1166} & \textbf{0,1163} & $448,5$ \\
+\addlinespace
+\textbf{Score normé ($S_n$)} & Identiques au score absolu (transformation affine) & $57\,765$ & 0,1166 & 0,1163 & $448,5$ \\
+\addlinespace
+\textbf{Score focus tués} & \texttt{agg}, \texttt{lum}, \texttt{atm}, \texttt{col}, \texttt{plan}, \texttt{surf}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{int} & $57\,724$ & 0,1037 & 0,1028 & $115,1$ \\
+\addlinespace
+\textbf{Coût sociétal normé} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{atm}, \texttt{surf}, \texttt{int} & $57\,753$ & 0,0963 & 0,0959 & $212,3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Choix du modèle :} Le score normé étant une transformation affine du score absolu, leurs pouvoirs explicatifs sont strictement identiques ($R^2 = 11,66\%$, avec $p < 2,2 \times 10^{-16}$ pour tous les tests globaux de Fisher). Nous retenons le modèle du \textbf{score de sévérité absolu} (17 paramètres hors constante), qui présente le meilleur pouvoir explicatif ($R^2_{\text{ajusté}} = 11,63\%$) tout en conservant une interprétation directe en nombre de victimes.
 
 \subsection{Interprétation}
 
+La situation de référence (intercept $\hat{\beta}_0 = 1,215$) correspond à un accident survenant \textbf{en agglomération, en plein jour, sur une route rectiligne, lors d'une collision latérale entre deux véhicules}. Le tableau~\ref{tab:coef_score_absolu} détaille les coefficients estimés dans le modèle final.
+
+\begin{table}[htbp]
+\centering
+\caption{Estimation des paramètres du modèle linéaire retenu pour le score de sévérité absolu}
+\label{tab:coef_score_absolu}
+\small
+\begin{tabular}{l l r r r l}
+\toprule
+\textbf{Variable} & \textbf{Modalité / Unité} & \textbf{Est. ($\hat{\beta}$)} & \textbf{Éc.-type} & \textbf{Stat. $t$} & \textbf{$p$-value} \\
+\midrule
+\textbf{Constante} & \texttt{(Intercept)} & $+1,2152$ & $0,0132$ & $92,05$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1530$ & $0,0073$ & $21,07$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0623$ & $0,0087$ & $7,17$ & $7,77 \times 10^{-13}$ \\
+\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0902$ & $0,0110$ & $8,17$ & $3,08 \times 10^{-16}$ \\
+ & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0020$ & $0,0116$ & $-0,17$ & $0,8619$ \textit{(NS)} \\
+\midrule
+\textbf{Collision} & \texttt{3+ veh multiple} & $+0,4655$ & $0,0191$ & $24,35$ & $< 2 \times 10^{-16}$ \\
+\textit{(réf. : deux veh cote)} & \texttt{deux veh frontal} & $+0,3013$ & $0,0119$ & $25,33$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{3+ veh en chaine} & $+0,1988$ & $0,0182$ & $10,93$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{deux veh arriere} & $-0,0459$ & $0,0104$ & $-4,43$ & $9,36 \times 10^{-6}$ \\
+ & \texttt{sans} \textit{(collision)} & $-0,0960$ & $0,0130$ & $-7,40$ & $1,35 \times 10^{-13}$ \\
+ & \texttt{autre} & $-0,1247$ & $0,0095$ & $-13,10$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{Tracé en plan} & \texttt{en S} & $+0,0867$ & $0,0270$ & $3,20$ & $0,0014$ \\
+\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0637$ & $0,0110$ & $5,77$ & $8,20 \times 10^{-9}$ \\
+ & \texttt{en courbe a gauche} & $+0,0163$ & $0,0107$ & $1,52$ & $0,1286$ \textit{(NS)} \\
+\midrule
+\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,62$ & $< 2 \times 10^{-16}$ \\
+\textit{(par unité)} & \texttt{nb\_camion} & $-0,0779$ & $0,0161$ & $-4,85$ & $1,23 \times 10^{-6}$ \\
+ & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,85$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{nb\_velo} & $-0,2020$ & $0,0119$ & $-16,97$ & $< 2 \times 10^{-16}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Analyse des facteurs déterminants :}
+\begin{itemize}
+    \item \textbf{Cinétique et configuration du choc :} La localisation \textbf{hors agglomération} augmente significativement le bilan humain ($+0,153$ victime en moyenne) en raison des vitesses pratiquées plus élevées. De même, les \textbf{collisions multiples} ($+0,466$) et \textbf{frontales} ($+0,301$) constituent les configurations les plus meurtrières, du fait de la cumulativité des véhicules impliqués et de l'énergie cinétique dissipée lors d'un choc frontal. À l'inverse, les chocs par l'arrière ($-0,046$) et les accidents sans collision ($-0,096$, sorties de route ou piétons seuls) génèrent moins de victimes que les chocs latéraux.
+    \item \textbf{Visibilité et géométrie de la voirie :} La conduite \textbf{de nuit sans éclairage} accroît le score de $+0,090$ (contre $+0,062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (\textbf{en S} : $+0,087$ ; \textbf{courbe à droite} : $+0,064$) aggravent également le bilan par rapport à une ligne droite.
+    \item \textbf{Effet de capacité des véhicules (effet mécanique) :} Chaque voiture supplémentaire augmente le score absolu de $+0,099$, car un véhicule léger transporte fréquemment plusieurs occupants susceptibles d'être blessés. À l'inverse, à nombre total de véhicules fixé, la présence d'un deux-roues (\texttt{nb\_moto} : $-0,164$ ; \texttt{nb\_velo} : $-0,202$) ou d'un poids lourd (\texttt{nb\_camion} : $-0,078$, dont le conducteur est très protégé) diminue le \textit{nombre total} de victimes recensées par accident (un deux-roues ne comportant généralement qu'un seul usager). Notons que sur le score de coût sociétal, \texttt{nb\_camion} a au contraire un effet positif ($+0,043$), confirmant que les poids lourds génèrent moins de victimes au total mais des accidents nettement plus mortels.
+\end{itemize}
+
 \subsection{Validation des hypothèses et limites de la modélisation linéaire}
 
+Le diagnostic des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ du modèle retenu ($\hat{\sigma} = 0,7264$) permet d'évaluer la validité des hypothèses du cadre gaussien (voir tableau~\ref{tab:validation_hypotheses}).
+
+\begin{table}[htbp]
+\centering
+\caption{Synthèse des diagnostics et validation des hypothèses du modèle linéaire}
+\label{tab:validation_hypotheses}
+\small
+\begin{tabular}{p{3.6cm} p{4.2cm} p{4.5cm} c}
+\toprule
+\textbf{Hypothèse théorique} & \textbf{Test / Indicateur} & \textbf{Résultat obtenu} & \textbf{Statut} \\
+\midrule
+\textbf{1. Centrage des erreurs} \newline $\mathbb{E}(\varepsilon) = 0$ & Moyenne empirique des résidus $\bar{\varepsilon}$ & $3,60 \times 10^{-16} \approx 0$ & \textbf{Validée} \\
+\addlinespace
+\textbf{2. Homoscédasticité} \newline $\operatorname{Var}(\varepsilon_i) = \sigma^2$ & Variance des résidus sous vs. au-dessus de la médiane de $\hat{S}_i$ & $\widehat{\operatorname{Var}}(\hat{\varepsilon} \mid \hat{S} < \text{méd}) = 0,1958$ \newline $\widehat{\operatorname{Var}}(\hat{\varepsilon} \mid \hat{S} \ge \text{méd}) = 0,8371$ & \textbf{Rejetée} \\
+\addlinespace
+\textbf{3. Normalité des résidus} \newline $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_n)$ & Quantiles et proportion dans $[-2\hat{\sigma}\,;\,+2\hat{\sigma}] = [-1,45\,;\,+1,45]$ & $\text{Min} = -1,72$, $\text{Méd} = -0,17$, \newline $\text{Max} = +35,34$ ($95,69\%$ dans $\pm 2\hat{\sigma}$) & \textbf{Rejetée} \\
+\addlinespace
+\textbf{4. Non-colinéarité} & Facteur d'inflation ajusté $\text{GVIF}^{1/(2\cdot\text{ddl})}$ & Compris entre $1,016$ (\texttt{plan}) et $1,672$ (\texttt{nb\_voiture}), tous $< 2,5$ & \textbf{Validée} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Synthèse et limites méthodologiques :}
+\begin{itemize}
+    \item \textbf{Validation asymptotique malgré l'hétéroscédasticité et la non-normalité :} La distribution des résidus présente une asymétrie positive extrême ($\text{Max} = +35,34$ contre une médiane à $-0,17$), due aux accidents exceptionnels impliquant un grand nombre de victimes (carambolages, transports en commun). De plus, la variance des erreurs est plus de quatre fois supérieure pour les accidents prédits comme graves, révélant une hétéroscédasticité marquée. Toutefois, compte tenu de la très grande taille de l'échantillon ($n = 57\,783$), le théorème central limite garantit que l'estimateur des MCO reste \textbf{sans biais, convergent et asymptotiquement normal}.
+    \item \textbf{Limites structurelles du modèle linéaire :}
+    \begin{enumerate}
+        \item \textit{Faible pouvoir explicatif global ($R^2 = 11,66\%$) :} La gravité d'un accident dépend fortement de facteurs comportementaux non observés dans la base ONISR (vitesse réelle au moment de l'impact, alcoolémie, stupéfiants, port de la ceinture, fatigue).
+        \item \textit{Nature discrète et bornée de la variable cible :} Le score de sévérité absolu étant un entier naturel strictement positif ($S \in \mathbb{N}^*$), le modèle linéaire ne garantit pas la positivité des prédictions et modélise imparfaitement les événements rares à fort bilan humain. Des modèles de comptage (régression de Poisson ou binomiale négative) ou des modèles ordinaux constituent des prolongements naturels plus adaptés à la structure discrète des données.
+    \end{enumerate}
+\end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Clustering}
 
+\subsection{Nicolas}
+
+\subsection{Nikolat}
+
+\subsection{Nicquaulla}
+
+\subsection{Ajout des groupes dans le modèle linéaire}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
