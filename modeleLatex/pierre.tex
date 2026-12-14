@@ -1,0 +1,406 @@
+%----------------------------------------------------------------------------------------------------------
+% 	The following Latex code is given as an example and not The example
+%	of using Latex to write report, memoir or thesis. 
+%
+%	Please visit the wikibook : https://fr.wikibooks.org/wiki/LaTeX
+% 
+%----------------------------------------------------------------------------------------------------------
+
+\documentclass[11pt,a4paper]{article}
+
+% package
+%symbole math de l'American Mathematical Society (AMS)
+\usepackage{amsfonts,amssymb,amsmath,amsthm}
+%utiliser les regles de typographie francaise
+\usepackage[french]{babel}
+% accents 
+%\usepackage[applemac]{inputenc} %MAC encoding
+\usepackage[utf8]{inputenc} %UNIX encoding
+%\usepackage[ansinew]{inputenc} %WINDOWS encoding
+\usepackage{amsmath}
+
+%graphique
+\usepackage{color, graphicx, wrapfig, subcaption}
+
+%citation
+\usepackage{natbib}
+
+%reference hypertext
+\usepackage[pagebackref=false, hyperfootnotes=false]{hyperref}
+
+%pour les url
+\usepackage{url}
+\urlstyle{sf}
+
+%plusieur colonne dans tableau
+% \multicolumn{nomb_col}{alignement}{contenu}
+% \multirow{nomb_ligne}{largeur}{contenu}
+\usepackage{multirow, multicol}
+
+
+% layout
+\usepackage[left=2cm, right=2cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+
+
+
+% les macros generales - exemples
+
+%layout
+\newcommand{\HRuleTop}{\noindent\rule{\linewidth}{.5pt}}
+\newcommand{\HRuleBottom}{\rule{\linewidth}{.5pt}}
+\newcommand{\ligne}{\rule[2mm]{.3\textwidth}{0,5mm}\\}
+\newcommand{\myskip}{\vspace{\parskip}}
+\newcommand{\blank}{ \clearpage{\pagestyle{empty}\cleardoublepage} }
+
+%sets
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\X}{\mathbb X}
+\newcommand{\C}{\mathbb C}
+\newcommand{\K}{\mathbb K}
+
+\newcommand{\calN}{\mathcal N}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calG}{\mathcal G}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\barA}{\overline A}
+\newcommand{\barV}{\overline V}
+
+\newcommand{\bA}{\boldsymbol{A}}
+\newcommand{\bB}{\boldsymbol{B}}
+\newcommand{\bC}{\boldsymbol{C}}
+\newcommand{\bD}{\boldsymbol{D}}
+\newcommand{\bH}{\boldsymbol{H}}
+\newcommand{\bL}{\boldsymbol{L}}
+\newcommand{\bM}{\boldsymbol{M}}
+\newcommand{\bN}{\boldsymbol{N}}
+\newcommand{\bP}{\boldsymbol{P}}
+\newcommand{\bQ}{\boldsymbol{Q}}
+\newcommand{\bR}{\boldsymbol{R}}
+\newcommand{\bT}{\boldsymbol{T}}
+\newcommand{\bU}{\boldsymbol{U}}
+\newcommand{\bX}{\boldsymbol{X}}
+
+\newcommand{\bzero}{\boldsymbol{0}}
+\newcommand{\be}{\boldsymbol{e}}
+\newcommand{\bff}{\boldsymbol{f}}
+\newcommand{\bI}{\boldsymbol{I}}
+\newcommand{\bx}{\boldsymbol{x}}
+\newcommand{\by}{\boldsymbol{y}}
+\newcommand{\bz}{\boldsymbol{z}}
+\newcommand{\bt}{\boldsymbol{t}}
+
+
+%text style
+\newcommand{\pkg}{\textbf}
+\newcommand{\sigle}{\textsc}
+\newcommand{\code}{\texttt}
+\newcommand{\soft}{\textsf}
+\newcommand{\expo}{\textsuperscript}
+
+%_____________ avec couleur _____________ 
+\newcommand{\cyan}[1]{{\color{cyan}#1}}
+\newcommand{\red}[1]{{\color{red}#1}}
+\newcommand{\blue}[1]{{\color{blue}#1}}
+
+
+
+%math operator
+\newcommand{\abs}[1]{\left\lvert#1\right\overt}
+\newcommand{\bigo}[1]{\mathcal O \hskip -0,2em \left(#1\right)}
+\DeclareMathOperator{\Ker}{Ker}
+\newcommand{\littleo}[1]{o\hskip -0,2em \left(#1\right)}
+\DeclareMathOperator{\mat}{mat}
+\DeclareMathOperator{\rg}{rg}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\vect}{vect}
+
+
+\title{Modélisation de la sévérité et de la fréquence des accidents routiers}
+\author{Nicolas Barthelemy, Adrien Chausse, Pierre Schegerin, Taha Nour Akh El Arab}
+
+
+\begin{document}
+
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}
+
+\red{A faire}
+
+ma super équation
+$$
+\int_0^1x^3dx=\frac14.
+$$
+
+
+\section{Construction des scores de sévérité} \label{Score_sévérité}
+Afin de pouvoir trouver un modèle statistique permettant de modéliser la sévérité d'un accident nous avons construit plusieurs scores de sévérité. Un score de sévérité absolu, le même score normalisé, un score prêtant une attention plus particulière aux victimes tuées et enfin un quatrième score, normalisé, relatif au coût socio-économique.
+
+\subsection{Score de sévérité absolu et normalisé}
+Le score de sévérité absolu a été construit en comptant de manière égale le nombre de victimes tuées, hospitalisées et blessées. 
+Nous avons attribué un poids égale à 1 pour le nombre de victimes ayant subi un préjudice physique et à 0 le nombre de personnes indemnes. Soit $S = \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$, avec $S$ le nombre score de sévérité absolu.
+Ce score nous a permis ensuite de construire le score normalisé avec la formule $S_n = \frac{S-\mu}{\sigma}$ où $S_n$ représente le score normalisé, $\mu$ et $\sigma$ représentent respectivement la moyenne et l'écart-type de $S$.
+\subsection{Score de sévérité axé sur le nombre de tués}
+Pour le 3\up{e} score où la morbidité était plus importante il nous fallait trouver des coefficients adaptés pour faire ressortir la mort par rapport à une hospitalisation ou une blessure. Nous avons commencé par calculer le nombre total de morts qui était de 3392 et le nombre de blessé plus d'hospitalisé qui était de 72529. On trouve un rapport de 22 entre ces deux chiffres.
+Ainsi nous avons choisi d'attribuer un poids de 25 pour chaque personne tuée un poids de 1 pour les personnes hospitalisées et un poids de 1 pour les personnes blessées. Nous avons gardé un poids de 0 pour les personnes sans préjudices physique. Le score était donc de $S_{ft} =25 \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$. En augmentant le poids pour les personnes tuées elles ont une part plus élevée sur le score final par rapport aux autres victimes. Ce score pourra faire ressortir des variables jusqu'à présent cachées par le nombre de blessées souvent plus important. 
+\subsection{Score de sévérité lié au coût socio-économique}
+Enfin pour le dernier score en rapport avec le coût socio-économique nous avions besoin d'estimer le coût pour chaque catégorie. Nous avions tout d'abord pensé à prendre en compte uniquement le coût de la prise en charge des soins et nous avions fait le constat qu'une personne décédé a un coût inférieur à une personne hospitalisée. Constat validé par \cite{M-Vasem} qui évaluait à 2315 euros le coût d'un blessé léger, 10546 euros le coût d'un blessé grave et 5116 le coût d'une personne tuée sur la route en 2017. Mais le coût de l'hospitalisation seul ne peut pas correspondre au coût socio-économique total. Ainsi en nous basant sur les travaux de \cite{Valor} nous avons pu trouver la valeur de la vie statistique (VVS) qui était de $5,35$ millions d'euros, $830 000$ euros pour une personne hospitalisé et pour la valeur d'un blessé nous avons pris $0,5 \% $ de la VVS ,comme recommande le \cite{Onisr2021} de l'Onisr, ce qui nous donne une valeur de $26750$ euros. Ainsi nous avons pondéré le nombre de chaque catégorie par la valeur correspondante puis divisé le tout par la somme des $3$ coûts pour avoir un premier score $S_{cse} = 5350000\text{nbr\_tué}+830000\text{nbr\_hospitalisé}+26750\text{nbr\_blessé}$. Ensuite nous l'avons ensuite normalisé comme nous l'avons fait pour le score absolu.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Exploration et reconstitution des données manquantes}
+
+\subsection{Présentation de la base et diagnostic des valeurs manquantes}
+
+La base étudiée recense $57\,783$ accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
+
+D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en 2 groupes :
+
+\begin{itemize}
+
+
+    \item \textbf{Variables non imputables :}
+    \begin{itemize}
+    
+    	\item Variables massivement incomplètes ($> 25\,\%$ de \texttt{NA}) : les repères routiers (\texttt{v1}, \texttt{v2}, \texttt{voie}, \texttt{pr}, \texttt{pr1}) et largeurs de voirie (\texttt{lartpc}, \texttt{larrout}) reflètent surtout des absences structurelles (rues sans numérotation ou routes sans terre-plein central). Leur imputation est écartée car elle générerait trop de bruit.
+	
+	\item Variables géographiques ($0,09\,\%$ à $5,51\,\%$ de \texttt{NA}), difficilement imputables : reconstituer les coordonnées GPS (\texttt{lat}, \texttt{long}, \texttt{gps}) ou l'adresse (\texttt{adr}) déplacerait artificiellement des accidents, faussant l'analyse spatiale ultérieure.
+    \end{itemize}
+    
+    \item \textbf{Variables imputables ($< 6\,\%$ de \texttt{NA}) :} l'ensemble des autres variables caractérisant l'accident et l'infrastructure présente de faibles taux d'oublis : \texttt{circ} ($5,51\,\%$), \texttt{plan} ($2,22\,\%$), \texttt{prof} ($1,45\,\%$), \texttt{surf} ($1,38\,\%$), \texttt{vosp} ($0,91\,\%$), \texttt{nbv} ($0,88\,\%$), \texttt{situ} ($0,85\,\%$), \texttt{infra} ($0,81\,\%$), \texttt{env1} ($0,79\,\%$), \texttt{atm} ($0,01\,\%$) et \texttt{col} ($<0,01\,\%$), avec notamment $649$ dossiers où \texttt{plan}, \texttt{prof} et \texttt{surf} manquent simultanément. Ces onze variables sont reconstituées afin de conserver l'intégralité des $57\,783$ observations.
+    
+    \end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR ($n = 57\,783$).}
+\label{tab:taux_na_complet}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
+\noalign{\hrule height 0.08em}
+\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \rule[-1.0ex]{0pt}{0pt} \\
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
+\texttt{v2} (indice alpha.)  & 95,33 & \texttt{long} (longitude)     & 3,15 & \texttt{situ} (situation)      & 0,85 \\
+\texttt{lartpc} (larg. TPC)  & 76,99 & \texttt{plan} (tracé en plan) & 2,22 & \texttt{infra} (aménagement)   & 0,81 \\
+\texttt{larrout} (larg. ch.) & 76,28 & \texttt{prof} (profil long)   & 1,45 & \texttt{env1} (proche école)   & 0,79 \\
+\texttt{voie} (num. route)   & 37,89 & \texttt{surf} (surface)       & 1,38 & \texttt{gps} (codage GPS)      & 0,09 \\
+\texttt{pr1} (distance PR)   & 27,77 & \texttt{adr} (adresse post.)  & 0,96 & \texttt{atm} (météo)           & 0,01 \\
+\texttt{pr} (point repère)   & 27,30 & \texttt{vosp} (voie réservée) & 0,91 & \texttt{col} (collision)       & $<$0,01 \\
+\texttt{circ} (régime circ.) & 5,51  &                               &      &                                & \rule[-1.0ex]{0pt}{0pt} \\
+\noalign{\hrule height 0.08em}
+\end{tabular}
+\end{table}	
+\subsection{Stratégie de reconstitution}
+Pour reconstituer les onze variables descriptives, nous appliquons une procédure en trois règles, combinant contraintes physiques et imputation par tendance centrale (médiane ou mode) :
+
+\begin{itemize}
+    \item \textbf{Règles déterministes métier (\texttt{atm}, \texttt{col}) :} les variables fortement contraintes physiquement sont déduites des colonnes connues. Une chaussée sèche (\texttt{surf = "normale"}) impose une météo \texttt{"normale"} (ou le mode global par défaut). Le type de collision \texttt{col} est déterminé par le nombre total de véhicules impliqués $N_{\text{véh}}$ : \texttt{"sans"} si $N_{\text{véh}}=1$, \texttt{"deux veh cote"} (mode) si $N_{\text{véh}}=2$, et \texttt{"3+ veh multiple"} si $N_{\text{véh}} \ge 3$.
+
+    \item \textbf{Règle couplée météo-chaussée (\texttt{surf}) :} la pluie impose \texttt{"mouillee"}, la neige ou la grêle impose \texttt{"enneigee"}, et les autres conditions météorologiques sont imputées par la modalité majoritaire par temps sec (\texttt{"normale"}).
+
+    \item \textbf{Imputation par la médiane et le mode (\texttt{nbv}, \texttt{plan}, \texttt{prof}, \texttt{circ}, \texttt{vosp}, \texttt{situ}, \texttt{infra}, \texttt{env1}) :} ces caractéristiques locales n'étant pas déductibles des autres colonnes, les valeurs manquantes de la variable numérique \texttt{nbv} (nombre de voies) sont remplacées par sa \textbf{médiane} (robuste aux valeurs extrêmes des grands axes), tandis que les variables qualitatives reçoivent leur \textbf{mode} (modalité la plus fréquente, tel que \texttt{"rectiligne"} pour \texttt{plan} ou \texttt{"plat"} pour \texttt{prof}). Au vu du faible taux de manquants ($< 6\,\%$).
+\end{itemize}
+
+\subsection{Validation de la reconstitution}
+
+La reconstitution préserve la structure de la base : la variance de \texttt{nbv} ne diminue que de $0,82\,\%$ et les fréquences des modalités varient de moins de $0,5$ point de pourcentage pour \texttt{plan}, \texttt{prof} et \texttt{surf} ($1,94$ point pour \texttt{circ}). Conserver ces $1\,483$ dossiers (en moyenne moins graves) évite un biais vers les accidents sévères tout en maintenant un $R^2_{\text{ajusté}}$ presque identique ($0,1164$ contre $0,1166$).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Modélisation linéaire de la sévérité des accidents}
+
+\subsection{Définition}
+
+Afin d'expliquer le score de sévérité $S$ d'un accident corporel à partir des caractéristiques environnementales, routières et matérielles de la base ONISR ($n = 57\,783$ observations), nous formulons un modèle linéaire gaussien multiple :
+\begin{equation}
+S = X\beta + \varepsilon
+\end{equation}
+où :
+\begin{itemize}
+    \item $S \in \mathbb{R}^n$ est le vecteur de la variable réponse (le score de sévérité étudié) ;
+    \item $X \in \mathbb{R}^{n \times p}$ est la matrice des variables explicatives issues des variables explicatives $x_1, \dots, x_p$ ;
+
+    \item $\beta \in \mathbb{R}^p$ est le vecteur des paramètres inconnus à estimer par la méthode des moindres carrés ordinaires (MCO) ;
+    \item $\varepsilon \in \mathbb{R}^n$ est le vecteur des erreurs aléatoires, supposé vérifier les hypothèses standards de Gauss-Markov et de normalité : $\mathbb{E}(\varepsilon) = 0$ et $\operatorname{Var}(\varepsilon) = \sigma^2 I_n$, soit $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_n)$.
+\end{itemize}
+
+Pour une variable qualitative à $K$ modalités, l'identifiabilité du modèle est assurée par le choix d'une modalité de référence : le coefficient $\beta_k$ associé à une modalité $k$ mesure alors l'écart moyen de sévérité par rapport à cette référence, toutes choses égales par ailleurs.
+
+\subsection{Sélection des variables explicatives et choix du modèle}
+
+La sélection du modèle optimal s'est déroulée en quatre étapes successives sur les quatre scores définis à la section 2 :
+
+\begin{enumerate}
+    \item \textbf{Régression exploratoire complète et filtrage par significativité :} Un modèle complet intégrant l'ensemble des variables explicatives candidates (\texttt{agg}, \texttt{lum}, \texttt{atm}, \texttt{col}, \texttt{plan}, \texttt{surf}, \texttt{prof}, \texttt{hrmn}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{catr}, \texttt{int}, \texttt{circ}, \texttt{nbv}) a été estimé pour chaque score. Les variables dont aucune modalité n'était significative au seuil $\alpha = 5\%$ (notamment l'heure \texttt{hrmn}, le profil en long \texttt{prof} et le régime de circulation \texttt{circ}) ont été écartées.
+    \item \textbf{Élimination de la redondance (colinéarité structurelle) :} Un test d'indépendance du $\chi^2$ entre la localisation (\texttt{agg}) et la catégorie de route (\texttt{catr}) révèle une dépendance structurelle très forte ($\chi^2 = 24\,896$ pour $7$ degrés de liberté, $p < 2,2 \times 10^{-16}$, soit un ratio $\chi^2/\text{ddl} = 3\,557 \gg 1$). Afin d'éviter toute redondance d'information, la variable \texttt{catr} est supprimée au profit de \texttt{agg}.
+    \item \textbf{Nettoyage, redéfinition des références et regroupement de modalités :}
+    \begin{itemize}
+        \item Deux libellés redondants dans la variable \texttt{col} (dus à des espaces multiples) ont été fusionnés.
+        \item Les modalités de référence ont été fixées sur les situations standards les plus fréquentes (\texttt{en agglo}, \texttt{plein jour}, \texttt{deux veh cote}, \texttt{rectiligne}, et \texttt{normale} pour \texttt{atm}/\texttt{surf}, \texttt{aucune} pour \texttt{int}).
+        \item Les modalités non significatives ($p > 0,05$) ont été regroupées dans une catégorie \texttt{"autre"} (par exemple \texttt{crepuscule ou aube} et \texttt{nuit avec eclairage non allume} pour \texttt{lum} dans le modèle du score absolu) afin de gagner en parcimonie sans dégrader la qualité d'ajustement.
+    \end{itemize}
+    \item \textbf{Comparaison des scores et choix du modèle retenu :} Le tableau~\ref{tab:comp_scores} synthétise les performances des modèles obtenus pour chacun des quatre scores.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison des performances des modèles linéaires selon le score de sévérité}
+\label{tab:comp_scores}
+\small
+\begin{tabular}{l p{4.8cm} c c c c}
+\noalign{\hrule height 0.08em}
+\rule{0pt}{2.4ex}\textbf{Score modélisé} & \textbf{Variables retenues} & \textbf{ddl rés.} & $\mathbf{R}^2$ & $\mathbf{R}^2_{\textrm{ajusté}}$ & \textbf{Stat. $\mathbf{F}$} \\[0.4em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Score absolu ($S$)} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion} & $57\,765$ & \textbf{0,1166} & \textbf{0,1163} & $448,5$ \\[0.5em]
+\textbf{Score normé ($S_n$)} & Identiques au score absolu (transformation affine) & $57\,765$ & 0,1166 & 0,1163 & $448,5$ \\[0.5em]
+\textbf{Score focus tués} & \texttt{agg}, \texttt{lum}, \texttt{atm}, \texttt{col}, \texttt{plan}, \texttt{surf}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{int} & $57\,724$ & 0,1037 & 0,1028 & $115,1$ \\[0.5em]
+\textbf{Coût sociétal normé} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{atm}, \texttt{surf}, \texttt{int} & $57\,753$ & 0,0963 & 0,0959 & $212,3$ \\[0.4em]
+\noalign{\hrule height 0.08em}
+\end{tabular}
+\end{table}
+
+\textbf{Choix du modèle :} Le score normé étant une transformation affine du score absolu, leurs pouvoirs explicatifs sont strictement identiques ($R^2 = 11,66\%$, avec $p < 2,2 \times 10^{-16}$ pour tous les tests globaux de Fisher). Nous retenons le modèle du \textbf{score de sévérité absolu} (17 paramètres hors constante), qui présente le meilleur pouvoir explicatif ($R^2_{\text{ajusté}} = 11,63\%$) tout en conservant une interprétation directe en nombre de victimes.
+
+\subsection{Interprétation}
+
+La situation de référence (intercept $\hat{\beta}_0 = 1,215$) correspond à un accident survenant \textbf{en agglomération, en plein jour, sur une route rectiligne, lors d'une collision latérale entre deux véhicules}. Le tableau~\ref{tab:coef_score_absolu} détaille les coefficients estimés dans le modèle final.
+
+\begin{table}[htbp]
+\centering
+\caption{Estimation des paramètres du modèle linéaire retenu pour le score de sévérité absolu}
+\label{tab:coef_score_absolu}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l l r r r l}
+\noalign{\hrule height 0.08em}
+\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{Modalité / Unité} & \textbf{Est. ($\hat{\beta}$)} & \textbf{Éc.-type} & \textbf{Stat. $t$} & \textbf{$p$-value} \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2152$ & $0,0132$ & $92,05$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1530$ & $0,0073$ & $21,07$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0623$ & $0,0087$ & $7,17$ & $7,77 \times 10^{-13}$ \\
+\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0902$ & $0,0110$ & $8,17$ & $3,08 \times 10^{-16}$ \\
+ & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0020$ & $0,0116$ & $-0,17$ & $0,8619$ \textit{(NS)} \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh multiple} & $+0,4655$ & $0,0191$ & $24,35$ & $< 2 \times 10^{-16}$ \\
+\textit{(réf. : deux veh cote)} & \texttt{deux veh frontal} & $+0,3013$ & $0,0119$ & $25,33$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{3+ veh en chaine} & $+0,1988$ & $0,0182$ & $10,93$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{deux veh arriere} & $-0,0459$ & $0,0104$ & $-4,43$ & $9,36 \times 10^{-6}$ \\
+ & \texttt{sans} \textit{(collision)} & $-0,0960$ & $0,0130$ & $-7,40$ & $1,35 \times 10^{-13}$ \\
+ & \texttt{autre} & $-0,1247$ & $0,0095$ & $-13,10$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0867$ & $0,0270$ & $3,20$ & $0,0014$ \\
+\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0637$ & $0,0110$ & $5,77$ & $8,20 \times 10^{-9}$ \\
+ & \texttt{en courbe a gauche} & $+0,0163$ & $0,0107$ & $1,52$ & $0,1286$ \textit{(NS)} \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,62$ & $< 2 \times 10^{-16}$ \\
+\textit{(par unité)} & \texttt{nb\_camion} & $-0,0779$ & $0,0161$ & $-4,85$ & $1,23 \times 10^{-6}$ \\
+ & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,85$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{nb\_velo} & $-0,2020$ & $0,0119$ & $-16,97$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.08em}
+\end{tabular}
+\end{table}
+
+\textbf{Analyse des facteurs déterminants :}
+\begin{itemize}
+    \item \textbf{Cinétique et configuration du choc :} La localisation \textbf{hors agglomération} augmente significativement le bilan humain ($+0,153$ victime en moyenne) en raison des vitesses pratiquées plus élevées. De même, les \textbf{collisions multiples} ($+0,466$) et \textbf{frontales} ($+0,301$) constituent les configurations les plus meurtrières, du fait de la cumulativité des véhicules impliqués et de l'énergie cinétique dissipée lors d'un choc frontal. À l'inverse, les chocs par l'arrière ($-0,046$) et les accidents sans collision ($-0,096$, sorties de route ou piétons seuls) génèrent moins de victimes que les chocs latéraux.
+    \item \textbf{Visibilité et géométrie de la voirie :} La conduite \textbf{de nuit sans éclairage} accroît le score de $+0,090$ (contre $+0,062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (\textbf{en S} : $+0,087$ ; \textbf{courbe à droite} : $+0,064$) aggravent également le bilan par rapport à une ligne droite.
+    \item \textbf{Effet de capacité des véhicules (effet mécanique) :} Chaque voiture supplémentaire augmente le score absolu de $+0,099$, car un véhicule léger transporte fréquemment plusieurs occupants susceptibles d'être blessés. À l'inverse, à nombre total de véhicules fixé, la présence d'un deux-roues (\texttt{nb\_moto} : $-0,164$ ; \texttt{nb\_velo} : $-0,202$) ou d'un poids lourd (\texttt{nb\_camion} : $-0,078$, dont le conducteur est très protégé) diminue le \textit{nombre total} de victimes recensées par accident (un deux-roues ne comportant généralement qu'un seul usager). Notons que sur le score de coût sociétal, \texttt{nb\_camion} a au contraire un effet positif ($+0,043$), confirmant que les poids lourds génèrent moins de victimes au total mais des accidents nettement plus mortels.
+\end{itemize}
+
+\subsection{Validation des hypothèses et limites de la modélisation linéaire}
+
+Le diagnostic des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ du modèle retenu ($\hat{\sigma} = 0,7264$) permet d'évaluer la validité des hypothèses du cadre gaussien (voir tableau~\ref{tab:validation_hypotheses}).
+
+\begin{table}[htbp]
+\centering
+\caption{Synthèse des diagnostics et validation des hypothèses du modèle linéaire}
+\label{tab:validation_hypotheses}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{3.6cm} p{4.2cm} p{4.5cm} c}
+\noalign{\hrule height 0.08em}
+\noalign{\vskip 0.35em}
+\textbf{Hypothèse théorique} & \textbf{Test / Indicateur} & \textbf{Résultat obtenu} & \textbf{Statut} \\
+\noalign{\vskip 0.35em}
+\noalign{\hrule height 0.05em}
+\noalign{\vskip 0.4em}
+\textbf{1. Centrage des erreurs} \newline $\mathbf{E}(\varepsilon) = 0$ & Moyenne empirique des résidus $\bar{\varepsilon}$ & $3,60 \times 10^{-16} \approx 0$ & \textbf{Validée} \\
+\noalign{\vskip 0.5em}
+\textbf{2. Homoscédasticité} \newline $\textrm{Var}(\varepsilon_i) = \sigma^2$ & Variance des résidus sous vs. au-dessus de la médiane de $\hat{S}_i$ & $\widehat{\textrm{Var}}(\hat{\varepsilon} \mid \hat{S} < \textrm{méd}) = 0,1958$ \newline $\widehat{\textrm{Var}}(\hat{\varepsilon} \mid \hat{S} \ge \textrm{méd}) = 0,8371$ & \textbf{Rejetée} \\
+\noalign{\vskip 0.5em}
+\textbf{3. Normalité des résidus} \newline $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_n)$ & Quantiles et proportion dans $[-2\hat{\sigma}\,;\,+2\hat{\sigma}] = [-1,45\,;\,+1,45]$ & $\textrm{Min} = -1,72$, $\textrm{Méd} = -0,17$, \newline $\textrm{Max} = +35,34$ ($95,69\%$ dans $\pm 2\hat{\sigma}$) & \textbf{Rejetée} \\
+\noalign{\vskip 0.5em}
+\textbf{4. Non-colinéarité} & Facteur d'inflation ajusté $\textrm{GVIF}^{1/(2\cdot\textrm{ddl})}$ & Compris entre $1,016$ (\texttt{plan}) et $1,672$ (\texttt{nb\_voiture}), tous $< 2,5$ & \textbf{Validée} \\
+\noalign{\vskip 0.4em}
+\noalign{\hrule height 0.08em}
+\end{tabular}
+\end{table}
+
+\textbf{Synthèse et limites méthodologiques :}
+\begin{itemize}
+    \item \textbf{Validation asymptotique malgré l'hétéroscédasticité et la non-normalité :} La distribution des résidus présente une asymétrie positive extrême ($\text{Max} = +35,34$ contre une médiane à $-0,17$), due aux accidents exceptionnels impliquant un grand nombre de victimes (carambolages, transports en commun). De plus, la variance des erreurs est plus de quatre fois supérieure pour les accidents prédits comme graves, révélant une hétéroscédasticité marquée. Toutefois, compte tenu de la très grande taille de l'échantillon ($n = 57\,783$), le théorème central limite garantit que l'estimateur des MCO reste \textbf{sans biais, convergent et asymptotiquement normal}.
+    \item \textbf{Limites structurelles du modèle linéaire :}
+    \begin{enumerate}
+        \item \textit{Faible pouvoir explicatif global ($R^2 = 11,66\%$) :} La gravité d'un accident dépend fortement de facteurs comportementaux non observés dans la base ONISR (vitesse réelle au moment de l'impact, alcoolémie, stupéfiants, port de la ceinture, fatigue).
+        \item \textit{Nature discrète et bornée de la variable cible :} Le score de sévérité absolu étant un entier naturel strictement positif ($S \in \mathbb{N}^*$), le modèle linéaire ne garantit pas la positivité des prédictions et modélise imparfaitement les événements rares à fort bilan humain. Des modèles de comptage (régression de Poisson ou binomiale négative) ou des modèles ordinaux constituent des prolongements naturels plus adaptés à la structure discrète des données.
+    \end{enumerate}
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Clustering}
+
+\subsection{Nicolas}
+
+\subsection{Nikolat}
+
+\subsection{Nicquaulla}
+
+\subsection{Ajout des groupes dans le modèle linéaire}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{poisson}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Conclusions}\label{conclusions}
+
+exemple de citation de citation \cite{doe} vers une référence.
+
+Une vraie citation : \cite[Chap. 4]{nist10}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  Bibiliography.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{agsm}  
+\clearpage
+\phantomsection %add a phantom section for the hyperreference linkg
+\addcontentsline{toc}{section}{Bibliographie} %add a chapter to the TOC
+\bibliography{Ref}   %must have a file named Ref.bib
+
+\end{document}

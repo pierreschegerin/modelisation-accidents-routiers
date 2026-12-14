@@ -724,12 +724,21 @@ Il serait désormais intéressant de voir les clusters majoritaire ainsi que les
 
 Installer via le terminal R :
 
+```         
+install.packages("patchwork")
 install.packages("ggpattern")
+```
 
 ```{r}
+# 1. Chargement des librairies 
 library(dplyr)
 library(tidyr)
+library(sf)
+library(ggplot2)
+library(ggpattern)
+library(patchwork)
 
+# 2. Préparation des données
 dep_top2 <- dep_clusters %>%
   group_by(dep) %>%
   arrange(desc(effectif), cluster, .by_group = TRUE) %>%
@@ -749,26 +758,24 @@ dep_top2 <- dep_clusters %>%
     prop_2 = effectif_2 / total,
     egalite = effectif_1 == effectif_2
   )
-library(ggpattern)
 
 carte_top2 <- departements %>%
   left_join(dep_top2, by = c("code" = "dep")) %>%
   mutate(
-    cluster_1 = factor(cluster_1, levels = 1:5,
-                       labels = paste("Cluster", 1:5)),
-    cluster_2 = factor(cluster_2, levels = 1:5,
-                       labels = paste("Cluster", 1:5))
+    cluster_1 = factor(cluster_1, levels = 1:5, labels = paste("Cluster", 1:5)),
+    cluster_2 = factor(cluster_2, levels = 1:5, labels = paste("Cluster", 1:5))
   )
 
 couleurs <- c(
-  "Cluster 1" = "#E76F51",
-  "Cluster 2" = "#90EE90",
-  "Cluster 3" = "#2A9D8F",
-  "Cluster 4" = "#E9C46A",
-  "Cluster 5" = "#8064A2"
+  "Cluster 1" = "yellow",
+  "Cluster 2" = "#87CEEB",
+  "Cluster 3" = "#000000",
+  "Cluster 4" = "green",
+  "Cluster 5" = "pink"
 )
 
-ggplot() +
+# 3. Carte principale : France métropolitaine
+p_france <- ggplot() +
   geom_sf(
     data = carte_top2,
     aes(fill = cluster_1),
@@ -778,12 +785,11 @@ ggplot() +
   geom_sf_pattern(
     data = carte_top2 %>% filter(!is.na(cluster_2)),
     aes(pattern_fill = cluster_2),
-    pattern = "stripe",
-    pattern_angle = 45,
-    pattern_density = 0.35,
+    pattern = "circle",
+    pattern_density = 0.50,
     pattern_spacing = 0.018,
-    pattern_colour = "white", # Ajoute un micro-liseré blanc entre les deux couleurs
-    pattern_size = 0.1,       # Épaisseur très fine du liseré
+    pattern_colour = "white",
+    pattern_size = 0.1,
     fill = NA,
     color = NA
   ) +
@@ -799,13 +805,89 @@ ggplot() +
   labs(
     title = "Répartition des deux clusters dominants par département",
     subtitle = "Accidents corporels en France en 2018",
-    caption = "Fond : cluster le plus fréquent. Hachures : deuxième cluster."
+    caption = "Fond : cluster le plus fréquent. Pointillés : deuxième cluster."
   ) +
   theme_void() +
   theme(
     legend.position = "right",
     plot.title = element_text(face = "bold")
   )
+
+# 4. Encart : Zoom sur l'Île-de-France
+carte_4326 <- st_transform(carte_top2, 4326)
+
+zone_idf <- st_bbox(
+  c(xmin = 1.35, ymin = 48.00, xmax = 3.75, ymax = 49.35),
+  crs = st_crs(4326)
+)
+
+carte_idf <- suppressWarnings(st_crop(carte_4326, zone_idf))
+
+p_idf <- ggplot() +
+  geom_sf(
+    data = carte_idf,
+    aes(fill = cluster_1),
+    color = "white",
+    linewidth = 0.35
+  ) +
+  geom_sf_pattern(
+    data = carte_idf %>% filter(!is.na(cluster_2)),
+    aes(pattern_fill = cluster_2),
+    pattern = "circle",
+    pattern_density = 0.50,
+    pattern_spacing = 0.035, # Légèrement augmenté pour s'adapter à l'échelle du zoom
+    pattern_colour = "white",
+    pattern_size = 0.1,
+    fill = NA,
+    color = NA
+  ) +
+  scale_fill_manual(
+    values = couleurs,
+    na.value = "grey85",
+    guide = "none"
+  ) +
+  scale_pattern_fill_manual(
+    values = couleurs,
+    guide = "none"
+  ) +
+  geom_sf_text(
+    data = carte_idf,
+    aes(
+      label = code,
+      color = ifelse(cluster_1 == "Cluster 3", "white", "black") # Contraste lisible sur fond noir
+    ),
+    size = 2.5,
+    fontface = "bold",
+    show.legend = FALSE
+  ) +
+  scale_color_identity() +
+  coord_sf(
+    xlim = c(2.10, 2.70),
+    ylim = c(48.65, 49.05),
+    expand = FALSE
+  ) +
+  labs(title = "Île-de-France") +
+  theme_void() +
+  theme(
+    plot.title = element_text(size = 10, face = "bold", hjust = 0.5),
+    plot.background = element_rect(fill = "white", color = "grey30", linewidth = 0.6),
+    plot.margin = margin(4, 4, 4, 4)
+  )
+
+# 5. Assemblage final
+carte_finale <- p_france +
+  inset_element(
+    p_idf,
+    left = -0.30,
+    bottom = 0.02,
+    right = 0.45,
+    top = 0.45,
+    align_to = "panel",
+    on_top = TRUE
+  )
+
+carte_finale
+
 ```
 
 C'est directement plus difficile à interpréter.
