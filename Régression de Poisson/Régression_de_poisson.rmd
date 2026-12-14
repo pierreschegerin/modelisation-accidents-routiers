@@ -53,8 +53,13 @@ summary(mod2)
 ```{r}
 mod3 <- glm( Freq ~ transport_deux_roues_motorise_pct_2023+transport_velo_pct_2023+transport_transports_en_commun_pct_2023+transport_voiture_pct_2023+offset(log(population_totale)),data = df_final, family = poisson)
 
-summary(mod3)
+#summary(mod3)
 
+donn_sans_id <-subset(df_final ,code_region != 11  )
+
+
+mod3.5 <- glm( Freq ~ transport_deux_roues_motorise_pct_2023+transport_velo_pct_2023+transport_transports_en_commun_pct_2023+transport_voiture_pct_2023+offset(log(population_totale)),data = donn_sans_id, family = poisson)
+summary(mod3.5)
 ```
 
 

@@ -35,6 +35,7 @@ Information générale :
 | --- | --- | --- |
 | Gemini | hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture |
 | Chat GPT | Luna 5.6 | Recherche bibilographique |
+| OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l’IA | Vérification humaine |
 | --- | --- | --- | --- | --- |
@@ -44,4 +45,7 @@ Information générale :
 | | | Analyse de données | | |
 |09/12 | Gemini | Reformulation rédactionnelle | Relecture et correction des fautes| vérification de non modification majeur |
 | | | Aide à la gestion de projet | | |
+|11/12 |OpenCode | Rédaction de la documentation | Complétion du README : titre, arborescence, description des modules et des données | Relecture par Adrien |
+|14/12 |OpenCode | Mise à jour de la documentation | Actualisation du README : partitionnement (k=10/k=5, cartes), 4 modèles de Poisson, regroupement des modalités | Validation section par section par Adrien|
+|14/12 |OpenCode | Correction orthographique et grammaticale | Correction du texte français de modeleLatex/Adrien.tex (LaTeX et formules inchangés) | Validation par groupes de fautes |
 ```[cite: 1, 2]
