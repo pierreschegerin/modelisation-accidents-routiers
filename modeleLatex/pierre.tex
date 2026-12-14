@@ -165,62 +165,25 @@ Enfin pour le dernier score en rapport avec le coût socio-économique nous avio
 
 \section{Exploration et reconstitution des données manquantes}
 
-\subsection{Présentation de la base et diagnostic des valeurs manquantes}
+\subsection{Diagnostic des valeurs manquantes}
 
-La base étudiée recense $57\,783$ accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
-
-D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en 2 groupes :
+La base ONISR 2018 recense $57\,783$ accidents corporels dont les variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) sont complètes à $100\,\%$. Après uniformisation des absences brutes (chaînes vides, espaces, code \texttt{-1}) en \texttt{NA}, les variables incomplètes se scindent en deux catégories :
 
 \begin{itemize}
-
-
-    \item \textbf{Variables non imputables :}
-    \begin{itemize}
-    
-    	\item Variables massivement incomplètes ($> 25\,\%$ de \texttt{NA}) : les repères routiers (\texttt{v1}, \texttt{v2}, \texttt{voie}, \texttt{pr}, \texttt{pr1}) et largeurs de voirie (\texttt{lartpc}, \texttt{larrout}) reflètent surtout des absences structurelles (rues sans numérotation ou routes sans terre-plein central). Leur imputation est écartée car elle générerait trop de bruit.
-	
-	\item Variables géographiques ($0,09\,\%$ à $5,51\,\%$ de \texttt{NA}), difficilement imputables : reconstituer les coordonnées GPS (\texttt{lat}, \texttt{long}, \texttt{gps}) ou l'adresse (\texttt{adr}) déplacerait artificiellement des accidents, faussant l'analyse spatiale ultérieure.
-    \end{itemize}
-    
-    \item \textbf{Variables imputables ($< 6\,\%$ de \texttt{NA}) :} l'ensemble des autres variables caractérisant l'accident et l'infrastructure présente de faibles taux d'oublis : \texttt{circ} ($5,51\,\%$), \texttt{plan} ($2,22\,\%$), \texttt{prof} ($1,45\,\%$), \texttt{surf} ($1,38\,\%$), \texttt{vosp} ($0,91\,\%$), \texttt{nbv} ($0,88\,\%$), \texttt{situ} ($0,85\,\%$), \texttt{infra} ($0,81\,\%$), \texttt{env1} ($0,79\,\%$), \texttt{atm} ($0,01\,\%$) et \texttt{col} ($<0,01\,\%$), avec notamment $649$ dossiers où \texttt{plan}, \texttt{prof} et \texttt{surf} manquent simultanément. Ces onze variables sont reconstituées afin de conserver l'intégralité des $57\,783$ observations.
-    
-    \end{itemize}
-
-\begin{table}[htbp]
-\centering
-\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR ($n = 57\,783$).}
-\label{tab:taux_na_complet}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
-\noalign{\hrule height 0.08em}
-\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \rule[-1.0ex]{0pt}{0pt} \\
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
-\texttt{v2} (indice alpha.)  & 95,33 & \texttt{long} (longitude)     & 3,15 & \texttt{situ} (situation)      & 0,85 \\
-\texttt{lartpc} (larg. TPC)  & 76,99 & \texttt{plan} (tracé en plan) & 2,22 & \texttt{infra} (aménagement)   & 0,81 \\
-\texttt{larrout} (larg. ch.) & 76,28 & \texttt{prof} (profil long)   & 1,45 & \texttt{env1} (proche école)   & 0,79 \\
-\texttt{voie} (num. route)   & 37,89 & \texttt{surf} (surface)       & 1,38 & \texttt{gps} (codage GPS)      & 0,09 \\
-\texttt{pr1} (distance PR)   & 27,77 & \texttt{adr} (adresse post.)  & 0,96 & \texttt{atm} (météo)           & 0,01 \\
-\texttt{pr} (point repère)   & 27,30 & \texttt{vosp} (voie réservée) & 0,91 & \texttt{col} (collision)       & $<$0,01 \\
-\texttt{circ} (régime circ.) & 5,51  &                               &      &                                & \rule[-1.0ex]{0pt}{0pt} \\
-\noalign{\hrule height 0.08em}
-\end{tabular}
-\end{table}	
-\subsection{Stratégie de reconstitution}
-Pour reconstituer les onze variables descriptives, nous appliquons une procédure en trois règles, combinant contraintes physiques et imputation par tendance centrale (médiane ou mode) :
-
-\begin{itemize}
-    \item \textbf{Règles déterministes métier (\texttt{atm}, \texttt{col}) :} les variables fortement contraintes physiquement sont déduites des colonnes connues. Une chaussée sèche (\texttt{surf = "normale"}) impose une météo \texttt{"normale"} (ou le mode global par défaut). Le type de collision \texttt{col} est déterminé par le nombre total de véhicules impliqués $N_{\text{véh}}$ : \texttt{"sans"} si $N_{\text{véh}}=1$, \texttt{"deux veh cote"} (mode) si $N_{\text{véh}}=2$, et \texttt{"3+ veh multiple"} si $N_{\text{véh}} \ge 3$.
-
-    \item \textbf{Règle couplée météo-chaussée (\texttt{surf}) :} la pluie impose \texttt{"mouillee"}, la neige ou la grêle impose \texttt{"enneigee"}, et les autres conditions météorologiques sont imputées par la modalité majoritaire par temps sec (\texttt{"normale"}).
-
-    \item \textbf{Imputation par la médiane et le mode (\texttt{nbv}, \texttt{plan}, \texttt{prof}, \texttt{circ}, \texttt{vosp}, \texttt{situ}, \texttt{infra}, \texttt{env1}) :} ces caractéristiques locales n'étant pas déductibles des autres colonnes, les valeurs manquantes de la variable numérique \texttt{nbv} (nombre de voies) sont remplacées par sa \textbf{médiane} (robuste aux valeurs extrêmes des grands axes), tandis que les variables qualitatives reçoivent leur \textbf{mode} (modalité la plus fréquente, tel que \texttt{"rectiligne"} pour \texttt{plan} ou \texttt{"plat"} pour \texttt{prof}). Au vu du faible taux de manquants ($< 6\,\%$).
+    \item \textbf{Variables écartées de l'imputation :} les repères routiers et largeurs de voirie (\texttt{v1} : $99{,}71\,\%$, \texttt{v2} : $95{,}33\,\%$, \texttt{lartpc} : $76{,}99\,\%$, \texttt{larrout} : $76{,}28\,\%$, \texttt{voie} : $37{,}89\,\%$, \texttt{pr1} : $27{,}77\,\%$, \texttt{pr} : $27{,}30\,\%$) reflètent des absences structurelles (rues sans numéro, routes sans terre-plein) dont l'imputation introduirait trop de bruit. Les coordonnées géographiques (\texttt{lat}, \texttt{long} : $3{,}15\,\%$, \texttt{adr} : $0{,}96\,\%$, \texttt{gps} : $0{,}09\,\%$) sont également conservées en l'état pour ne pas fausser l'analyse spatiale ultérieure.
+    \item \textbf{Variables imputées ($< 6\,\%$ de \texttt{NA}) :} onze variables descriptives présentent de faibles taux d'oublis (\texttt{circ} : $5{,}51\,\%$, \texttt{plan} : $2{,}22\,\%$, \texttt{prof} : $1{,}45\,\%$, \texttt{surf} : $1{,}38\,\%$, \texttt{vosp} : $0{,}91\,\%$, \texttt{nbv} : $0{,}88\,\%$, \texttt{situ} : $0{,}85\,\%$, \texttt{infra} : $0{,}81\,\%$, \texttt{env1} : $0{,}79\,\%$, \texttt{atm} : $0{,}01\,\%$, \texttt{col} : $< 0{,}01\,\%$, dont $649$ dossiers incomplets simultanément sur \texttt{plan}, \texttt{prof} et \texttt{surf}) et sont reconstituées afin de préserver l'intégralité de l'échantillon.
 \end{itemize}
 
-\subsection{Validation de la reconstitution}
+\subsection{Stratégie et validation de la reconstitution}
 
-La reconstitution préserve la structure de la base : la variance de \texttt{nbv} ne diminue que de $0,82\,\%$ et les fréquences des modalités varient de moins de $0,5$ point de pourcentage pour \texttt{plan}, \texttt{prof} et \texttt{surf} ($1,94$ point pour \texttt{circ}). Conserver ces $1\,483$ dossiers (en moyenne moins graves) évite un biais vers les accidents sévères tout en maintenant un $R^2_{\text{ajusté}}$ presque identique ($0,1164$ contre $0,1166$).
+La reconstitution des onze variables repose sur trois règles hiérarchisées selon les contraintes physiques des données :
+\begin{enumerate}
+    \item \textbf{Règles déterministes métier (\texttt{atm}, \texttt{col}) :} une chaussée sèche (\texttt{surf = "normale"}) impose une météo \texttt{"normale"} ; le type de collision \texttt{col} est déduit du nombre de véhicules $N_{\text{véh}}$ (\texttt{"sans"} si $N_{\text{véh}}=1$, \texttt{"deux veh cote"} si $N_{\text{véh}}=2$, \texttt{"3+ veh multiple"} si $N_{\text{véh}} \ge 3$).
+    \item \textbf{Couplage météo-chaussée (\texttt{surf}) :} la pluie impose \texttt{"mouillee"}, la neige ou grêle \texttt{"enneigee"}, et le temps sec \texttt{"normale"}.
+    \item \textbf{Tendance centrale (\texttt{nbv} et variables locales) :} compte tenu du faible taux d'oubli ($< 6\,\%$), la variable numérique \texttt{nbv} est imputée par sa \textbf{médiane} (robuste aux grands axes), et les variables qualitatives restantes (\texttt{plan}, \texttt{prof}, \texttt{circ}, \texttt{vosp}, \texttt{situ}, \texttt{infra}, \texttt{env1}) par leur \textbf{mode}.
+\end{enumerate}
+
+\textbf{Validation :} Cette procédure préserve la structure statistique de la base : la variance de \texttt{nbv} ne diminue que de $0{,}82\,\%$ et les distributions des modalités varient de moins de $0{,}5$~point pour \texttt{plan}, \texttt{prof} et \texttt{surf} ($1{,}94$~point pour \texttt{circ}). Le sauvetage de ces $1\,483$ dossiers (en moyenne moins graves) évite un biais de sélection vers les accidents sévères tout en maintenant un $R^2_{\text{ajusté}}$ quasi inchangé ($0{,}1164$ contre $0{,}1166$).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -245,86 +208,81 @@ Pour une variable qualitative à $K$ modalités, l'identifiabilité du modèle e
 
 \subsection{Sélection des variables explicatives et choix du modèle}
 
-La sélection du modèle optimal s'est déroulée en quatre étapes successives sur les quatre scores définis à la section 2 :
+Parmi les quatre indicateurs définis à la section 2, nous restreignons la modélisation linéaire à deux scores complémentaires : le \textbf{score de sévérité absolu ($S$)} et le \textbf{score de coût sociétal}. Le score normé étant une simple transformation affine du score absolu (donnant un $R^2$ et des $t$-statistiques strictement identiques), et le score axé sur les tués étant redondant avec la pondération économique de la valeur de la vie statistique (VVS), ces deux indicateurs suffisent à capturer respectivement le \textit{volume global de victimes} et la \textit{mortalité sévère}.
 
+La construction des modèles finaux suit une démarche en trois étapes :
 \begin{enumerate}
-    \item \textbf{Régression exploratoire complète et filtrage par significativité :} Un modèle complet intégrant l'ensemble des variables explicatives candidates (\texttt{agg}, \texttt{lum}, \texttt{atm}, \texttt{col}, \texttt{plan}, \texttt{surf}, \texttt{prof}, \texttt{hrmn}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{catr}, \texttt{int}, \texttt{circ}, \texttt{nbv}) a été estimé pour chaque score. Les variables dont aucune modalité n'était significative au seuil $\alpha = 5\%$ (notamment l'heure \texttt{hrmn}, le profil en long \texttt{prof} et le régime de circulation \texttt{circ}) ont été écartées.
-    \item \textbf{Élimination de la redondance (colinéarité structurelle) :} Un test d'indépendance du $\chi^2$ entre la localisation (\texttt{agg}) et la catégorie de route (\texttt{catr}) révèle une dépendance structurelle très forte ($\chi^2 = 24\,896$ pour $7$ degrés de liberté, $p < 2,2 \times 10^{-16}$, soit un ratio $\chi^2/\text{ddl} = 3\,557 \gg 1$). Afin d'éviter toute redondance d'information, la variable \texttt{catr} est supprimée au profit de \texttt{agg}.
-    \item \textbf{Nettoyage, redéfinition des références et regroupement de modalités :}
-    \begin{itemize}
-        \item Deux libellés redondants dans la variable \texttt{col} (dus à des espaces multiples) ont été fusionnés.
-        \item Les modalités de référence ont été fixées sur les situations standards les plus fréquentes (\texttt{en agglo}, \texttt{plein jour}, \texttt{deux veh cote}, \texttt{rectiligne}, et \texttt{normale} pour \texttt{atm}/\texttt{surf}, \texttt{aucune} pour \texttt{int}).
-        \item Les modalités non significatives ($p > 0,05$) ont été regroupées dans une catégorie \texttt{"autre"} (par exemple \texttt{crepuscule ou aube} et \texttt{nuit avec eclairage non allume} pour \texttt{lum} dans le modèle du score absolu) afin de gagner en parcimonie sans dégrader la qualité d'ajustement.
-    \end{itemize}
-    \item \textbf{Comparaison des scores et choix du modèle retenu :} Le tableau~\ref{tab:comp_scores} synthétise les performances des modèles obtenus pour chacun des quatre scores.
+    \item \textbf{Filtrage et élimination de la redondance :} Après une régression exploratoire complète, les variables globalement non significatives au seuil $\alpha = 5\%$ (\texttt{hrmn}, \texttt{prof}, \texttt{circ}, \texttt{nbv}) sont écartées. De plus, un test d'indépendance du $\chi^2$ entre la localisation (\texttt{agg}) et la catégorie de route (\texttt{catr}) met en évidence une colinéarité structurelle très forte ($\chi^2 = 24\,896$ pour $7$ ddl, $p < 2{,}2 \times 10^{-16}$, soit $\chi^2/\text{ddl} = 3\,557 \gg 1$), conduisant à supprimer \texttt{catr}.
+    \item \textbf{Nettoyage et fixation des références :} Les modalités doublons de \texttt{col} (liées à des espaces multiples) sont fusionnées, et les références sont fixées sur les situations standards les plus fréquentes (\texttt{en agglo}, \texttt{plein jour}, \texttt{deux veh - cote}, \texttt{rectiligne}, ainsi que \texttt{normale} pour \texttt{atm}/\texttt{surf} et \texttt{aucune} pour \texttt{int}).
+    \item \textbf{Regroupement des modalités non significatives :} Afin d'obtenir des modèles parcimonieux, les modalités peu fréquentes ou non significatives ($p > 0{,}05$) sont regroupées dans une catégorie \texttt{"autre"} (\texttt{crepuscule ou aube} et \texttt{nuit avec eclairage non allume} pour \texttt{lum} dans le score absolu ; modalités rares de \texttt{atm}, \texttt{surf} et \texttt{int} dans le coût sociétal).
 \end{enumerate}
 
 \begin{table}[htbp]
 \centering
-\caption{Comparaison des performances des modèles linéaires selon le score de sévérité}
+\caption{Comparaison des performances des modèles linéaires finaux retenus}
 \label{tab:comp_scores}
 \small
-\begin{tabular}{l p{4.8cm} c c c c}
+\begin{tabular}{l p{5.2cm} c c c c}
 \noalign{\hrule height 0.08em}
-\rule{0pt}{2.4ex}\textbf{Score modélisé} & \textbf{Variables retenues} & \textbf{ddl rés.} & $\mathbf{R}^2$ & $\mathbf{R}^2_{\textrm{ajusté}}$ & \textbf{Stat. $\mathbf{F}$} \\[0.4em]
+\rule{0pt}{2.4ex}\textbf{Score modélisé} & \textbf{Variables explicatives retenues} & \textbf{ddl rés.} & $\mathbf{R}^2$ & $\mathbf{R}^2_{\textrm{ajusté}}$ & \textbf{Stat. $\mathbf{F}$} \\[0.4em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Score absolu ($S$)} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion} & $57\,765$ & \textbf{0,1166} & \textbf{0,1163} & $448,5$ \\[0.5em]
-\textbf{Score normé ($S_n$)} & Identiques au score absolu (transformation affine) & $57\,765$ & 0,1166 & 0,1163 & $448,5$ \\[0.5em]
-\textbf{Score focus tués} & \texttt{agg}, \texttt{lum}, \texttt{atm}, \texttt{col}, \texttt{plan}, \texttt{surf}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{int} & $57\,724$ & 0,1037 & 0,1028 & $115,1$ \\[0.5em]
-\textbf{Coût sociétal normé} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{atm}, \texttt{surf}, \texttt{int} & $57\,753$ & 0,0963 & 0,0959 & $212,3$ \\[0.4em]
+\rule{0pt}{2.4ex}\textbf{Score absolu ($S$)} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion} & $57\,765$ & \textbf{0,1166} & \textbf{0,1164} & $448,6$ \\[0.5em]
+\textbf{Coût sociétal} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{atm}, \texttt{surf}, \texttt{int} & $56\,953$ & 0,0966 & 0,0962 & $210,0$ \\[0.4em]
 \noalign{\hrule height 0.08em}
 \end{tabular}
 \end{table}
 
-\textbf{Choix du modèle :} Le score normé étant une transformation affine du score absolu, leurs pouvoirs explicatifs sont strictement identiques ($R^2 = 11,66\%$, avec $p < 2,2 \times 10^{-16}$ pour tous les tests globaux de Fisher). Nous retenons le modèle du \textbf{score de sévérité absolu} (17 paramètres hors constante), qui présente le meilleur pouvoir explicatif ($R^2_{\text{ajusté}} = 11,63\%$) tout en conservant une interprétation directe en nombre de victimes.
+\textbf{Choix du modèle principal :} Le modèle du \textbf{score de sévérité absolu} (17 paramètres hors constante) obtient le meilleur pouvoir explicatif ($R^2_{\text{ajusté}} = 11{,}64\%$ contre $9{,}62\%$ pour le coût sociétal, avec $p < 2{,}2 \times 10^{-16}$ pour les deux tests de Fisher) tout en offrant une lecture directe en nombre de victimes. Nous le retenons donc comme modèle de référence pour l'interprétation détaillée.
 
 \subsection{Interprétation}
 
-La situation de référence (intercept $\hat{\beta}_0 = 1,215$) correspond à un accident survenant \textbf{en agglomération, en plein jour, sur une route rectiligne, lors d'une collision latérale entre deux véhicules}. Le tableau~\ref{tab:coef_score_absolu} détaille les coefficients estimés dans le modèle final.
+La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à un accident survenant \textbf{en agglomération, en plein jour, sur une route rectiligne, lors d'une collision latérale entre deux véhicules}. Le tableau~\ref{tab:coef_score_absolu} détaille les coefficients estimés dans le modèle final.
+
+\textbf{Analyse des facteurs déterminants :}
+\begin{itemize}
+    \item \textbf{Cinétique et configuration du choc :} La localisation \textbf{hors agglomération} augmente significativement le bilan humain ($+0{,}153$ victime en moyenne) en raison des vitesses pratiquées plus élevées. De même, les \textbf{collisions multiples} ($+0{,}466$) et \textbf{frontales} ($+0{,}301$) constituent les configurations les plus meurtrières, du fait de la cumulativité des véhicules impliqués et de l'énergie cinétique dissipée lors d'un choc frontal. À l'inverse, les chocs par l'arrière ($-0{,}046$) et les accidents sans collision ($-0{,}096$, sorties de route ou piétons seuls) génèrent moins de victimes que les chocs latéraux.
+    \item \textbf{Visibilité et géométrie de la voirie :} La conduite \textbf{de nuit sans éclairage} accroît le score de $+0{,}090$ (contre $+0{,}062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (\textbf{en S} : $+0{,}091$ ; \textbf{courbe à droite} : $+0{,}063$) aggravent également le bilan par rapport à une ligne droite.
+    \item \textbf{Effet de capacité des véhicules (effet mécanique) :} Chaque voiture supplémentaire augmente le score absolu de $+0{,}099$, car un véhicule léger transporte fréquemment plusieurs occupants susceptibles d'être blessés. À l'inverse, à nombre total de véhicules fixé, la présence d'un deux-roues (\texttt{nb\_moto} : $-0{,}164$ ; \texttt{nb\_velo} : $-0{,}202$) ou d'un poids lourd (\texttt{nb\_camion} : $-0{,}078$, dont le conducteur est très protégé) diminue le \textit{nombre total} de victimes recensées par accident (un deux-roues ne comportant généralement qu'un seul usager). Notons que sur le score de coût sociétal, \texttt{nb\_camion} a au contraire un effet positif ($+0{,}043$), confirmant que les poids lourds génèrent moins de victimes au total mais des accidents nettement plus mortels.
+\end{itemize}
 
 \begin{table}[htbp]
 \centering
 \caption{Estimation des paramètres du modèle linéaire retenu pour le score de sévérité absolu}
 \label{tab:coef_score_absolu}
-\small
+\footnotesize
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{l l r r r l}
 \noalign{\hrule height 0.08em}
 \rule{0pt}{2.4ex}\textbf{Variable} & \textbf{Modalité / Unité} & \textbf{Est. ($\hat{\beta}$)} & \textbf{Éc.-type} & \textbf{Stat. $t$} & \textbf{$p$-value} \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2152$ & $0,0132$ & $92,05$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2149$ & $0,0132$ & $92,02$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1530$ & $0,0073$ & $21,07$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1528$ & $0,0073$ & $21,04$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0623$ & $0,0087$ & $7,17$ & $7,77 \times 10^{-13}$ \\
-\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0902$ & $0,0110$ & $8,17$ & $3,08 \times 10^{-16}$ \\
- & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0020$ & $0,0116$ & $-0,17$ & $0,8619$ \textit{(NS)} \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0624$ & $0,0087$ & $7,18$ & $7,31 \times 10^{-13}$ \\
+\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0902$ & $0,0110$ & $8,18$ & $3,01 \times 10^{-16}$ \\
+ & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0019$ & $0,0116$ & $-0,17$ & $0,8663$ \textit{(NS)} \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh multiple} & $+0,4655$ & $0,0191$ & $24,35$ & $< 2 \times 10^{-16}$ \\
-\textit{(réf. : deux veh cote)} & \texttt{deux veh frontal} & $+0,3013$ & $0,0119$ & $25,33$ & $< 2 \times 10^{-16}$ \\
- & \texttt{3+ veh en chaine} & $+0,1988$ & $0,0182$ & $10,93$ & $< 2 \times 10^{-16}$ \\
- & \texttt{deux veh arriere} & $-0,0459$ & $0,0104$ & $-4,43$ & $9,36 \times 10^{-6}$ \\
- & \texttt{sans} \textit{(collision)} & $-0,0960$ & $0,0130$ & $-7,40$ & $1,35 \times 10^{-13}$ \\
+\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh - multiple} & $+0,4656$ & $0,0191$ & $24,36$ & $< 2 \times 10^{-16}$ \\
+\textit{(réf. : deux veh - cote)} & \texttt{deux veh - frontal} & $+0,3012$ & $0,0119$ & $25,33$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{3+ veh - en chaine} & $+0,1990$ & $0,0182$ & $10,94$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{deux veh - arriere} & $-0,0458$ & $0,0104$ & $-4,43$ & $9,64 \times 10^{-6}$ \\
+ & \texttt{sans} \textit{(collision)} & $-0,0962$ & $0,0130$ & $-7,42$ & $1,19 \times 10^{-13}$ \\
  & \texttt{autre} & $-0,1247$ & $0,0095$ & $-13,10$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0867$ & $0,0270$ & $3,20$ & $0,0014$ \\
-\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0637$ & $0,0110$ & $5,77$ & $8,20 \times 10^{-9}$ \\
- & \texttt{en courbe a gauche} & $+0,0163$ & $0,0107$ & $1,52$ & $0,1286$ \textit{(NS)} \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0913$ & $0,0270$ & $3,38$ & $0,0007$ \\
+\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0628$ & $0,0111$ & $5,69$ & $1,30 \times 10^{-8}$ \\
+ & \texttt{en courbe a gauche} & $+0,0189$ & $0,0107$ & $1,76$ & $0,0786$ \textit{(NS)} \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,62$ & $< 2 \times 10^{-16}$ \\
-\textit{(par unité)} & \texttt{nb\_camion} & $-0,0779$ & $0,0161$ & $-4,85$ & $1,23 \times 10^{-6}$ \\
- & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,85$ & $< 2 \times 10^{-16}$ \\
- & \texttt{nb\_velo} & $-0,2020$ & $0,0119$ & $-16,97$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,63$ & $< 2 \times 10^{-16}$ \\
+\textit{(par unité)} & \texttt{nb\_camion} & $-0,0778$ & $0,0161$ & $-4,84$ & $1,29 \times 10^{-6}$ \\
+ & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,84$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{nb\_velo} & $-0,2019$ & $0,0119$ & $-16,96$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.08em}
 \end{tabular}
 \end{table}
 
-\textbf{Analyse des facteurs déterminants :}
-\begin{itemize}
-    \item \textbf{Cinétique et configuration du choc :} La localisation \textbf{hors agglomération} augmente significativement le bilan humain ($+0,153$ victime en moyenne) en raison des vitesses pratiquées plus élevées. De même, les \textbf{collisions multiples} ($+0,466$) et \textbf{frontales} ($+0,301$) constituent les configurations les plus meurtrières, du fait de la cumulativité des véhicules impliqués et de l'énergie cinétique dissipée lors d'un choc frontal. À l'inverse, les chocs par l'arrière ($-0,046$) et les accidents sans collision ($-0,096$, sorties de route ou piétons seuls) génèrent moins de victimes que les chocs latéraux.
-    \item \textbf{Visibilité et géométrie de la voirie :} La conduite \textbf{de nuit sans éclairage} accroît le score de $+0,090$ (contre $+0,062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (\textbf{en S} : $+0,087$ ; \textbf{courbe à droite} : $+0,064$) aggravent également le bilan par rapport à une ligne droite.
-    \item \textbf{Effet de capacité des véhicules (effet mécanique) :} Chaque voiture supplémentaire augmente le score absolu de $+0,099$, car un véhicule léger transporte fréquemment plusieurs occupants susceptibles d'être blessés. À l'inverse, à nombre total de véhicules fixé, la présence d'un deux-roues (\texttt{nb\_moto} : $-0,164$ ; \texttt{nb\_velo} : $-0,202$) ou d'un poids lourd (\texttt{nb\_camion} : $-0,078$, dont le conducteur est très protégé) diminue le \textit{nombre total} de victimes recensées par accident (un deux-roues ne comportant généralement qu'un seul usager). Notons que sur le score de coût sociétal, \texttt{nb\_camion} a au contraire un effet positif ($+0,043$), confirmant que les poids lourds génèrent moins de victimes au total mais des accidents nettement plus mortels.
-\end{itemize}
+
 
 \subsection{Validation des hypothèses et limites de la modélisation linéaire}
 
@@ -351,7 +309,7 @@ L'analyse des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ ($\hat{\sigma} = 
 Afin d'évaluer l'apport d'une typologie globale des accidents, nous intégrons la variable qualitative \texttt{cluster} ($K=10$) dans nos deux modèles linéaires finaux, en choisissant le \textbf{Cluster 4} (routes départementales en agglomération de jour, $12{,}7\%$ des accidents) comme profil urbain de référence. L'analyse des estimations met en évidence trois enseignements principaux :
 
 \begin{itemize}
-    \item \textbf{Gain explicatif ciblé sur la mortalité :} L'ajout des clusters améliore marginalement le score absolu ($R^2_{\text{ajusté}}$ passant de $11{,}63\%$ à $11{,}78\%$, soit $+0{,}15$~point), mais augmente nettement le pouvoir explicatif du coût sociétal ($R^2_{\text{ajusté}}$ passant de $9{,}59\%$ à $11{,}16\%$, soit $+1{,}57$~point). La segmentation capture donc avant tout des disparités de \textit{mortalité} plutôt que de simple volume de victimes.
+    \item \textbf{Gain explicatif ciblé sur la mortalité :} L'ajout des clusters améliore marginalement le score absolu ($R^2_{\text{ajusté}}$ passant de $11{,}64\%$ à $11{,}78\%$, soit $+0{,}14$~point), mais augmente nettement le pouvoir explicatif du coût sociétal ($R^2_{\text{ajusté}}$ passant de $9{,}62\%$ à $11{,}16\%$, soit $+1{,}54$~point). La segmentation capture donc avant tout des disparités de \textit{mortalité} plutôt que de simple volume de victimes.
     \item \textbf{Effet d'absorption de la localisation :} L'introduction des clusters divise par deux le coefficient \texttt{hors agglo} (de $+0{,}153$ à $+0{,}069$ sur le score absolu), confirmant que le clustering intègre déjà une large part de la structure urbain/rural.
     \item \textbf{Hiérarchie nette des profils routiers :} Par rapport au Cluster 4, les accidents sur voirie locale en agglomération (\textbf{Clusters 1, 5, 6, 7 et 10}) affichent tous un coût sociétal significativement inférieur ($-0{,}028$ à $-0{,}051$, $p < 10^{-4}$). À l'inverse, les départementales hors agglomération de jour (\textbf{Cluster 2}) constituent le seul régime aggravant simultanément le volume de victimes ($+0{,}115^{***}$) et le coût sociétal ($+0{,}043^{***}$), tandis que le réseau autoroutier (\textbf{Cluster 9}) génère davantage de victimes par accident ($+0{,}054^{**}$, carambolages) mais le coût sociétal le plus faible ($-0{,}063^{***}$), illustrant l'efficacité des chaussées à sens séparés contre les chocs mortels.
 \end{itemize}
