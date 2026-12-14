@@ -15,6 +15,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 accident <- read.csv("./ONISR-2018-population-v2.csv")
 donne <- read.csv("./donnees_departements_consolidees-v2.csv")
+dep_age<-(read.csv("./departement_age_2023.csv"))
 ```
 
 **Tri des données**
@@ -23,6 +24,7 @@ donne <- read.csv("./donnees_departements_consolidees-v2.csv")
 nb_accident <- as.data.frame(table(dep = accident$dep))
 
 df_final <- merge(nb_accident, donne, by.x = "dep", by.y = "code_departement", all.x = TRUE)
+df_final2 <- merge(df_final,dep_age,by =  "dep",all.x=T)
 ```
 
 
@@ -58,6 +60,11 @@ summary(mod3)
 
 
 
+**Modèle par tranche d'age**
+```{r}
+mod4 <- glm( Freq ~ part_moins_15_ans+part_15_24_ans+part_25_39_ans+part_40_54_ans+part_55_64_ans+part_65_ans_plus+offset(log(population_totale)),data= df_final2,family = "poisson")
+summary(mod4)
+```
 
 
 
