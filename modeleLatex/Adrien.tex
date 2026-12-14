@@ -24,7 +24,7 @@ Pour modéliser la fréquence des accidents on suppose que le nombre d'accident 
 Où $ y$ représente le nombre d'accident dont la moyenne de la distribution de poisson est $\lambda$ qui est déterminé par régression linéaire classique en fonction de la variable explicative $x$. Dans notre cas nous avons une mesure d'exposition $e$ pour la fréquence d'accident ce qui nous donne la formule suivante $ \ln\left(\frac{\lambda}{e}\right) = \beta^T X \Leftrightarrow \ln(\lambda) = \ln(e)+ \beta^T X \Leftrightarrow \lambda = e * exp(\beta^T X)$, où $X$ représente le vecteur des variables explicative et où $\beta^T$ représentent la transposé du vecteur des coefficiants car dans notre cas nous aurons plusieurs variables explicatives.
 
 \subsection{Modèle en fonction de la population}
-Pour les premier modèle nous choisi comme mesure d'exposition la population totale par départenement. Ces données datent du 1 \up{er} janvier 2023.
+Pour les premiers modèles nous choisi comme mesure d'exposition la population totale par départenement. Ces données datent du 1 \up{er} janvier 2023. Les données pour l'île de mayotte n'étant pas disponible nous n'avons pas pu prendre ce département en compte dans cette étude.
 \begin{enumerate}
 \item \textbf{ Etablissement de la base de donnée.}
 Pour établir nos modèles nous avons commencé par chercher et trier les données.
@@ -45,7 +45,10 @@ Pour ce troisième modèle nous avons choisi d'étudier les différents mode de 
 Les résultats que nous avons obtenu montrent que seul le pourcentage d'actif se déplaçant en deux roues motorisés fait augmenter la fréquence d'accident. On note tout de même un résultat surprenant, le pourcentage de personne utilisant les transports en commun fait moins baissé la fréquence des accidents que le pourcentage des actifs utilisant la voiture. La singularité de Paris et de l'île de France en générale, dont les 8 départements se classe premiers en pourcentage d'actifs se déplaçant en transport en commun, nous amène a effectuer un modèle ne considérent pas cette région. Ce modèle nous ammène au même conclusion que le précedent.
 
 
-\item \en
+\item \textbf{Quatrième modèle.}
+Pour le dernie modèle avec la population comme mesure d'exposition  nous avons choisi de prendre comme variable explicative le pourcentage de la population dans les tranches d'age suivantes : < 15 ans , 15-24 ans, 25-39 ans, 40-54 ans; 55-64 ans, >65 ans.
+
+Les résultats ne montrent pas de grande différences entre les tranches d'âge. Le plus haut coefficants étant à 16 et le plus bas à 15,64.
 \end{enumerate}
 
 
