@@ -24,9 +24,24 @@ Pour modéliser la fréquence des accidents on suppose que le nombre d'accident 
 Où $ y$ représente le nombre d'accident dont la moyenne de la distribution de poisson est $\lambda$ qui est déterminé par régression linéaire classique en fonction de la variable explicative $x$. Dans notre cas nous avons une mesure d'exposition $e$ pour la fréquence d'accident ce qui nous donne la formule suivante $ \ln\left(\frac{\lambda}{e}\right) = \beta^T X \Leftrightarrow \ln(\lambda) = \ln(e)+ \beta^T X \Leftrightarrow \lambda = e * exp(\beta^T X)$, où $X$ représente le vecteur des variables explicative et où $\beta^T$ représentent la transposé du vecteur des coefficiants car dans notre cas nous aurons plusieurs variables explicatives.
 
 \subsection{Modèle en fonction de la population}
+Pour les premier modèle nous choisi comme mesure d'exposition la population totale par départenement. Ces données datent du 1 \up{er} janvier 2023.
+\begin{enumerate}
+\item \textbf{ Etablissement de la base de donnée.}
+Pour établir nos modèles nous avons commencé par chercher et trier les données.
+Nous avons choisi de nous baser sur une zone géographique correspondant aux départements de France. Ainsi nous avons compté le nombre d'accident recensé par les données de l'ONISR dans chaque département. Ensuite nous avons trouvée les données correspondant aux variables explicatives et aux mesure d'exposition dans les rapports de l'INSEE.
 
+\item \textbf{Premiers modèles.}
+Pour ce premier modèle nous avons choisi de prendre comme variable explicative le nombre de km d'autouroutes, de routes nationales, de routes départementale et communales, de piste cyclables et de piste verte. Les données que nous avons réussi à trouver dataient de 2023 sauf pour les pistes cyclables et les bandes vertes qui faisaient dataient de 2025. La régression linéaire a montré qu'a l'exeception des pistes cyclables plus le nombre de km de route était élevé  moins la fréquence l'étaient. 
 
+Ces résultats étant étonnant nous avons regardé plus attentivement les données que nous avions et nous avons constaté que Paris concentre 1 dixième des accidens alors que seulement $\frac{1}{35}$ ème de la population y vit. 
 
+Ainsi nous avons fait un modèle en excluant Paris pour comparer. Les résulats obtenus lors de ce deuximème modèle étaient similaires aux premier et moins satisfaisant car contrairement au précédent modèle certains coefficiant n' avaient pas une p-valeur inférieur à 0.05 et donc n'était pas significativement différent de 0. 
+
+L'explication que nous trouvé pour expliquer les résultats etait que plus le nombre de km de route etait élevé plus la possibilité pour les usagers de prendre des chemins différentes etaient élevées ainsi ils avaient moins de chance de se croiser et donc de faire d'accident.
+
+\item \textbf{Troisi-me modèle.}
+Pour c 
+\end{enumerate}
 
 
 
