@@ -62,7 +62,7 @@ summary(mod3)
 
 **Modèle par tranche d'age**
 ```{r}
-mod4 <- glm( Freq ~ part_moins_15_ans+part_15_24_ans+part_25_39_ans+part_40_54_ans+part_55_64_ans+part_65_ans_plus+offset(log(population_totale)),data= df_final2,family = "poisson")
+mod4 <- glm( Freq ~ part_moins_15_ans+part_15_24_ans+part_25_39_ans+part_40_54_ans+part_55_64_ans+part_65_ans_plus+offset(log(population_totale.x)),data= df_final2,family = "poisson")
 summary(mod4)
 ```
 

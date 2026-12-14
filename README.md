@@ -63,21 +63,26 @@ L'objectif est d'étudier la sévérité et la fréquence des accidents de la ro
 
 ## 3. Modèle linéaire
 
-`modellineaire/modellineaire.Rmd` : pour chacun des quatre scores de sévérité, un modèle linéaire est estimé (`lm`) avec les variables explicatives de l'ONISR (agg, lum, atm, col, plan, surf, prof, hrmn, nb_moto, nb_velo, nb_voiture, nb_camion, catr, int, circ, nbv…). Les modèles sont comparés, la multicolinéarité est contrôlée (`vif`), les hypothèses sur les résidus sont vérifiées, puis les résultats sont interprétés.
+`modellineaire/modellineaire.Rmd` : pour chacun des quatre scores de sévérité, un modèle linéaire est estimé (`lm`) avec les variables explicatives de l'ONISR (agg, lum, atm, col, plan, surf, prof, hrmn, nb_moto, nb_velo, nb_voiture, nb_camion, catr, int, circ, nbv…). Les modalités sont ensuite affinées : fusion des doublons, remise à niveau des références (`relevel`) et regroupement des modalités non significatives (p > 0,05) dans une modalité « autre », jusqu'à un modèle final pour chaque score (dont le coût sociétal). La multicolinéarité est contrôlée (`vif`) et les hypothèses sur les résidus (normalité, homoscédasticité) sont vérifiées avant l'interprétation.
 
 ## 4. Partitionnement (clustering)
 
-`Clustering/Partitionnement/Clustering.Rmd` : recodage des variables qualitatives en groupes cohérents, puis k-means. Le nombre de clusters est choisi par la méthode du coude puis par la méthode de la silhouette ; le partitionnement à 5 clusters est finalement retenu et interprété.
+`Clustering/Partitionnement/Clustering.Rmd` : recodage des variables qualitatives en groupes cohérents, puis encodage one-hot. Le nombre de clusters est choisi par la méthode du coude puis par la méthode de la silhouette : 10 clusters sont exportés (`clusters_k10.csv`) pour servir de variable explicative dans la régression linéaire, et 5 clusters sont retenus pour l'interprétation. Les clusters sont analysés par leurs effectifs et leurs profils (heatmap), puis cartographiés : répartition géographique des accidents, cluster dominant par département (`departements.geojson`) avec un encart sur l'Île-de-France.
 
 ## 5. Régression de Poisson
 
-`Régression de Poisson/Régression_de_poisson.rmd` : les accidents sont agrégés par département puis fusionnés avec les données d'exposition (population) et de réseau routier. On ajuste un modèle linéaire généralisé poissonnien
+`Régression de Poisson/Régression_de_poisson.rmd` : les accidents sont agrégés par département puis fusionnés avec les données d'exposition (population), de réseau routier, de transport et de structure par âge. On ajuste un modèle linéaire généralisé poissonnien
 
 $$
 \log(\mathbb{E}(N)) = \log(e) + X\beta,
 $$
 
-où $N$ est le nombre d'accidents, $e$ la population départementale (utilisée en `offset(log(population_totale))`) et $X$ les variables explicatives (longueurs de réseau routier, pistes cyclables, voies vertes). Un second modèle sans Paris (département 75) permet de vérifier la robustesse des résultats.
+où $N$ est le nombre d'accidents, $e$ la population départementale (utilisée en `offset(log(population_totale))`) et $X$ les variables explicatives. Quatre modèles sont étudiés :
+
+1. réseau routier : autoroutes, routes nationales, routes départementales/communales, pistes cyclables et voies vertes ;
+2. le même modèle sans Paris (département 75), pour vérifier la robustesse des résultats ;
+3. parts modales de transport des actifs (deux-roues motorisé, vélo, transports en commun, voiture) ;
+4. structure par tranche d'âge de la population départementale (`departement_age_2023.csv`).
 
 ## Données
 
