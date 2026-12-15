@@ -1,0 +1,318 @@
+---
+title: "Fréquence des accidents rapportée au trafic"
+output: pdf_document
+---
+
+```{r lecture-trafic}
+# dec = "," : dans ce fichier le séparateur décimal est la virgule et pas le point
+trafic <- read.delim("data/tmja2018.csv", dec = ",")
+
+# on a 4 424 tronçons, 23 colonnes et environ 16 364 km (la longueur est en mètres)
+nrow(trafic)
+ncol(trafic)
+sum(trafic$longueur) / 1000
+```
+
+```{r exposition-departement}
+# pour chaque tronçon, véhicules-km parcourus en un an : TMJA x longueur en km x 365
+trafic$vehkm <- trafic$TMJA * trafic$longueur / 1000 * 365
+
+# département du début du tronçon sur 2 chiffres (1 devient "01") comme dans la base
+# des accidents, sinon les départements 01 à 09 disparaissent dans les merge
+trafic$dep <- sprintf("%02d", trafic$depPrD)
+
+expo_dep <- aggregate(vehkm ~ dep, data = trafic, FUN = sum)
+nrow(expo_dep)
+```
+
+```{r accidents-departement}
+acc <- read.csv("../ONISR-2018.csv", fileEncoding = "UTF-8")
+
+# le fichier de trafic ne couvre que les autoroutes et les nationales, sans la Corse (2A, 2B)
+# ni l'outre-mer (codes à 3 chiffres) : on garde seulement ces accidents
+acc_rn <- subset(acc, catr %in% c("autoroute", "nationale") &
+                   !(dep %in% c("2A", "2B")) & nchar(dep) == 2)
+
+# la colonne s'appelle Num_Acc mais contient un nombre d'accidents, on la renomme
+nb_dep <- aggregate(Num_Acc ~ dep, data = acc_rn, FUN = length)
+names(nb_dep)[2] <- "nb_acc"
+
+nrow(acc_rn)
+nrow(nb_dep)
+```
+
+```{r taux-departement}
+tab_dep <- merge(nb_dep, expo_dep, by = "dep")
+
+# taux = accidents pour 100 millions de véhicules-km
+tab_dep$taux <- tab_dep$nb_acc / tab_dep$vehkm * 1e8
+
+nrow(tab_dep)
+sum(tab_dep$nb_acc) / sum(tab_dep$vehkm) * 1e8   # taux national, environ 4,9
+head(tab_dep[order(-tab_dep$taux), ])
+```
+
+```{r modele-poisson}
+# premier modèle de Poisson : un seul taux pour toute la France, les véhicules-km en offset
+m0 <- glm(nb_acc ~ 1, family = poisson, offset = log(vehkm), data = tab_dep)
+summary(m0)
+exp(coef(m0)) * 1e8   # redonne le taux national
+
+# déviance / degrés de liberté : environ 113 au lieu de 1, donc forte surdispersion
+# une partie vient de l'exposition mal mesurée : à Paris, 26 des 30 accidents sont sur des
+# routes sans trafic compté dans le département (d'où le placement par tronçon plus bas)
+deviance(m0) / df.residual(m0)
+```
+
+```{r modele-type-route}
+# type de route d'après la première lettre du nom : A = autoroute, N = nationale
+trafic$type <- ifelse(substr(trafic$route, 1, 1) == "A", "autoroute", "nationale")
+expo_type <- aggregate(vehkm ~ dep + type, data = trafic, FUN = sum)
+
+nb_type <- aggregate(Num_Acc ~ dep + catr, data = acc_rn, FUN = length)
+names(nb_type) <- c("dep", "type", "nb_acc")
+
+# on part du trafic (all.x = TRUE) : une case sans accident compte 0 au lieu de disparaître
+tab_type <- merge(expo_type, nb_type, by = c("dep", "type"), all.x = TRUE)
+tab_type$nb_acc[is.na(tab_type$nb_acc)] <- 0
+tab_type <- subset(tab_type, vehkm > 0)   # sinon log(0) dans l'offset
+
+nrow(tab_type)
+# accidents perdus : leur type de route n'est pas dans le fichier de trafic pour leur département
+nrow(acc_rn) - sum(tab_type$nb_acc)
+
+# quasi-Poisson à cause de la surdispersion : mêmes coefficients qu'en Poisson,
+# mais les écarts-types en tiennent compte
+m1 <- glm(nb_acc ~ type, family = quasipoisson, offset = log(vehkm), data = tab_type)
+summary(m1)
+summary(m1)$dispersion
+
+# taux autoroute puis nationale, rapport nationale / autoroute et son IC à 95 %
+exp(coef(m1)[1]) * 1e8
+exp(sum(coef(m1))) * 1e8
+exp(coef(m1)[2])
+exp(confint.default(m1)[2, ])
+```
+
+```{r accidents-sur-troncons}
+# on place chaque accident sur le tronçon où il a eu lieu, pour que les accidents et le
+# trafic portent sur les mêmes bouts de route. Un accident est repéré par un PR (borne,
+# environ une par km) et des mètres après ce PR, d'où l'approximation PR x 1000 + mètres
+
+# nom de la route comme dans le fichier de trafic : A ou N puis le numéro sur 4 chiffres
+# (l'A86 devient "A0086"). Si voie n'est pas un nombre, as.integer donne NA avec un warning
+# et l'accident ne trouvera aucun tronçon
+lettre <- ifelse(acc_rn$catr == "autoroute", "A", "N")
+numero <- suppressWarnings(as.integer(acc_rn$voie))
+acc_rn$route <- paste0(lettre, sprintf("%04d", numero))
+acc_rn$pos <- acc_rn$pr * 1000 + acc_rn$pr1
+
+trafic$id <- 1:nrow(trafic)
+trafic$debut <- trafic$prD * 1000 + trafic$absD
+trafic$fin <- trafic$prF * 1000 + trafic$absF
+
+# depD est le même que dep, depF sert pour les tronçons à cheval sur deux départements
+trafic$depD <- trafic$dep
+trafic$depF <- sprintf("%02d", trafic$depPrF)
+
+# 22 tronçons ont une fin avant leur début avec ce calcul (4 ont une fin notée "PR 0", les
+# autres sont courts et suivent un PR espacé de plus de 1 000 m) : on prend début + longueur
+erreur <- trafic$depD == trafic$depF & trafic$fin <= trafic$debut
+sum(erreur)
+trafic$fin[erreur] <- trafic$debut[erreur] + trafic$longueur[erreur]
+
+# tronçon sur deux départements : soit les PR continuent (l'écart entre début et fin
+# colle à peu près à la longueur), soit ils repartent de 0 dans le second département
+ecart <- (trafic$fin - trafic$debut) / trafic$longueur
+trafic$continu <- trafic$depD == trafic$depF | (ecart > 0.5 & ecart < 2)
+
+# toutes les paires (accident, tronçon) de la même route, puis on garde celles qui collent
+paires <- merge(acc_rn[, c("Num_Acc", "dep", "route", "pos")],
+                trafic[, c("id", "route", "depD", "depF", "debut", "fin",
+                           "longueur", "continu")],
+                by = "route")
+dans_depD <- paires$dep == paires$depD
+dans_depF <- paires$dep == paires$depF
+
+dans_continu <- paires$continu & (dans_depD | dans_depF) &
+  paires$pos >= paires$debut & paires$pos < paires$fin
+
+# PR remis à 0 : l'accident est au plus à "longueur" mètres après le début (dans le
+# premier département) ou avant la fin (dans le second)
+dans_remise <- !paires$continu &
+  ((dans_depD & paires$pos >= paires$debut & paires$pos < paires$debut + paires$longueur) |
+   (dans_depF & paires$pos < paires$fin & paires$pos >= paires$fin - paires$longueur))
+
+# which enlève aussi les accidents dont la position est manquante (NA)
+paires <- paires[which(dans_continu | dans_remise), ]
+
+# 63 accidents tombent sur deux tronçons qui se chevauchent : on garde le premier trouvé
+paires <- paires[!duplicated(paires$Num_Acc), ]
+
+nrow(paires)
+nrow(paires) / nrow(acc_rn)   # environ 64 % des accidents sont placés
+
+# nombre d'accidents sur chaque tronçon (tabulate met 0 quand il n'y en a aucun)
+trafic$nb_acc <- tabulate(paires$id, nbins = nrow(trafic))
+```
+
+```{r modeles-troncons}
+# les deux modèles refaits avec seulement les accidents placés : cette fois les accidents
+# et les véhicules-km viennent des mêmes tronçons (regroupés par département de début)
+tab_dep_b <- aggregate(cbind(nb_acc, vehkm) ~ dep, data = trafic, FUN = sum)
+tab_dep_b$taux <- tab_dep_b$nb_acc / tab_dep_b$vehkm * 1e8
+nrow(tab_dep_b)
+head(tab_dep_b[order(-tab_dep_b$taux), ])
+
+m0b <- glm(nb_acc ~ 1, family = poisson, offset = log(vehkm), data = tab_dep_b)
+exp(coef(m0b)) * 1e8
+deviance(m0b) / df.residual(m0b)   # à comparer aux 113 de m0
+
+tab_type_b <- aggregate(cbind(nb_acc, vehkm) ~ dep + type, data = trafic, FUN = sum)
+m1b <- glm(nb_acc ~ type, family = quasipoisson, offset = log(vehkm), data = tab_type_b)
+summary(m1b)
+summary(m1b)$dispersion            # à comparer aux 122 de m1
+
+exp(coef(m1b)[1]) * 1e8
+exp(sum(coef(m1b))) * 1e8
+exp(coef(m1b)[2])
+exp(confint.default(m1b)[2, ])
+```
+
+```{r modele-concession}
+# le type "autoroute" mélange deux réseaux très différents : les concédées (à péage, surtout
+# entre les villes) et les non concédées (gratuites, souvent autour des grandes villes)
+trafic$categorie <- ifelse(trafic$type == "nationale", "nationale",
+                           ifelse(trafic$concessionPrD == "C", "autoroute concédée",
+                                  "autoroute non concédée"))
+
+tab_cat <- aggregate(cbind(nb_acc, vehkm) ~ dep + categorie, data = trafic, FUN = sum)
+nrow(tab_cat)
+sum(tab_cat$nb_acc)   # on doit retrouver les 5 454 accidents placés
+
+# modèle sans variable sur les mêmes cases : la dispersion de m2 se compare à celle-là
+# (56 puis 26) et pas à celle de m1b, qui avait d'autres cases
+m2_nul <- glm(nb_acc ~ 1, family = quasipoisson, offset = log(vehkm), data = tab_cat)
+summary(m2_nul)$dispersion
+
+m2 <- glm(nb_acc ~ categorie, family = quasipoisson, offset = log(vehkm), data = tab_cat)
+summary(m2)
+summary(m2)$dispersion
+
+# taux de chaque catégorie : on prédit pour 100 millions de véhicules-km (vehkm = 1e8)
+nouv <- data.frame(categorie = sort(unique(tab_cat$categorie)), vehkm = 1e8)
+data.frame(categorie = nouv$categorie, taux = predict(m2, newdata = nouv, type = "response"))
+
+# rapports par rapport aux autoroutes concédées, avec IC à 95 %
+exp(cbind(rapport = coef(m2), confint.default(m2)))[-1, ]
+```
+
+```{r figure-taux-categories, fig.cap = "Taux d'accidents corporels par catégorie de route (modèle m2), avec intervalles de confiance à 95 %"}
+# IC à 95 % calculés sur l'échelle du log, puis on passe à l'exponentielle
+pred <- predict(m2, newdata = nouv, type = "link", se.fit = TRUE)
+taux <- exp(pred$fit)
+bas <- exp(pred$fit - 1.96 * pred$se.fit)
+haut <- exp(pred$fit + 1.96 * pred$se.fit)
+couleurs <- c("#257de0", "#f47230", "#00b894")   # une par catégorie, reprises dans la 2e figure
+
+par(mar = c(4.5, 12, 1, 1))   # grande marge à gauche pour les noms des catégories
+# panel.first trace le quadrillage avant les points, pour qu'il reste derrière
+plot(taux, 1:3, xlim = c(0, max(haut) * 1.2), ylim = c(0.5, 3.5), yaxt = "n",
+     pch = 19, cex = 1.4, col = couleurs, ylab = "",
+     xlab = "Accidents corporels pour 100 millions de véhicules-km",
+     panel.first = abline(v = seq(0, 14, by = 2), col = "grey90"))
+axis(2, at = 1:3, labels = nouv$categorie, las = 1)
+arrows(bas, 1:3, haut, 1:3, angle = 90, code = 3, length = 0.05, lwd = 2, col = couleurs)
+text(haut, 1:3, labels = format(round(taux, 1), decimal.mark = ","), pos = 4)
+```
+
+```{r robustesse-hors-idf}
+# même modèle sans l'Île-de-France, pour voir si l'écart entre catégories tient
+dep_idf <- c("75", "77", "78", "91", "92", "93", "94", "95")
+tab_cat$idf <- tab_cat$dep %in% dep_idf
+tab_hors_idf <- subset(tab_cat, !idf)
+
+m2_hors_idf <- glm(nb_acc ~ categorie, family = quasipoisson, offset = log(vehkm),
+                   data = tab_hors_idf)
+sum(tab_hors_idf$nb_acc)
+summary(m2_hors_idf)$dispersion
+exp(cbind(rapport = coef(m2_hors_idf), confint.default(m2_hors_idf)))[-1, ]
+# hors Île-de-France les deux rapports tombent à environ 2 : le 4,7 des autoroutes
+# non concédées vient donc en grande partie de l'Île-de-France
+```
+
+```{r modele-troncons-variables}
+# modèle par tronçon pour ajouter la densité du trafic : catégorie, log(TMJA), Île-de-France
+# la part de poids lourds (ratioPL) n'est pas utilisée car elle manque sur 981 tronçons
+trafic$idf <- trafic$dep %in% dep_idf
+
+# comme pour m2, un modèle sans variable au même niveau pour comparer la dispersion
+m3_nul <- glm(nb_acc ~ 1, family = quasipoisson, offset = log(vehkm), data = trafic)
+summary(m3_nul)$dispersion
+
+m3 <- glm(nb_acc ~ categorie + log(TMJA) + idf, family = quasipoisson,
+          offset = log(vehkm), data = trafic)
+summary(m3)
+summary(m3)$dispersion   # pas comparable aux 59 de m0b, ce ne sont pas les mêmes unités
+
+# effets multiplicatifs sur le risque par km, avec IC à 95 %
+exp(cbind(effet = coef(m3), confint.default(m3)))[-1, ]
+2^coef(m3)["log(TMJA)"]   # effet d'un trafic deux fois plus dense
+
+# attention : des tronçons voisins ont le même comptage donc les IC sont trop étroits,
+# et l'Île-de-France a été choisie après avoir vu le classement des départements
+```
+
+```{r probabilite}
+# si les accidents arrivent au hasard le long des km (processus de Poisson), la proba
+# d'au moins un accident en roulant d km est P = 1 - exp(-lambda x d),
+# avec lambda = implications de son véhicule par km
+
+# un accident implique en moyenne environ 2 véhicules : un véhicule est donc impliqué
+# environ 2 fois plus souvent que le taux d'accidents par véhicule-km
+vehicules <- c("nb_velo", "nb_moto", "nb_voiture", "nb_utilitaire",
+               "nb_camion", "nb_tracteur", "nb_autre", "nb_transport")
+acc_place <- subset(acc_rn, Num_Acc %in% paires$Num_Acc)
+nb_veh <- mean(rowSums(acc_place[, vehicules], na.rm = TRUE))
+nb_veh
+
+# lambda national : c'est une borne basse car les accidents non placés ne sont pas comptés
+lambda <- sum(trafic$nb_acc) / sum(trafic$vehkm) * nb_veh
+d <- c(1000, 10000, 30000)
+data.frame(km = d, proba_pct = 100 * (1 - exp(-lambda * d)))
+
+# par catégorie pour 10 000 km par an, avec le même nombre de véhicules par accident partout
+lambda_cat <- tapply(trafic$nb_acc, trafic$categorie, sum) /
+  tapply(trafic$vehkm, trafic$categorie, sum) * nb_veh
+100 * (1 - exp(-lambda_cat * 10000))
+
+# avec le modèle m3 : un profil = une catégorie, dans ou hors Île-de-France, au trafic
+# médian de ce profil (pour rester dans des valeurs qui existent dans les données)
+profils <- aggregate(TMJA ~ categorie + idf, data = trafic, FUN = median)
+profils$vehkm <- 1e8
+profils$taux <- predict(m3, newdata = profils, type = "response")
+profils$proba_pct <- 100 * (1 - exp(-profils$taux / 1e8 * nb_veh * 10000))
+profils
+```
+
+```{r figure-probabilite, fig.cap = "Probabilité d'être impliqué dans au moins un accident corporel dans l'année, selon les km parcourus sur chaque catégorie de route"}
+km <- seq(0, 50000, by = 500)
+grad_x <- seq(0, 50000, by = 10000)
+grad_y <- seq(0, 0.8, by = 0.2)
+
+par(mar = c(4.5, 4.5, 1, 10))   # marge à droite pour écrire le nom de chaque courbe
+plot(NA, xlim = c(0, 50000), ylim = c(0, 0.8), xaxt = "n", yaxt = "n",
+     xlab = "Km parcourus dans l'année sur ces routes", ylab = "Probabilité (en %)",
+     panel.first = abline(h = seq(0, 0.8, by = 0.1), col = "grey90"))
+
+# axes refaits à la main pour avoir l'espace des milliers et la virgule décimale
+axis(1, at = grad_x, labels = formatC(grad_x, big.mark = " ", format = "d"))
+axis(2, at = grad_y, labels = format(grad_y, decimal.mark = ","), las = 1)
+
+for (k in 1:3) {
+  lines(km, 100 * (1 - exp(-lambda_cat[k] * km)), col = couleurs[k], lwd = 2, lty = k)
+  # nom de la courbe écrit juste à droite du cadre, à la hauteur où elle se termine
+  text(par("usr")[2], 100 * (1 - exp(-lambda_cat[k] * 50000)), labels = names(lambda_cat)[k],
+       pos = 4, cex = 0.85, xpd = NA)
+}
+```
