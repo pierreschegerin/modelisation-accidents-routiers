@@ -111,14 +111,14 @@ summary(mod5.5)
 ```
 
 ```{r}
-moto_log <- log(donnee_sans_75$transport_deux_roues_motorise_pct_2023)
-voiture_log <- log(donnee_sans_75$transport_voiture_pct_2023)
-trans_com_log <- log(donnee_sans_75$transport_transports_en_commun_pct_2023)
-velo_log <- log(donnee_sans_75$transport_velo_pct_2023)
-marche_log <- log(donnee_sans_75$transport_marche_pct_2023)
+moto_log <- log(df_final$transport_deux_roues_motorise_pct_2023)
+voiture_log <- log(df_final$transport_voiture_pct_2023)
+trans_com_log <- log(df_final$transport_transports_en_commun_pct_2023)
+velo_log <- log(df_final$transport_velo_pct_2023)
+marche_log <- log(df_final$transport_marche_pct_2023)
 
 
-mod5<- glm(donnee_sans_75$Freq~marche_log+velo_log+voiture_log+moto_log+trans_com_log+offset(log(donnee_sans_75$population_totale)),family = poisson)
+mod5<- glm(df_final$Freq~marche_log+velo_log+voiture_log+moto_log+trans_com_log+offset(log(df_final$population_totale)),family = poisson)
 
 
 summary(mod5)
