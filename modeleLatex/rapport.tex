@@ -137,16 +137,15 @@
 \maketitle
 
 \tableofcontents
+\newpage
 
 \section{Introduction}
 
-\red{A faire}
+L'objectif de cette étude est d'analyser l'accidentologie routière sous deux angles complémentaires, la \textbf{gravité} des sinistres et leur \textbf{fréquence} d'apparition, à partir des $57\,783$ accidents corporels recensés dans la base ONISR 2018.
 
-ma super équation
-$$
-\int_0^1x^3dx=\frac14.
-$$
+Dans un premier temps, après le traitement et l'imputation des valeurs manquantes, nous construisons quatre scores de sévérité (absolu, normalisé, centré sur la mortalité et socio-économique) et ajustons un modèle linéaire multiple pour identifier les facteurs aggravants. Nous complétons cette approche par un partitionnement (\textit{clustering}) visant à dégager des typologies d'accidents et à affiner la prédiction de leur gravité. Enfin, dans un second temps, nous restreignons l'analyse à une zone géographique délimitée pour relier la fréquence des accidents à des indicateurs d'exposition (trafic moyen journalier annuel, population, conducteurs) et estimer la probabilité d'accident compte tenu des variables explicatives.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Construction des scores de sévérité} \label{Score_sévérité}
 Afin de pouvoir trouver un modèle statistique permettant de modéliser la sévérité d'un accident nous avons construit plusieurs scores de sévérité. Un score de sévérité absolu, le même score normalisé, un score prêtant une attention plus particulière aux victimes tuées et enfin un quatrième score, normalisé, relatif au coût socio-économique.
@@ -161,66 +160,6 @@ Ainsi nous avons choisi d'attribuer un poids de 25 pour chaque personne tuée un
 \subsection{Score de sévérité lié au coût socio-économique}
 Enfin pour le dernier score en rapport avec le coût socio-économique nous avions besoin d'estimer le coût pour chaque catégorie. Nous avions tout d'abord pensé à prendre en compte uniquement le coût de la prise en charge des soins et nous avions fait le constat qu'une personne décédé a un coût inférieur à une personne hospitalisée. Constat validé par \cite{M-Vasem} qui évaluait à 2315 euros le coût d'un blessé léger, 10546 euros le coût d'un blessé grave et 5116 le coût d'une personne tuée sur la route en 2017. Mais le coût de l'hospitalisation seul ne peut pas correspondre au coût socio-économique total. Ainsi en nous basant sur les travaux de \cite{Valor} nous avons pu trouver la valeur de la vie statistique (VVS) qui était de $5,35$ millions d'euros, $830 000$ euros pour une personne hospitalisé et pour la valeur d'un blessé nous avons pris $0,5 \% $ de la VVS ,comme recommande le \cite{Onisr2021} de l'Onisr, ce qui nous donne une valeur de $26750$ euros. Ainsi nous avons pondéré le nombre de chaque catégorie par la valeur correspondante puis divisé le tout par la somme des $3$ coûts pour avoir un premier score $S_{cse} = 5350000\text{nbr\_tué}+830000\text{nbr\_hospitalisé}+26750\text{nbr\_blessé}$. Ensuite nous l'avons ensuite normalisé comme nous l'avons fait pour le score absolu.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\section{Exploration et reconstitution des données manquantes}
-
-\subsection{Présentation de la base et diagnostic des valeurs manquantes}
-
-La base étudiée recense $57\,783$ accidents corporels survenus en France en 2018, avec des variables de bilan humain (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}) complètes à $100\,\%$. Dans le fichier brut, les absences de données prennent différentes formes (\texttt{NA}, chaînes vides, espaces ou code \texttt{-1}). Pour faciliter l'analyse et la reconstitution ce ces données, toutes ces entrées ont été uniformisées en \texttt{NA}.
-
-D'après le Tableau~\ref{tab:taux_na_complet}, les variables incomplètes se répartissent en 2 groupes :
-
-\begin{itemize}
-
-
-    \item \textbf{Variables non imputables :}
-    \begin{itemize}
-    
-    	\item Variables massivement incomplètes ($> 25\,\%$ de \texttt{NA}) : les repères routiers (\texttt{v1}, \texttt{v2}, \texttt{voie}, \texttt{pr}, \texttt{pr1}) et largeurs de voirie (\texttt{lartpc}, \texttt{larrout}) reflètent surtout des absences structurelles (rues sans numérotation ou routes sans terre-plein central). Leur imputation est écartée car elle générerait trop de bruit.
-	
-	\item Variables géographiques ($0,09\,\%$ à $5,51\,\%$ de \texttt{NA}), difficilement imputables : reconstituer les coordonnées GPS (\texttt{lat}, \texttt{long}, \texttt{gps}) ou l'adresse (\texttt{adr}) déplacerait artificiellement des accidents, faussant l'analyse spatiale ultérieure.
-    \end{itemize}
-    
-    \item \textbf{Variables imputables ($< 6\,\%$ de \texttt{NA}) :} l'ensemble des autres variables caractérisant l'accident et l'infrastructure présente de faibles taux d'oublis : \texttt{circ} ($5,51\,\%$), \texttt{plan} ($2,22\,\%$), \texttt{prof} ($1,45\,\%$), \texttt{surf} ($1,38\,\%$), \texttt{vosp} ($0,91\,\%$), \texttt{nbv} ($0,88\,\%$), \texttt{situ} ($0,85\,\%$), \texttt{infra} ($0,81\,\%$), \texttt{env1} ($0,79\,\%$), \texttt{atm} ($0,01\,\%$) et \texttt{col} ($<0,01\,\%$), avec notamment $649$ dossiers où \texttt{plan}, \texttt{prof} et \texttt{surf} manquent simultanément. Ces onze variables sont reconstituées afin de conserver l'intégralité des $57\,783$ observations.
-    
-    \end{itemize}
-
-\begin{table}[htbp]
-\centering
-\caption{Taux de valeurs manquantes (\%) par variable dans la base ONISR ($n = 57\,783$).}
-\label{tab:taux_na_complet}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{lr@{\hspace{1.8em}}lr@{\hspace{1.8em}}lr}
-\noalign{\hrule height 0.08em}
-\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} & \textbf{Variable} & \textbf{NA (\%)} \rule[-1.0ex]{0pt}{0pt} \\
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\texttt{v1} (indice num.)    & 99,71 & \texttt{lat} (latitude)       & 3,15 & \texttt{nbv} (nb. de voies)    & 0,88 \\
-\texttt{v2} (indice alpha.)  & 95,33 & \texttt{long} (longitude)     & 3,15 & \texttt{situ} (situation)      & 0,85 \\
-\texttt{lartpc} (larg. TPC)  & 76,99 & \texttt{plan} (tracé en plan) & 2,22 & \texttt{infra} (aménagement)   & 0,81 \\
-\texttt{larrout} (larg. ch.) & 76,28 & \texttt{prof} (profil long)   & 1,45 & \texttt{env1} (proche école)   & 0,79 \\
-\texttt{voie} (num. route)   & 37,89 & \texttt{surf} (surface)       & 1,38 & \texttt{gps} (codage GPS)      & 0,09 \\
-\texttt{pr1} (distance PR)   & 27,77 & \texttt{adr} (adresse post.)  & 0,96 & \texttt{atm} (météo)           & 0,01 \\
-\texttt{pr} (point repère)   & 27,30 & \texttt{vosp} (voie réservée) & 0,91 & \texttt{col} (collision)       & $<$0,01 \\
-\texttt{circ} (régime circ.) & 5,51  &                               &      &                                & \rule[-1.0ex]{0pt}{0pt} \\
-\noalign{\hrule height 0.08em}
-\end{tabular}
-\end{table}	
-\subsection{Stratégie de reconstitution}
-Pour reconstituer les onze variables descriptives, nous appliquons une procédure en trois règles, combinant contraintes physiques et imputation par tendance centrale (médiane ou mode) :
-
-\begin{itemize}
-    \item \textbf{Règles déterministes métier (\texttt{atm}, \texttt{col}) :} les variables fortement contraintes physiquement sont déduites des colonnes connues. Une chaussée sèche (\texttt{surf = "normale"}) impose une météo \texttt{"normale"} (ou le mode global par défaut). Le type de collision \texttt{col} est déterminé par le nombre total de véhicules impliqués $N_{\text{véh}}$ : \texttt{"sans"} si $N_{\text{véh}}=1$, \texttt{"deux veh cote"} (mode) si $N_{\text{véh}}=2$, et \texttt{"3+ veh multiple"} si $N_{\text{véh}} \ge 3$.
-
-    \item \textbf{Règle couplée météo-chaussée (\texttt{surf}) :} la pluie impose \texttt{"mouillee"}, la neige ou la grêle impose \texttt{"enneigee"}, et les autres conditions météorologiques sont imputées par la modalité majoritaire par temps sec (\texttt{"normale"}).
-
-    \item \textbf{Imputation par la médiane et le mode (\texttt{nbv}, \texttt{plan}, \texttt{prof}, \texttt{circ}, \texttt{vosp}, \texttt{situ}, \texttt{infra}, \texttt{env1}) :} ces caractéristiques locales n'étant pas déductibles des autres colonnes, les valeurs manquantes de la variable numérique \texttt{nbv} (nombre de voies) sont remplacées par sa \textbf{médiane} (robuste aux valeurs extrêmes des grands axes), tandis que les variables qualitatives reçoivent leur \textbf{mode} (modalité la plus fréquente, tel que \texttt{"rectiligne"} pour \texttt{plan} ou \texttt{"plat"} pour \texttt{prof}). Au vu du faible taux de manquants ($< 6\,\%$).
-\end{itemize}
-
-\subsection{Validation de la reconstitution}
-
-La reconstitution préserve la structure de la base : la variance de \texttt{nbv} ne diminue que de $0,82\,\%$ et les fréquences des modalités varient de moins de $0,5$ point de pourcentage pour \texttt{plan}, \texttt{prof} et \texttt{surf} ($1,94$ point pour \texttt{circ}). Conserver ces $1\,483$ dossiers (en moyenne moins graves) évite un biais vers les accidents sévères tout en maintenant un $R^2_{\text{ajusté}}$ presque identique ($0,1164$ contre $0,1166$).
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -250,26 +189,9 @@ La reconstitution des onze variables repose sur trois règles hiérarchisées se
 
 \section{Modélisation linéaire de la sévérité des accidents}
 
-\subsection{Définition}
-
-Afin d'expliquer le score de sévérité $S$ d'un accident corporel à partir des caractéristiques environnementales, routières et matérielles de la base ONISR ($n = 57\,783$ observations), nous formulons un modèle linéaire gaussien multiple :
-\begin{equation}
-S = X\beta + \varepsilon
-\end{equation}
-où :
-\begin{itemize}
-    \item $S \in \mathbb{R}^n$ est le vecteur de la variable réponse (le score de sévérité étudié) ;
-    \item $X \in \mathbb{R}^{n \times p}$ est la matrice des variables explicatives issues des variables explicatives $x_1, \dots, x_p$ ;
-
-    \item $\beta \in \mathbb{R}^p$ est le vecteur des paramètres inconnus à estimer par la méthode des moindres carrés ordinaires (MCO) ;
-    \item $\varepsilon \in \mathbb{R}^n$ est le vecteur des erreurs aléatoires, supposé vérifier les hypothèses standards de Gauss-Markov et de normalité : $\mathbb{E}(\varepsilon) = 0$ et $\operatorname{Var}(\varepsilon) = \sigma^2 I_n$, soit $\varepsilon \sim \mathcal{N}(0, \sigma^2 I_n)$.
-\end{itemize}
-
-Pour une variable qualitative à $K$ modalités, l'identifiabilité du modèle est assurée par le choix d'une modalité de référence : le coefficient $\beta_k$ associé à une modalité $k$ mesure alors l'écart moyen de sévérité par rapport à cette référence, toutes choses égales par ailleurs.
-
 \subsection{Sélection des variables explicatives et choix du modèle}
 
-Parmi les quatre indicateurs définis à la section 2, nous restreignons la modélisation linéaire à deux scores complémentaires : le \textbf{score de sévérité absolu ($S$)} et le \textbf{score de coût sociétal}. Le score normé étant une simple transformation affine du score absolu (donnant un $R^2$ et des $t$-statistiques strictement identiques), et le score axé sur les tués étant redondant avec la pondération économique de la valeur de la vie statistique (VVS), ces deux indicateurs suffisent à capturer respectivement le \textit{volume global de victimes} et la \textit{mortalité sévère}.
+Nous utilisons une régression linéaire multiple sur l'ensemble des $n = 57\,783$ accidents afin d'isoler l'effet propre des facteurs environnementaux, routiers et matériels sur le score de sévérité. Parmi les quatre indicateurs définis à la section 2, nous restreignons la modélisation linéaire à deux scores complémentaires : le \textbf{score de sévérité absolu ($S$)} et le \textbf{score de coût sociétal}. Le score normé étant une simple transformation affine du score absolu (donnant un $R^2$ et des $t$-statistiques strictement identiques), et le score axé sur les tués étant redondant avec la pondération économique de la valeur de la vie statistique (VVS), ces deux indicateurs suffisent à capturer respectivement le \textit{volume global de victimes} et la \textit{mortalité sévère}.
 
 La construction des modèles finaux suit une démarche en trois étapes :
 \begin{enumerate}
@@ -352,7 +274,7 @@ L'analyse des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ ($\hat{\sigma} = 
 \begin{itemize}
     \item \textbf{Centrage et non-colinéarité (validés) :} Les erreurs sont bien centrées ($\bar{\varepsilon} = 3{,}60 \times 10^{-16} \approx 0$) et l'absence de multicolinéarité est confirmée par des facteurs d'inflation ajustés $\textrm{GVIF}^{1/(2\cdot\textrm{ddl})}$ tous inférieurs à $1{,}68$ (bien sous le seuil de $2{,}5$).
     \item \textbf{Hétéroscédasticité et non-normalité (rejetées) :} La variance des résidus quadruple entre les accidents prédits peu graves ($\widehat{\textrm{Var}} = 0{,}1958$) et graves ($\widehat{\textrm{Var}} = 0{,}8371$). De plus, bien que $95{,}69\%$ des résidus soient compris dans $[-2\hat{\sigma}\,;\,+2\hat{\sigma}]$, leur distribution est fortement asymétrique à droite ($\textrm{Méd} = -0{,}17$ contre $\textrm{Max} = +35{,}34$) à cause des carambolages exceptionnels. Toutefois, grâce au grand échantillon ($n = 57\,783$), le théorème central limite garantit que l'estimateur MCO reste \textbf{sans biais, convergent et asymptotiquement normal}.
-    \item \textbf{Limites du modèle :} Le faible pouvoir explicatif ($R^2 = 11{,}66\%$) s'explique par l'absence de variables comportementales clés dans la base ONISR (vitesse réelle, alcool, stupéfiants, ceinture). Par ailleurs, le score absolu étant un entier discret positif ($S \in \mathbb{N}^*$), des modèles de comptage (Poisson, binomiale négative) seraient plus adaptés que la régression linéaire pour modéliser les événements extrêmes.
+    \item \textbf{Limites du modèle :} Le faible pouvoir explicatif ($R^2 = 11{,}66\%$) s'explique par l'absence de variables comportementales clés dans la base ONISR (vitesse réelle, alcool, stupéfiants, ceinture).
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -380,6 +302,12 @@ Afin d'évaluer l'apport d'une typologie globale des accidents, nous intégrons 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{poisson}
+\subsection{poisson}
+\subsection{poisson}
+\subsection{poisson}
+\subsection{poisson}
+
+
 
 
 
