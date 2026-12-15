@@ -3,31 +3,31 @@
 ## 1. Informations générales
 
 | Information | Détail |
-|---|---|
-| **Intitulé du projet** | À compléter |
-| **Numéro du projet** | À compléter |
-| **Encadrant(e)** | À compléter |
+|----|----|
+| **Intitulé du projet** | Modélisation de la sévérité et de la fréquence des accidents routiers |
+| **Numéro du projet** | Équipe 55 |
+| **Encadrant(e)** | Christophe Dutang |
 | **Date de début** | 07/12/2026 |
 | **Date de fin** | 18/12/2026 |
-| Étudiant 1 | Adrien Chausse | 
-| Étudiant 2 | À compléter | 
-| Étudiant 3 | À compléter | 
-| Étudiant 4 | À compléter | 
+| Étudiant 1 | Adrien Chausse |
+| Étudiant 2 | Pierre Schegerin |
+| Étudiant 3 | À compléter |
+| Étudiant 4 | À compléter |
 
 ## 2. Répartition des responsabilités
 
 Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
-|---|---|---|---|---|---|
-| Recherche bibliographique | | | | | |
-| Analyse du problématique | | | | | |
-| Méthodologie | | | | | |
-| Développement / réalisation | | | | | |
-| Expérimentation / tests | | | | | |
-| Analyse des résultats | | | | | |
-| Rédaction du rapport | | | | | |
-| Préparation de la présentation | | | | | |
+|------------|------------|------------|------------|------------|------------|
+| Recherche bibliographique |  | 5% |  |  |  |
+| Analyse du problématique |  | 20% |  |  |  |
+| Méthodologie |  | 10% |  |  |  |
+| Développement / réalisation |  | 25% |  |  |  |
+| Expérimentation / tests |  | 15% |  |  | 10% |
+| Analyse des résultats |  | 20% |  |  | 5% |
+| Rédaction du rapport |  | 20% |  |  | 5% |
+| Préparation de la présentation |  |  |  |  |  |
 
 ## 3. Suivi détaillé des contributions individuelles
 
@@ -35,23 +35,31 @@ Détailler les tâches principales réalisées (en mots)
 
 ### Étudiant 1 - Travaux réalisés
 
--
--
+- 
 
-### Étudiant 2 - Travaux réalisés 
+- 
 
--
--
+### Étudiant 2 - Travaux réalisés
 
-### Étudiant 3 - Travaux réalisés 
+- Rédaction de l'introduction du rapport.
 
--
--
+- Exploration et reconstitution des données manquantes sur la base ONISR.
 
-### Étudiant 4 - Travaux réalisés 
+- Modélisation linéaire de la sévérité des accidents (séléction des variables explicatives, choix du modèle, interprétation et validation des hypothèses).
 
--
--
+- Ajout des clusters dans le modèle linéaire et interprétation.
+
+### Étudiant 3 - Travaux réalisés
+
+- 
+
+- 
+
+### Étudiant 4 - Travaux réalisés
+
+- 
+
+- 
 
 ## 4. Contributions de l'intelligence artificielle s'il y a lieu
 
@@ -59,41 +67,45 @@ Détailler les tâches principales réalisées (en mots)
 
 En remplissant cette section, les étudiants déclarent avoir utilisé les outils d'intelligence artificielle comme outils d'assistance à la réalisation du projet. Les contenus générés ont fait l'objet d'une analyse, d'une vérification et d'une validation par les membres du groupe. Les étudiants restent responsables des choix méthodologiques et garants des résultats présentés et des livrables finaux.
 
-
 ### Identification des outils utilisés
 
 | Outil d'IA | Version / Modèle | Utilisation principale |
-|---|---|---|
-| Gemini | hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture |
+|------------------------|------------------------|------------------------|
+| Gemini | hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture, aide à la rédaction Latex |
 | Chat GPT | Luna 5.6 | Recherche bibliographique |
 | OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
+| Claude Code | Sonnet 5.5 | Relecture et vérification de cohérence (rapport/code R) |
 
 ### Journal des utilisations de l'IA
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l'IA | Vérification humaine |
-|---|---|---|---|---|
+|---------------|--------------|----------------|---------------|---------------|
 | 08/12 | Chat GPT | Recherche d'informations | Trouver les références bibliographiques en ligne | Parfois les documents étaient les bons, parfois non |
 | 09/12 | Gemini | Aide à la conception | Créer un filtre pour classer les données par région en fonction du département | Vérifier que le filtre donnait un résultat |
+| 09/12 | Gemini | Aide formule R | Fournir les fonctions R et expliquer les arguments à intégrer | Validation avec la documentation interne Rstudio via help() dans la console |
 | 09/12 | Gemini | Reformulation / correction rédactionnelle | Relecture et correction des fautes | Vérification de non-modification majeure |
 | 11/12 | OpenCode | Rédaction de la documentation | Complétion du README : titre, arborescence, description des modules et des données | Relecture par Adrien |
 | 14/12 | OpenCode | Mise à jour de la documentation | Actualisation du README : partitionnement (k=10/k=5, cartes), 4 modèles de Poisson, regroupement des modalités | Validation section par section par Adrien |
+| 14/12 | Gemini | Aide rédaction Latex | Création des tableaux. Debug lors de problèmes de compilation du Latex. | Vérification que les valeurs dans les tableaux correspondent aux bonnes valeurs obtenues sur Rstudio |
 | 14/12 | OpenCode | Correction orthographique et grammaticale | Correction du texte français de modeleLatex/Adrien.tex (LaTeX et formules inchangés) | Validation par groupes de fautes |
-
+| 15/12 | Claude | Valider la rigueur scientifique de la partie "modèle linéaire" du rapport. | Comparaison entre le rapport et le code R pour vérifier des potentielles erreurs de valeurs et audit scientifique de la démarche | Relecture et vérification que les erreurs relevées étaient bien présentes |
 
 ## 5. Bilan collectif et retour d'expérience
 
-**Points forts du travail en groupe :**
-- 
-- 
+## **Points forts du travail en groupe :**
 
-**Difficultés rencontrées :**
-- 
-- 
+- Progression dans l'utilisation de Git, gestion de conflits
 
-**Solutions mises en œuvre :**
-- 
-- 
+## **Difficultés rencontrées :**
 
-**Axes d'amélioration :**
-- 
-- 
+- Certaines fonctions R ont posé des problèmes à être utiliser, nous étaient inconnues (par exemple relevel() pour la régression linéaire).
+
+## **Solutions mises en œuvre :**
+
+- Préparation d'une liste de question en vue des points hebdomadaires avec le professeur encadrant.
+
+- Utilisation des LLMs pour expliquer les notions complexes non abordées en cours.
+
+## **Axes d'amélioration :**
+
+- Améliorer la gestion des branches avec git (nous avons principalement travaillé sur la branche main).
