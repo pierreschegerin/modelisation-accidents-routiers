@@ -210,12 +210,12 @@ La construction des modèles finaux suit une démarche en trois étapes :
 \rule{0pt}{2.4ex}\textbf{Score modélisé} & \textbf{Variables explicatives retenues} & \textbf{ddl rés.} & $\mathbf{R}^2$ & $\mathbf{R}^2_{\textrm{ajusté}}$ & \textbf{Stat. $\mathbf{F}$} \\[0.4em]
 \noalign{\hrule height 0.05em}
 \rule{0pt}{2.4ex}\textbf{Score absolu ($S$)} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion} & $57\,765$ & \textbf{0,1166} & \textbf{0,1164} & $448,6$ \\[0.5em]
-\textbf{Coût sociétal} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{atm}, \texttt{surf}, \texttt{int} & $56\,953$ & 0,0966 & 0,0962 & $210,0$ \\[0.4em]
+\textbf{Coût sociétal} & \texttt{agg}, \texttt{lum}, \texttt{col}, \texttt{plan}, \texttt{nb\_moto}, \texttt{nb\_velo}, \texttt{nb\_voiture}, \texttt{nb\_camion}, \texttt{atm}, \texttt{surf}, \texttt{int} & $57\,753$ & 0,0964 & 0,0959 & $212,4$ \\[0.4em]
 \noalign{\hrule height 0.08em}
 \end{tabular}
 \end{table}
 
-\textbf{Choix du modèle principal :} Le modèle du \textbf{score de sévérité absolu} (17 paramètres hors constante) obtient le meilleur pouvoir explicatif ($R^2_{\text{ajusté}} = 11{,}64\%$ contre $9{,}62\%$ pour le coût sociétal, avec $p < 2{,}2 \times 10^{-16}$ pour les deux tests de Fisher) tout en offrant une lecture directe en nombre de victimes. Nous le retenons donc comme modèle de référence pour l'interprétation détaillée.
+\textbf{Choix du modèle principal :} Le modèle du \textbf{score de sévérité absolu} (17 paramètres hors constante) obtient le meilleur pouvoir explicatif ($R^2_{\text{ajusté}} = 11{,}64\%$ contre $9{,}59\%$ pour le coût sociétal, avec $p < 2{,}2 \times 10^{-16}$ pour les deux tests de Fisher) tout en offrant une lecture directe en nombre de victimes. Nous le retenons donc comme modèle de référence pour l'interprétation détaillée.
 
 \subsection{Interprétation}
 
@@ -223,8 +223,8 @@ La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à 
 
 \textbf{Analyse des facteurs déterminants :}
 \begin{itemize}
-    \item \textbf{Cinétique et configuration du choc :} La localisation \textbf{hors agglomération} augmente significativement le bilan humain ($+0{,}153$ victime en moyenne) en raison des vitesses pratiquées plus élevées. De même, les \textbf{collisions multiples} ($+0{,}466$) et \textbf{frontales} ($+0{,}301$) constituent les configurations les plus meurtrières, du fait de la cumulativité des véhicules impliqués et de l'énergie cinétique dissipée lors d'un choc frontal. À l'inverse, les chocs par l'arrière ($-0{,}046$) et les accidents sans collision ($-0{,}096$, sorties de route ou piétons seuls) génèrent moins de victimes que les chocs latéraux.
-    \item \textbf{Visibilité et géométrie de la voirie :} La conduite \textbf{de nuit sans éclairage} accroît le score de $+0{,}090$ (contre $+0{,}062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (\textbf{en S} : $+0{,}091$ ; \textbf{courbe à droite} : $+0{,}063$) aggravent également le bilan par rapport à une ligne droite.
+    \item \textbf{Cinétique et configuration du choc :} La localisation \textbf{hors agglomération} augmente significativement le bilan humain ($+0{,}153$ victime en moyenne) en raison des vitesses pratiquées plus élevées. De même, les \textbf{collisions multiples} ($+0{,}465$) et \textbf{frontales} ($+0{,}301$) constituent les configurations les plus meurtrières, du fait de la cumulativité des véhicules impliqués et de l'énergie cinétique dissipée lors d'un choc frontal. À l'inverse, les chocs par l'arrière ($-0{,}046$) et les accidents sans collision ($-0{,}096$, sorties de route ou piétons seuls) génèrent moins de victimes que les chocs latéraux.
+    \item \textbf{Visibilité et géométrie de la voirie :} La conduite \textbf{de nuit sans éclairage} accroît le score de $+0{,}090$ (contre $+0{,}062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (\textbf{en S} : $+0{,}092$ ; \textbf{courbe à droite} : $+0{,}065$) aggravent également le bilan par rapport à une ligne droite.
     \item \textbf{Effet de capacité des véhicules (effet mécanique) :} Chaque voiture supplémentaire augmente le score absolu de $+0{,}099$, car un véhicule léger transporte fréquemment plusieurs occupants susceptibles d'être blessés. À l'inverse, à nombre total de véhicules fixé, la présence d'un deux-roues (\texttt{nb\_moto} : $-0{,}164$ ; \texttt{nb\_velo} : $-0{,}202$) ou d'un poids lourd (\texttt{nb\_camion} : $-0{,}078$, dont le conducteur est très protégé) diminue le \textit{nombre total} de victimes recensées par accident (un deux-roues ne comportant généralement qu'un seul usager). Notons que sur le score de coût sociétal, \texttt{nb\_camion} a au contraire un effet positif ($+0{,}043$), confirmant que les poids lourds génèrent moins de victimes au total mais des accidents nettement plus mortels.
 \end{itemize}
 
@@ -238,27 +238,27 @@ La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à 
 \noalign{\hrule height 0.08em}
 \rule{0pt}{2.4ex}\textbf{Variable} & \textbf{Modalité / Unité} & \textbf{Est. ($\hat{\beta}$)} & \textbf{Éc.-type} & \textbf{Stat. $t$} & \textbf{$p$-value} \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2149$ & $0,0132$ & $92,02$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2151$ & $0,0132$ & $92,05$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1528$ & $0,0073$ & $21,04$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1526$ & $0,0073$ & $21,01$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0624$ & $0,0087$ & $7,18$ & $7,31 \times 10^{-13}$ \\
-\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0902$ & $0,0110$ & $8,18$ & $3,01 \times 10^{-16}$ \\
- & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0019$ & $0,0116$ & $-0,17$ & $0,8663$ \textit{(NS)} \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0623$ & $0,0087$ & $7,17$ & $7,55 \times 10^{-13}$ \\
+\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0901$ & $0,0110$ & $8,17$ & $3,18 \times 10^{-16}$ \\
+ & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0019$ & $0,0116$ & $-0,17$ & $0,8678$ \textit{(NS)} \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh - multiple} & $+0,4656$ & $0,0191$ & $24,36$ & $< 2 \times 10^{-16}$ \\
-\textit{(réf. : deux veh - cote)} & \texttt{deux veh - frontal} & $+0,3012$ & $0,0119$ & $25,33$ & $< 2 \times 10^{-16}$ \\
- & \texttt{3+ veh - en chaine} & $+0,1990$ & $0,0182$ & $10,94$ & $< 2 \times 10^{-16}$ \\
- & \texttt{deux veh - arriere} & $-0,0458$ & $0,0104$ & $-4,43$ & $9,64 \times 10^{-6}$ \\
- & \texttt{sans} \textit{(collision)} & $-0,0962$ & $0,0130$ & $-7,42$ & $1,19 \times 10^{-13}$ \\
+\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh - multiple} & $+0,4655$ & $0,0191$ & $24,35$ & $< 2 \times 10^{-16}$ \\
+\textit{(réf. : deux veh - cote)} & \texttt{deux veh - frontal} & $+0,3010$ & $0,0119$ & $25,30$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{3+ veh - en chaine} & $+0,1988$ & $0,0182$ & $10,93$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{deux veh - arriere} & $-0,0458$ & $0,0104$ & $-4,43$ & $9,57 \times 10^{-6}$ \\
+ & \texttt{sans} \textit{(collision)} & $-0,0963$ & $0,0130$ & $-7,43$ & $1,14 \times 10^{-13}$ \\
  & \texttt{autre} & $-0,1247$ & $0,0095$ & $-13,10$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0913$ & $0,0270$ & $3,38$ & $0,0007$ \\
-\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0628$ & $0,0111$ & $5,69$ & $1,30 \times 10^{-8}$ \\
- & \texttt{en courbe a gauche} & $+0,0189$ & $0,0107$ & $1,76$ & $0,0786$ \textit{(NS)} \\[0.35em]
+\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0920$ & $0,0273$ & $3,37$ & $0,0008$ \\
+\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0646$ & $0,0112$ & $5,78$ & $7,40 \times 10^{-9}$ \\
+ & \texttt{en courbe a gauche} & $+0,0176$ & $0,0108$ & $1,62$ & $0,1048$ \textit{(NS)} \\[0.35em]
 \noalign{\hrule height 0.05em}
 \rule{0pt}{2.4ex}\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,63$ & $< 2 \times 10^{-16}$ \\
-\textit{(par unité)} & \texttt{nb\_camion} & $-0,0778$ & $0,0161$ & $-4,84$ & $1,29 \times 10^{-6}$ \\
+\textit{(par unité)} & \texttt{nb\_camion} & $-0,0779$ & $0,0161$ & $-4,85$ & $1,26 \times 10^{-6}$ \\
  & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,84$ & $< 2 \times 10^{-16}$ \\
  & \texttt{nb\_velo} & $-0,2019$ & $0,0119$ & $-16,96$ & $< 2 \times 10^{-16}$ \\[0.35em]
 \noalign{\hrule height 0.08em}
@@ -266,15 +266,28 @@ La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à 
 \end{table}
 
 
-
 \subsection{Validation des hypothèses et limites de la modélisation linéaire}
 
 L'analyse des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ ($\hat{\sigma} = 0{,}7264$) et des variables explicatives permet de vérifier les hypothèses du cadre gaussien :
 
 \begin{itemize}
-    \item \textbf{Centrage et non-colinéarité (validés) :} Les erreurs sont bien centrées ($\bar{\varepsilon} = 3{,}60 \times 10^{-16} \approx 0$) et l'absence de multicolinéarité est confirmée par des facteurs d'inflation ajustés $\textrm{GVIF}^{1/(2\cdot\textrm{ddl})}$ tous inférieurs à $1{,}68$ (bien sous le seuil de $2{,}5$).
-    \item \textbf{Hétéroscédasticité et non-normalité (rejetées) :} La variance des résidus quadruple entre les accidents prédits peu graves ($\widehat{\textrm{Var}} = 0{,}1958$) et graves ($\widehat{\textrm{Var}} = 0{,}8371$). De plus, bien que $95{,}69\%$ des résidus soient compris dans $[-2\hat{\sigma}\,;\,+2\hat{\sigma}]$, leur distribution est fortement asymétrique à droite ($\textrm{Méd} = -0{,}17$ contre $\textrm{Max} = +35{,}34$) à cause des carambolages exceptionnels. Toutefois, grâce au grand échantillon ($n = 57\,783$), le théorème central limite garantit que l'estimateur MCO reste \textbf{sans biais, convergent et asymptotiquement normal}.
-    \item \textbf{Limites du modèle :} Le faible pouvoir explicatif ($R^2 = 11{,}66\%$) s'explique par l'absence de variables comportementales clés dans la base ONISR (vitesse réelle, alcool, stupéfiants, ceinture).
+    \item \textbf{Colinéarité :} les $\textrm{GVIF}^{1/(2\cdot\textrm{ddl})}$ sont
+    tous inférieurs à $1{,}68$, bien sous le seuil de $2{,}5$ : pas de
+    multicolinéarité préoccupante.
+    \item \textbf{Homoscédasticité (non vérifiée) :} la variance des résidus est
+    environ quatre fois plus élevée pour les accidents dont la valeur prédite est
+    supérieure à la médiane ($0{,}8330$) que pour les autres ($0{,}1994$).
+    L'estimateur MCO reste sans biais et convergent, mais les écarts-types usuels
+    sont à interpréter avec prudence : les $p$-values proches de $5\,\%$
+    (par exemple \og en S \fg{}) sont fragiles.
+    \item \textbf{Normalité (non vérifiée) :} la distribution des résidus est
+    très asymétrique à droite (médiane $-0{,}17$, maximum $+35{,}34$), à cause
+    d'accidents exceptionnels. Avec $n = 57\,783$, cela n'empêche pas
+    l'inférence asymptotique sur $\hat\beta$.
+    \item \textbf{Limites :} le faible pouvoir explicatif ($R^2 = 11{,}66\,\%$)
+    s'explique par l'absence de variables comportementales (vitesse réelle,
+    alcool) et par la non-utilisation des fichiers \og usagers \fg{} et
+    \og véhicules \fg{} de l'ONISR.
 \end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
