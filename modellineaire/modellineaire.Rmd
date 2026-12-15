@@ -13,7 +13,7 @@ knitr::opts_chunk$set(echo = TRUE)
 library(car)
 library(forcats)
 
-
+clusters<-read.csv("data/clusters_k10.csv", ,stringsAsFactors = TRUE)
 df<-read.csv("data/ONISR-2018_clean.csv",stringsAsFactors = TRUE)
 
 ```
@@ -108,7 +108,7 @@ chisq.test(table(df$agg, df$catr))
 
 Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable est très fort, on n'utilisera donc pas catr.
 
-## Mise en place des modèles linéaires pour les 4 scores :
+## Mise en place des modèles linéaires pour les scores absolu :
 
 **Changement des références avec relevel pour le score absolu : **
 
@@ -130,7 +130,7 @@ summary(mod_score)
 
 ```
 
-**Regroupement de modalité pour le score absolu**
+**Regroupement de modalité pour le score cout sociétal**
 
 ```{r}
 # Exemple de regroupement si ces modalités ont p > 0.05 dans mod_score_temp :
@@ -167,7 +167,7 @@ summary(mod_cout_temp)
 ```
 
 
-**Regroupement de modalité pour le score absolu**
+**Regroupement de modalité pour le score cout sociétal**
 
 ```{r}
 # 3. Regroupement dans "autre" pour les variables ayant > 1 modalité non significative (p > 0.05)
@@ -243,3 +243,25 @@ vif(mod_score)
 Tous les GVIF sont inférieurs à 2 ce qui valide l'indépendance entre les variables 
 
 Toutes les valeurs ajustées $\text{GVIF}^{1/(2\cdot\text{Df})}$ sont inférieures à $1,67$ (bien sous le seuil de $2,5$), ce qui valide l'absence de multicolinéarité entre les variables explicatives.
+
+
+## Ajout des clusters dans le modèle linéaires
+
+```{r}
+df_cout$cluster <- factor(clusters$cluster)
+df_score$cluster <- factor(clusters$cluster)
+
+df_score$cluster <- relevel(df_score$cluster, ref = "4")
+df_cout$cluster  <- relevel(df_cout$cluster,  ref = "4")
+
+#pour le score absolu
+mod_score_clust <- lm(score_sev ~ cluster + agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion, data = df_score)
+summary(mod_score_clust)
+
+#pour le score cout social
+mod_score_cout_clust <- lm(score_sev_cout_social ~ cluster + agg + lum + col + plan + nb_moto + nb_velo + nb_voiture + nb_camion + atm + surf + int, data = df_cout)
+summary(mod_score_cout_clust)
+
+```
+
+
