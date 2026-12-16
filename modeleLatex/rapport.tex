@@ -155,7 +155,7 @@ Le score de sévérité absolu a été construit en comptant de manière égale 
 Nous avons attribué un poids égale à 1 pour le nombre de victimes ayant subi un préjudice physique et à 0 le nombre de personnes indemnes. Soit $S = \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$, avec $S$ le nombre score de sévérité absolu.
 Ce score nous a permis ensuite de construire le score normalisé avec la formule $S_n = \frac{S-\mu}{\sigma}$ où $S_n$ représente le score normalisé, $\mu$ et $\sigma$ représentent respectivement la moyenne et l'écart-type de $S$.
 \subsection{Score de sévérité axé sur le nombre de tués}
-Pour le 3\up{e} score où la morbidité était plus importante il nous fallait trouver des coefficients adaptés pour faire ressortir la mort par rapport à une hospitalisation ou une blessure. Nous avons commencé par calculer le nombre total de morts qui était de 3392 et le nombre de blessé plus d'hospitalisé qui était de 72529. On trouve un rapport de 22 entre ces deux chiffres.
+Pour le 3\up{e} score où la mortalité était plus importante il nous fallait trouver des coefficients adaptés pour faire ressortir la mort par rapport à une hospitalisation ou une blessure. Nous avons commencé par calculer le nombre total de morts qui était de 3392 et le nombre de blessé plus d'hospitalisé qui était de 72529. On trouve un rapport de 22 entre ces deux chiffres.
 Ainsi nous avons choisi d'attribuer un poids de 25 pour chaque personne tuée un poids de 1 pour les personnes hospitalisées et un poids de 1 pour les personnes blessées. Nous avons gardé un poids de 0 pour les personnes sans préjudices physique. Le score était donc de $S_{ft} =25 \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$. En augmentant le poids pour les personnes tuées elles ont une part plus élevée sur le score final par rapport aux autres victimes. Ce score pourra faire ressortir des variables jusqu'à présent cachées par le nombre de blessées souvent plus important. 
 \subsection{Score de sévérité lié au coût socio-économique}
 Enfin pour le dernier score en rapport avec le coût socio-économique nous avions besoin d'estimer le coût pour chaque catégorie. Nous avions tout d'abord pensé à prendre en compte uniquement le coût de la prise en charge des soins et nous avions fait le constat qu'une personne décédé a un coût inférieur à une personne hospitalisée. Constat validé par \cite{M-Vasem} qui évaluait à 2315 euros le coût d'un blessé léger, 10546 euros le coût d'un blessé grave et 5116 le coût d'une personne tuée sur la route en 2017. Mais le coût de l'hospitalisation seul ne peut pas correspondre au coût socio-économique total. Ainsi en nous basant sur les travaux de \cite{Valor} nous avons pu trouver la valeur de la vie statistique (VVS) qui était de $5,35$ millions d'euros, $830 000$ euros pour une personne hospitalisé et pour la valeur d'un blessé nous avons pris $0,5 \% $ de la VVS ,comme recommande le \cite{Onisr2021} de l'Onisr, ce qui nous donne une valeur de $26750$ euros. Ainsi nous avons pondéré le nombre de chaque catégorie par la valeur correspondante puis divisé le tout par la somme des $3$ coûts pour avoir un premier score $S_{cse} =( 5350000\text{nbr\_tué}+830000\text{nbr\_hospitalisé}+26750\text{nbr\_blessé})/(5 350000+26750+830000)$. Ensuite nous l'avons ensuite normalisé comme nous l'avons fait pour le score absolu.
@@ -374,11 +374,55 @@ Afin d'évaluer l'apport d'une typologie globale des accidents, nous intégrons 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{poisson}
-\subsection{poisson}
-\subsection{poisson}
-\subsection{poisson}
-\subsection{poisson}
+\section{Régression de Poisson}
+Enfin il nous fallait trouver un modèle pour éstimer la frécquence des accidents de la route en fonction d'une mesure d'exposition. Pour cela nous avons utilisé une régression de Poisson. En effet uen régression linéaire simple ne serait ici pas pertinante car elle pourait modéliser un nombre négatif d'accident ce qui n'a pas de sens.
+
+\subsection{Définition}
+Pour modéliser la fréquence des accidents on suppose que le nombre d'accident suit une loi de Poisson. Hypothèse raisonable car cette dernière modélise le résultat d'un processus de comptage. La régression de Poisson ce présente comme suit :
+
+\[
+\begin{cases}
+    \ln {(\lambda)} = \beta _0 +\beta _1x \\
+    y \sim Pois(\lambda)
+\end{cases}
+\]
+Où $ y$ représente le nombre d'accident dont la moyenne de la distribution de poisson est $\lambda$ qui est déterminé par régression linéaire classique en fonction de la variable explicative $x$. Dans notre cas nous avons une mesure d'exposition $e$ pour la fréquence d'accident ce qui nous donne la formule suivante $ \ln\left(\frac{\lambda}{e}\right) = \beta^T X  \Leftrightarrow \lambda = e * exp(\beta^T X)$, où $X$ représente le vecteur des variables explicative et où $\beta^T$ représentent la transposé du vecteur des coefficiants lorsqu'il y a plusieurs variables explicatives.
+
+\subsection{Modèle en fonction de la population}
+Pour les premiers modèles la mesure d'exposition est la population totale par départenement. Ces données datent du 1 \up{er} janvier 2023. Les données pour Mayotte n'étant pas disponible Le département n'est pas pris en compte dans l'étude.
+\begin{enumerate}
+\item \textbf{ Etablissement de la base de donnée.}
+Pour établir nos modèles nous avons commencé par chercher et trier les données.
+Nous avons choisi de nous baser sur une zone géographique correspondant aux départements de France. Ainsi nous avons compté le nombre d'accident recensé par les données de l'ONISR dans chaque département. Ensuite nous avons trouvée les données correspondant aux variables explicatives et aux mesure d'exposition dans les rapports de l'INSEE.
+
+\item \textbf{Premiers modèles.}
+Pour ce premier modèle nous avons choisi de prendre comme variable explicative le nombre de km d'autouroutes, de routes nationales, de routes départementale et communales, de piste cyclables et de piste verte. Les données que nous avons réussi à trouver dataient de 2023 sauf pour les pistes cyclables et les bandes vertes qui faisaient dataient de 2025. La régression linéaire a montré qu'a l'exeception des pistes cyclables plus le nombre de km de route était élevé  moins la fréquence l'étaient. 
+
+
+
+\item \textbf{Troisième modèle.}
+Pour ce troisième modèle nous avons choisi d'étudier les différents mode de transport des usagers de la route. Les variables explicatives étaient les pourcentages de la populations actives de chaque départment utilisant les moyens de transport suivant : deux roues motorisé, vélo, transport en commun et voiture. La somme des derniers pourcentage n'atteint pas 100 car nous n'avons pas pris en compte le personnes se déplaçant à pied ou ne se déplacant pas.
+
+Les résultats que nous avons obtenu montrent que seul le pourcentage d'actif se déplaçant en deux roues motorisés fait augmenter la fréquence d'accident. On note tout de même un résultat surprenant, le pourcentage de personne utilisant les transports en commun fait moins baissé la fréquence des accidents que le pourcentage des actifs utilisant la voiture.
+
+
+\item \textbf{Quatrième modèle.}
+Pour le dernie modèle avec la population comme mesure d'exposition  nous avons choisi de prendre comme variable explicative le pourcentage de la population dans les tranches d'age suivantes : < 15 ans , 15-24 ans, 25-39 ans, 40-54 ans; 55-64 ans, >65 ans.
+
+Les résultats ne montrent pas de grande différences entre les tranches d'âge. Le plus haut coefficants étant à 16 et le plus bas à 15,64.
+\end{enumerate}
+
+\subsection{Modèles après transformation}
+Après exploration des données nous avons remarqué que certaines valeurs étaient éloignées des autres et pouvaient fausser les avoir une trop grosse influence sur les résultats nous avons décidé de transformer les variables en prenant leur logarithme.
+
+\begin{enumerate}
+\item Pour les modèles en fonction des infrastructures routière nous avons fait la transformation suivante $log_cyclable=log(cyclable +1)$ car certaines variables était parfois nulle. Les résultats obtennus sont dans un premier temps simmilaire au premier modèle puis lorsque l'on a retiré Paris qui présentait plus de 7\% des accidents pour seulement $\frac{1}{33}$ de la population. Après cette supression on constate que désormais seul les pistes vertes et les départementales/communales contribuent à faire baisser le nombre d'accident. Les nouveaux modèles ont une AIC plus faible ils sont donc meilleurs.  
+
+\item Enfin pour les modèles en fonction du mode de transpot nous avons fait la même transformation sans le +1 qui n'avait plus lieux d'être. On observe un changement du signe du coefficiant pour les transports en commun il fait désormais augmenter le nombre d'accident. Mais lorsque l'on enlève l'île de France,où les actifs utilisent massivement les transports en commun, celui ci redevient négatif. De nouveau l'AIC est inférieur pour les nouveaux modèles.
+
+\item Nous pouvons conclure que les modèles avec une transformation logarithmique sont meilleurs que sans cette transformation et nous décidons de garder leur coefficiants.
+\end{enumerate}
+
 
 
 
