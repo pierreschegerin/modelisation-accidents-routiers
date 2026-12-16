@@ -4,12 +4,11 @@
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{amssymb}
+\usepackage[french]{babel}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{pgfplots} 
 \usepackage{sistyle} 
-\SIdecimalsign{,}
-\SIproductsign{\cdot}
 \usepackage{xcolor}
 
 % Configuration Beamer
@@ -18,13 +17,6 @@
 \setbeamertemplate{footline}[frame number]
 
 % Pour afficher le plan au début de chaque section
-\AtBeginSection[]
-{
-  \begin{frame}
-    \frametitle{Sommaire}
-    \tableofcontents[currentsection]
-  \end{frame}
-}
 
 \author{Adrien Chausse, Pierre Schegerin}
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
@@ -43,7 +35,22 @@
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Score de sévérité}
+\begin{frame}{Score de sévérité}
+\begin{itemize}
+\item Score absolu : $S = \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$
+\vspace{0.75cm}
+\item Score normalisé : $S_n\frac{S-mean(S)}{sd(S)} $
+\vspace{0.75cm}
+\item Score axé sur le nombre de mort : $S_{ft} =25 \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$
+\vspace{0.75cm}
+\item Score lié au coût socio-économique : $S_{cse} =\frac{ 5350000\text{nbr\_tué}+830000\text{nbr\_hospitalisé}+26750\text{nbr\_blessé}}{5 350000+26750+830000}$
 
+\item score socio-économique normalisé : $S_{cse n}=\frac{S_{cse}-mean(S_{cse])}}{sd(S_{cse})} $
+
+\end{itemize}
+
+\end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Exploration et reconstitution des données manquantes}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -138,5 +145,12 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Régression de Poisson}
+
+
+
+
 
 \end{document}
