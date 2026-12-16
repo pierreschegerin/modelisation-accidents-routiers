@@ -3,7 +3,7 @@
 ## 1. Informations générales
 
 | Information | Détail |
-|----|----|
+|------------------------------------|------------------------------------|
 | **Intitulé du projet** | Modélisation de la sévérité et de la fréquence des accidents routiers |
 | **Numéro du projet** | Équipe 55 |
 | **Encadrant(e)** | Christophe Dutang |
@@ -20,13 +20,13 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
 |------------|------------|------------|------------|------------|------------|
-| Recherche bibliographique |  | 5% | 10% |  |  |
-| Analyse du problématique |  | 20% | 15% |  |  |
-| Méthodologie |  | 10% | 10% |  |  |
-| Développement / réalisation |  | 25% | 25% |  |  |
-| Expérimentation / tests |  | 15% | 5% |  | 10% |
-| Analyse des résultats |  | 20% | 30% |  | 5% |
-| Rédaction du rapport |  | 20% | 15% |  | 5% |
+| Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
+| Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
+| Méthodologie | 25% | 10% | 10% |  |  |
+| Développement / réalisation | 20% | 25% | 25% |  | 5% |
+| Expérimentation / tests | 25% | 15% | 5% |  | 10% |
+| Analyse des résultats | 22 | 20% | 30% |  | 8% |
+| Rédaction du rapport | 30% | 20% | 15% | 10% | 25% |
 | Préparation de la présentation |  |  |  |  |  |
 
 ## 3. Suivi détaillé des contributions individuelles
@@ -35,13 +35,11 @@ Détailler les tâches principales réalisées (en mots)
 
 ### Étudiant 1 - Travaux réalisés
 
-- 
+- Construction des scores de sévérité
 
-- 
+- Elaboration de la régression de Poisson avec la population comme modèle d'exposition pour différentes types de variables explicative
 
 ### Étudiant 2 - Travaux réalisés
-
-- Rédaction de l'introduction du rapport.
 
 - Exploration et reconstitution des données manquantes sur la base ONISR.
 
@@ -71,7 +69,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 
 | Outil d'IA | Version / Modèle | Utilisation principale |
 |------------------------|------------------------|------------------------|
-| Gemini | hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture, aide à la rédaction Latex |
+| Gemini | Hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture, aide à la rédaction Latex |
 | Chat GPT | Luna 5.6 | Recherche bibliographique |
 | OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
 | Claude Code | Sonnet 5.5 | Relecture et vérification de cohérence (rapport/code R) |
@@ -80,7 +78,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ### Journal des utilisations de l'IA
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l'IA | Vérification humaine |
-|---------------|--------------|----------------|---------------|---------------|
+|---------------|---------------|---------------|---------------|---------------|
 | 08/12 | Chat GPT | Recherche d'informations | Trouver les références bibliographiques en ligne | Parfois les documents étaient les bons, parfois non |
 | 09/12 | Gemini | Aide à la conception | Créer un filtre pour classer les données par région en fonction du département | Vérifier que le filtre donnait un résultat |
 | 09/12 | Gemini | Aide formule R | Fournir les fonctions R et expliquer les arguments à intégrer | Validation avec la documentation interne Rstudio via help() dans la console |
