@@ -55,9 +55,9 @@ summary(mod3)
 donn_sans_idf <-subset(df_final ,code_region != 11  )
 
 
-#mod3.5 <- glm( Freq ~ transport_deux_roues_motorise_pct_2023+transport_velo_pct_2023+transport_transports_en_commun_pct_2023+transport_voiture_pct_2023+offset(log(population_totale)),data = donn_sans_idf, family = poisson)
+mod3.5 <- glm( Freq ~ transport_deux_roues_motorise_pct_2023+transport_velo_pct_2023+transport_transports_en_commun_pct_2023+transport_voiture_pct_2023+transport_marche_pct_2023+offset(log(population_totale)),data = donn_sans_idf, family = poisson)
 
-#summary(mod3.5)
+summary(mod3.5)
 ```
 
 **Modèle par tranche d'age**
@@ -118,8 +118,24 @@ velo_log <- log(df_final$transport_velo_pct_2023)
 marche_log <- log(df_final$transport_marche_pct_2023)
 
 
-mod5<- glm(df_final$Freq~marche_log+velo_log+voiture_log+moto_log+trans_com_log+offset(log(df_final$population_totale)),family = poisson)
+mod6<- glm(df_final$Freq~marche_log+velo_log+voiture_log+moto_log+trans_com_log+offset(log(df_final$population_totale)),family = poisson)
 
 
-summary(mod5)
+summary(mod6)
+
+
+
+#modèle sans idf
+
+moto_log2 <- log(donn_sans_idf$transport_deux_roues_motorise_pct_2023)
+voiture_log2 <- log(donn_sans_idf$transport_voiture_pct_2023)
+trans_com_log2 <- log(donn_sans_idf$transport_transports_en_commun_pct_2023)
+velo_log2 <- log(donn_sans_idf$transport_velo_pct_2023)
+marche_log2 <- log(donn_sans_idf$transport_marche_pct_2023)
+
+
+mod6.5 <- glm( donn_sans_idf$Freq ~ moto_log2+voiture_log2+trans_com_log2+velo_log2+marche_log2+offset(log(donn_sans_idf$population_totale)),, family = poisson)
+
+summary(mod6.5)
+```
 ```
