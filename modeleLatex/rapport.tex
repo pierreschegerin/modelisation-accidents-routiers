@@ -293,11 +293,11 @@ L'analyse des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ ($\hat{\sigma} = 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\subsection{Partitionnement de la base de données}
+\section{Partitionnement de la base de données}
 
 Note : la base de données utilisée est, lors de cette partie clustering, la base de données nettoyée auparavant.
 
-\subsubsection{Choix des variables et recodage des modalités}
+\subsection{Choix des variables et recodage des modalités}
 
 Le choix des variables ainsi que celui de leurs modalités est crucial lors de l’implémentation d’un algorithme de clustering. Le choix ne peut être fait de manière scientifiquement parfaite et l’utilisation de certaines variables plus que d'autres peut causer des biais importants et une mauvaise interprétation des résultats. Il est de bonne pratique de n’utiliser que des variables distinctes : dans notre exemple, utiliser une variable pour la lumière et une autre pour la nuit serait en partie une répétition et induirait une proportion très importante du jeu de la luminosité dans le cadre de l’étude (bien que le choix de les garder les deux soit justifiable par exemple par le fait que la nuit implique une fatigue que le manque de lumière ne justifie pas toujours).
 
@@ -305,7 +305,7 @@ Le but du choix des variables sera de limiter autant que possible les répétiti
 
 Voici la liste des choix des variables, inclure leurs modalités serait trop long et coûteux en espace. Les conditions atmosphériques, les conditions lumineuses, le profil de la pente, le type de route, le fait que l’accident ait lieu en agglomération ou non et enfin la saison.
 
-\subsubsection{Méthode et algorithme des k-means.}
+\subsection{Méthode et algorithme des k-means.}
 
 La méthode des K-moyens (appelée k-means en anglais) est un algorithme de partitionnement non supervisé permettant de séparer des données en $k$ classes homogènes et distinctes, où $k$, le nombre de clusters est fixé au préalable. L’algorithme cherche à minimiser l’inertie intra-classe (la somme des carrés des écarts entre les points et le centre de leur groupe). Le fonctionnement itératif est le suivant :
 
@@ -317,7 +317,7 @@ La méthode des K-moyens (appelée k-means en anglais) est un algorithme de part
 
 Les étapes d’affectation et de mise à jour sont répétées jusqu’à ce que les effectifs soient stabilisés (convergence de l’algorithme). L’affectation première des k-points aléatoires impliquant une convergence vers différents minima locaux possible, l’algorithme lance plusieurs acquisitions aléatoires et ne prend en compte que celle ayant la plus petite inertie intra-classe.
 
-\subsubsection{Présentation du fonctionnement de la méthode one-hot}
+\subsection{Présentation du fonctionnement de la méthode one-hot}
 
 L’algorithme des k-moyens fonctionnant sur des distances euclidiennes, il ne peut pas être appliqué directement à des variables qualitatives. La méthode suivante permet de régler cela via un encodage disjonctif complet (one-hot encoding en anglais).
 
@@ -325,7 +325,7 @@ Chaque variable qualitative possédant $m$ modalités (modalités à comprendre 
 
 Avec cet encodage, deux observations différentes d’une même variable (ex : $(1, 0)$ et $(0, 1)$) possèdent une distance euclidienne au carré de $1^2 + (-1)^2 = 2 \neq 1$. Pour pallier à ce problème, il faut diviser l’encodage binaire par $\sqrt{2}$ ( pour reprendre l’exemple : $(\frac{1}{\sqrt{2}}, 0)$ et $(0, \frac{1}{\sqrt{2}})$ ). Ce qui permet de normaliser les contributions aux distances.
 
-\subsubsection{Explication méthode du coude de la méthode de la silhouette et choix du nombre de clusters}
+\subsection{Explication méthode du coude de la méthode de la silhouette et choix du nombre de clusters}
 
 Nous pouvons rapidement remarquer l’importance d’un nombre de clusters bien défini. Comme précédemment expliqué, nous cherchons à réduire l’inertie intra-classe des clusters afin d’obtenir des clusters dont les représentants ont de véritables ressemblances.
 
@@ -335,7 +335,7 @@ Nous pouvons alors compléter cette approche avec l’inertie inter-classe. Le b
 
 Nous utiliserons donc par souci de précision le clustering à 10 clusters pour la régression linéaire et le clustering à 5 clusters pour pouvoir l’analyser (un partitionnement de 10 clusters étant trop conséquent à analyser).
 
-\subsubsection{Traitement des données et résultats obtenus}
+\subsection{Traitement des données et résultats obtenus}
 
 La première vérification à faire quant au nombre de données présente dans chacun des clusters. Ici nous avons respectivement 18988, 7110, 13544, 8858 et 9283 pour les clusters 1, 2, 3, 4 et 5. Nous remarquons une certaine prédominance du cluster 1 (et fortiori aussi 3) que nous retrouverons dans nos analyses géographiques.
 
@@ -347,7 +347,7 @@ Le deuxième type de cluster est l’accident hors-agglomération. Les deux clus
 
 Il est possible de remarquer que toutes les variables n’ont pas été approfondies dans ce rapport, cela est dû au fait que les clusters ne présentaient pas de différences suffisamment notables avec ce nombre de clusters pour pouvoir les analyser. Nous faisons ici référence ici à la saison ainsi que de la pente.
 
-\subsubsection{Résultats géographiques}
+\subsection{Résultats géographiques}
 
 Nous pouvons directement remarquer la sur-représentation des clusters 1 et 3 en clusters dominants. Cela est directement dû au fait que ces deux clusters sont les plus représentés de leurs catégories respectives (agglomération et hors-agglomération). On remarque que le cluster 3 est plus représenté que le cluster 1 bien que les accidents du cluster 1 représentent un nombre plus important, cela est dû à la concentration des accidents du cluster 1 sur certaines régions spécifiques plus densément peuplées.
 
@@ -355,7 +355,7 @@ On note aussi que seuls les clusters 1, 3 et 5 sont dominants sur au moins un d�
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.88\textwidth]{carte_clusters_dep.png}
+    \includegraphics[width=0.8\textwidth]{carte_clusters_dep.png}
     \caption{Répartition des deux clusters dominants par département en France métropolitaine}
     \label{fig:carte_clusters}
 \end{figure}
