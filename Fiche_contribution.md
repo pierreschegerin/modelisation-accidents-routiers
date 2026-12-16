@@ -11,7 +11,7 @@
 | **Date de fin** | 18/12/2026 |
 | Étudiant 1 | Adrien Chausse |
 | Étudiant 2 | Pierre Schegerin |
-| Étudiant 3 | À compléter |
+| Étudiant 3 | Nicolas Barthélemy |
 | Étudiant 4 | À compléter |
 
 ## 2. Répartition des responsabilités
@@ -20,13 +20,13 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
 |------------|------------|------------|------------|------------|------------|
-| Recherche bibliographique |  | 5% |  |  |  |
-| Analyse du problématique |  | 20% |  |  |  |
-| Méthodologie |  | 10% |  |  |  |
-| Développement / réalisation |  | 25% |  |  |  |
-| Expérimentation / tests |  | 15% |  |  | 10% |
-| Analyse des résultats |  | 20% |  |  | 5% |
-| Rédaction du rapport |  | 20% |  |  | 5% |
+| Recherche bibliographique |  | 5% | 10% |  |  |
+| Analyse du problématique |  | 20% | 15% |  |  |
+| Méthodologie |  | 10% | 10% |  |  |
+| Développement / réalisation |  | 25% | 25% |  |  |
+| Expérimentation / tests |  | 15% | 5% |  | 10% |
+| Analyse des résultats |  | 20% | 30% |  | 5% |
+| Rédaction du rapport |  | 20% | 15% |  | 5% |
 | Préparation de la présentation |  |  |  |  |  |
 
 ## 3. Suivi détaillé des contributions individuelles
@@ -75,6 +75,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 | Chat GPT | Luna 5.6 | Recherche bibliographique |
 | OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
 | Claude Code | Sonnet 5.5 | Relecture et vérification de cohérence (rapport/code R) |
+| Deepseek | V 4.1 Flash | Relecture de code (R) |
 
 ### Journal des utilisations de l'IA
 
@@ -83,6 +84,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 | 08/12 | Chat GPT | Recherche d'informations | Trouver les références bibliographiques en ligne | Parfois les documents étaient les bons, parfois non |
 | 09/12 | Gemini | Aide à la conception | Créer un filtre pour classer les données par région en fonction du département | Vérifier que le filtre donnait un résultat |
 | 09/12 | Gemini | Aide formule R | Fournir les fonctions R et expliquer les arguments à intégrer | Validation avec la documentation interne Rstudio via help() dans la console |
+| 10/12 | Deepseek | Débuggage du code | Recherche de l'erreur et réécriture du code fonctionnel | Vérifier que le code donnait un résultat cohérent |
 | 09/12 | Gemini | Reformulation / correction rédactionnelle | Relecture et correction des fautes | Vérification de non-modification majeure |
 | 11/12 | OpenCode | Rédaction de la documentation | Complétion du README : titre, arborescence, description des modules et des données | Relecture par Adrien |
 | 14/12 | OpenCode | Mise à jour de la documentation | Actualisation du README : partitionnement (k=10/k=5, cartes), 4 modèles de Poisson, regroupement des modalités | Validation section par section par Adrien |
