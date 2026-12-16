@@ -424,6 +424,80 @@ Après exploration des données nous avons remarqué que certaines valeurs étai
 \item Nous pouvons conclure que les modèles avec une transformation logarithmique sont meilleurs que sans cette transformation et nous décidons de garder leur coefficiants.
 \end{enumerate}
 
+\subsection{Modèle en fonction du trafic}
+
+La population ne dit pas combien les habitants roulent, ni sur quelles routes. Nous avons donc pris une deuxième mesure d'exposition : les kilomètres parcourus par les véhicules, à partir du fichier du trafic moyen journalier annuel (TMJA) 2018 publié sur data.gouv.fr. Il couvre 4\,424 tronçons d'autoroutes et de routes nationales (16\,364~km). L'exposition d'un tronçon $s$ est $e_s = \text{TMJA}_s \times \text{longueur}_s\,(\text{km}) \times 365$ véhicules-km par an. Le fichier ne contient ni les routes départementales ni les routes communales : nous avons donc gardé seulement les 8\,471 accidents d'autoroute et de nationale, hors Corse et outre-mer.
+
+\paragraph{Placement des accidents sur les tronçons.} Un premier modèle par département, sans variable explicative, donne 4,9 accidents corporels pour 100 millions de véhicules-km, mais la déviance divisée par le nombre de degrés de liberté vaut 113 au lieu d'être proche de 1. Une cause est que les accidents et le trafic ne portaient pas toujours sur les mêmes routes : à Paris, 26 des 30 accidents ont eu lieu sur des routes dont le trafic n'est pas compté dans le département. Nous avons donc placé chaque accident sur son tronçon, grâce au point de repère (PR, environ une borne par kilomètre) et à la distance en mètres après ce PR, qui repèrent aussi les tronçons. 5\,454 accidents ont pu être placés, soit 64\,\% des accidents d'autoroute et de nationale ; les autres n'ont pas de position renseignée ou sont en dehors des tronçons comptés. Avec ces seuls accidents, le taux national devient 3,2 et le rapport déviance sur degrés de liberté passe de 113 à 59.
+
+\paragraph{Catégorie de route.} La surdispersion reste forte. Nous utilisons donc un modèle quasi-Poisson, qui garde les coefficients du modèle de Poisson mais corrige les écarts-types. En séparant seulement autoroutes et nationales, aucune différence n'apparaît (rapport des taux 1,17, intervalle de confiance à 95\,\% de 0,75 à 1,85). Mais la catégorie \og autoroute \fg{} mélange les autoroutes concédées, à péage et surtout entre les villes, et les autoroutes non concédées, gratuites et souvent autour des grandes villes. En les séparant, le paramètre de dispersion passe de 56 à 26 sur les 189 cases département $\times$ catégorie, et les intervalles des trois taux ne se chevauchent pas (figure~\ref{fig:freq_categories}). Par rapport aux autoroutes concédées, le risque par kilomètre est 2,2 fois plus élevé sur les nationales (1,6 à 3,2) et 4,7 fois plus élevé sur les autoroutes non concédées (3,4 à 6,5). Ce classement dépend en partie de l'Île-de-France, qui regroupe 2\,614 des 5\,454 accidents placés : sans elle, les deux rapports tombent à environ 2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{freq_taux-categories.png}
+\caption{Taux d'accidents corporels par catégorie de route, avec les intervalles de confiance à 95\,\% (modèle quasi-Poisson par département et catégorie, 5\,454 accidents placés)}
+\label{fig:freq_categories}
+\end{figure}
+
+\paragraph{Modèle par tronçon et binomiale négative.} Pour tenir compte aussi de la densité du trafic, nous avons ajusté un modèle au niveau de chaque tronçon :
+\[
+\ln \mathbb{E}(N_s) = \ln e_s + \beta_{\text{cat}(s)} + b \ln(\text{TMJA}_s) + \gamma \, \mathbf{1}_{\text{IDF}}(s).
+\]
+Le quasi-Poisson corrige les écarts-types mais pas les coefficients. Nous l'avons donc comparé à la loi binomiale négative (fonction \texttt{glm.nb} du package \textsf{MASS}) : chaque tronçon a son propre taux, tiré au hasard autour de la moyenne donnée par le modèle, et la variance devient $\mu + \mu^2/\theta$ au lieu de $\mu$. Comme elle a une vraisemblance, contrairement au quasi-Poisson, on peut la comparer au modèle de Poisson avec le critère AIC (tableau~\ref{tab:freq_binneg}).
+
+\begin{table}[H]
+\centering
+\caption{Effets multiplicatifs sur le risque par kilomètre dans le modèle par tronçon, avec les intervalles de confiance à 95\,\% (référence : autoroute concédée hors Île-de-France)}
+\label{tab:freq_binneg}
+\begin{tabular}{l c c c}
+\hline
+Variable & Poisson & Quasi-Poisson & Binomiale négative \\
+\hline
+Autoroute non concédée & 2,47 (2,30 à 2,65) & 2,47 (2,14 à 2,85) & 2,27 (1,96 à 2,63) \\
+Nationale & 1,99 (1,85 à 2,14) & 1,99 (1,73 à 2,30) & 2,40 (2,12 à 2,71) \\
+Trafic deux fois plus dense & 1,21 (1,17 à 1,25) & 1,21 (1,14 à 1,29) & 1,15 (1,09 à 1,21) \\
+Île-de-France & 3,60 (3,37 à 3,84) & 3,60 (3,16 à 4,10) & 3,58 (3,09 à 4,16) \\
+\hline
+AIC & 10\,518 & -- & 8\,757 \\
+\hline
+\end{tabular}
+\end{table}
+
+La binomiale négative ajuste bien mieux les données : l'AIC passe de 10\,518 à 8\,757, et de 4\,978 à 1\,403 au niveau département $\times$ catégorie. Les conclusions ne changent pas : à trafic et région égaux, les autoroutes non concédées et les nationales sont environ deux fois plus risquées que les concédées, et l'Île-de-France environ 3,6 fois. Seul l'ordre entre autoroutes non concédées et nationales s'inverse, mais leurs intervalles se chevauchent. Un trafic deux fois plus dense multiplie le risque par kilomètre par 1,21 (1,15 avec la binomiale négative). En revanche, ses prédictions ne redonnent pas le nombre d'accidents observés (5\,869 au lieu de 5\,454), alors que le quasi-Poisson le redonne exactement dans chaque catégorie : nous gardons donc le quasi-Poisson pour les prédictions. Deux réserves : des tronçons voisins partagent souvent le même comptage, donc les intervalles sont sans doute trop étroits ; et la variable Île-de-France a été choisie après avoir vu le classement des départements, donc son test n'a qu'une valeur descriptive.
+
+\paragraph{Accidents prédits par département.} Nous avons additionné les prédictions des tronçons de chaque département et comparé ce total aux accidents observés, pour les 88 départements qui ont au moins 300 millions de véhicules-km, ce qui enlève notamment Paris (figure~\ref{fig:freq_departements}). L'erreur d'un modèle, somme des écarts entre accidents observés et prédits en valeur absolue divisée par le nombre d'accidents observés, vaut 69\,\% avec la catégorie seule, 34\,\% en ajoutant l'Île-de-France, 31\,\% avec le modèle par tronçon et 36\,\% avec la binomiale négative. Le trafic du tronçon a donc un effet significatif, mais il améliore peu les prédictions, et même le meilleur modèle se trompe en moyenne d'environ un tiers. Pour comparer départements urbains et ruraux, nous les avons coupés en trois groupes à peu près de même taille selon la part des actifs qui vont travailler en voiture (INSEE 2023). Les départements ruraux sont surestimés (643 accidents prédits pour 534 observés), et des départements urbains hors Île-de-France sont très sous-estimés, comme la Gironde (33), avec 352 accidents observés pour 142 prédits, ou les Bouches-du-Rhône (13), avec 200 pour 82. Ces écarts entre départements, que nos variables n'expliquent pas, sont la surdispersion mesurée plus haut.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.47\textwidth]{freq_departements.png}
+\caption{Accidents observés et prédits par le modèle par tronçon dans les 88 départements (axes en racine carrée ; numéros : les cinq départements les plus éloignés de la diagonale)}
+\label{fig:freq_departements}
+\end{figure}
+
+\subsection{Probabilité d'accident}
+
+Nous supposons que les accidents arrivent au hasard le long des kilomètres parcourus, comme un processus de Poisson. La probabilité qu'un conducteur soit impliqué dans au moins un accident corporel en roulant $d$~km dans l'année est alors $P = 1 - e^{-\lambda d}$, où $\lambda$ est le nombre d'implications de son véhicule par kilomètre. Un accident placé implique en moyenne 2,0 véhicules, donc $\lambda$ vaut environ deux fois le taux d'accidents par véhicule-km. Comme $\lambda d$ est très petit, $P \approx \lambda d$ : rouler trois fois plus multiplie la probabilité par trois. Le tableau~\ref{tab:freq_probabilite} donne cette probabilité pour 10\,000~km par an selon le profil, avec le modèle par tronçon, au trafic médian de chaque profil.
+
+\begin{table}[H]
+\centering
+\caption{Probabilité d'au moins un accident corporel pour 10\,000~km par an selon le profil (modèle par tronçon, au trafic médian du profil)}
+\label{tab:freq_probabilite}
+\begin{tabular}{l c c c c}
+\hline
+Catégorie & Île-de-France & TMJA médian & Quasi-Poisson & Binomiale négative \\
+\hline
+Autoroute concédée & non & 28\,733 & 0,024\,\% & 0,027\,\% \\
+Nationale & non & 12\,465 & 0,039\,\% & 0,055\,\% \\
+Autoroute non concédée & non & 50\,305 & 0,070\,\% & 0,069\,\% \\
+Autoroute concédée & oui & 48\,168 & 0,10\,\% & 0,11\,\% \\
+Nationale & oui & 33\,418 & 0,18\,\% & 0,24\,\% \\
+Autoroute non concédée & oui & 128\,310 & 0,33\,\% & 0,30\,\% \\
+\hline
+\end{tabular}
+\end{table}
+
+Le profil le plus risqué, l'autoroute non concédée en Île-de-France (0,33\,\%), a une probabilité environ 14 fois plus grande que le moins risqué, l'autoroute concédée hors Île-de-France (0,024\,\%). La région compte plus que la catégorie : à catégorie égale, la probabilité est quatre à cinq fois plus grande en Île-de-France. Ces résultats ne portent que sur les autoroutes et les nationales, et sur les accidents que nous avons pu placer sur un tronçon au trafic compté : les taux et les probabilités sont des bornes basses.
+
 
 
 
