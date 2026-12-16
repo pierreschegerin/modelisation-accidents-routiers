@@ -22,7 +22,7 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 |------------|------------|------------|------------|------------|------------|
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
 | Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
-| Méthodologie | 25% | 10% | 10% |  |  |
+| Méthodologie | 25% | 10% | 15% |  | 5% |
 | Développement / réalisation | 20% | 25% | 25% |  | 5% |
 | Expérimentation / tests | 25% | 15% | 5% |  | 10% |
 | Analyse des résultats | 22 | 20% | 30% |  | 8% |
@@ -49,9 +49,11 @@ Détailler les tâches principales réalisées (en mots)
 
 ### Étudiant 3 - Travaux réalisés
 
-- 
+- Choix du nombre de clusters dans le partitionnement.
 
-- 
+- Élaboration des deux k-moyens pour analyse et regréssion linéaire.
+
+- Analyse quantitative des résultats des clusters par leurs dominantes puis analyse géographique.
 
 ### Étudiant 4 - Travaux réalisés
 
@@ -99,6 +101,8 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ## **Difficultés rencontrées :**
 
 - Certaines fonctions R ont posé des problèmes à être utiliser, nous étaient inconnues (par exemple relevel() pour la régression linéaire).
+
+- Difficultés à savoir ce qui était attendus de nous pour les différentes parties.
 
 ## **Solutions mises en œuvre :**
 
