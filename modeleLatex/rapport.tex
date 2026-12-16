@@ -433,10 +433,15 @@ Après exploration des données nous avons remarqué que certaines valeurs étai
 
 \section{Conclusions}\label{conclusions}
 
-exemple de citation de citation \cite{doe} vers une référence.
+Cette étude avait pour objectif d'analyser l'accidentologie routière selon deux dimensions complémentaires : la sévérité des accidents corporels et leur fréquence territoriale à partir des $57\,783$ sinistres recensés dans la base ONISR 2018. Le premier enseignement majeur est que ces deux phénomènes obéissent à des logiques distinctes et que les facteurs explicatifs dépendent directement de l'indicateur retenu.
 
-Une vraie citation : \cite[Chap. 4]{nist10}
+Sur le plan de la sévérité, la reconstitution hiérarchisée des données manquantes a permis de préserver $1\,483$ dossiers sans introduire de biais de sélection vers les accidents graves. La comparaison des quatre scores construits montre que le score absolu ($S$) capture avant tout le volume de victimes (influencé par la capacité d'accueil des voitures, $+0{,}099$), tandis que le score de coût sociétal ($S_{\text{cse}}$) met en lumière la létalité réelle, notamment lors de l'implication d'un poids lourd ($+0{,}043$ sur le coût sociétal contre $-0{,}078$ sur le nombre total de victimes). La régression linéaire multiple confirme le rôle déterminant de la cinétique du choc et de la visibilité : les accidents hors agglomération ($+0{,}153$), les collisions frontales ($+0{,}301$) ou multiples ($+0{,}465$), la conduite de nuit sans éclairage ($+0{,}090$) et les tracés en S ($+0{,}092$) constituent les principaux facteurs aggravants.
 
+Le partitionnement par $k$-means sur encodage disjonctif normalisé enrichit cette lecture en dégageant une structure spatiale opposant les grands pôles urbains aux départements plus ruraux (marqués par les axes départementaux hors agglomération). L'intégration des $K=10$ groupes dans le modèle linéaire montre que cette typologie affine surtout la prédiction de la mortalité ($+1{,}54$ point de $R^2_{\text{ajusté}}$ sur le coût sociétal), en opposant la dangerosité des routes départementales hors agglomération de jour à l'effet protecteur des chaussées à sens séparés sur autoroute.
+
+Concernant la fréquence des accidents, la régression de Poisson rapportée à la population départementale met en évidence l'effet aggravant de la part des actifs circulant en deux-roues motorisés, alors que la pyramide des âges présente un impact marginal. La transformation logarithmique des variables explicatives améliore nettement la qualité d'ajustement (AIC) et révèle le poids atypique de Paris et de l'Île-de-France (plus de $7\,\%$ des accidents pour environ $1/33$ de la population) : une fois cette région isolée, le recours aux transports en commun et le développement des pistes vertes s'associent bien à une diminution de la fréquence d'accidents.
+
+Enfin, si ces modèles dégagent des tendances robustes sur un grand échantillon, le pouvoir explicatif limité de la régression linéaire ($R^2 = 11{,}66\,\%$) et la présence d'hétéroscédasticité rappellent l'absence de variables comportementales déterminantes (vitesse pratiquée, alcoolémie, fatigue). 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
