@@ -15,3 +15,6 @@
 *.RData
 *.Ruserdata
 *.fdb_latexmk
+*.dvi
+*.nav
+*.snm
