@@ -316,3 +316,158 @@ for (k in 1:3) {
        pos = 4, cex = 0.85, xpd = NA)
 }
 ```
+
+```{r binomiale-negative}
+library(MASS)
+
+# binomiale négative comparée au Poisson simple (le quasi-Poisson n'a pas d'AIC)
+m2_p <- glm(nb_acc ~ categorie, family = poisson, offset = log(vehkm), data = tab_cat)
+m2_nb <- glm.nb(nb_acc ~ categorie + offset(log(vehkm)), data = tab_cat)
+AIC(m2_p, m2_nb)
+sum(residuals(m2_nb, type = "pearson")^2) / df.residual(m2_nb)   # à comparer aux 26 de m2
+m2_nb$theta
+
+# le Poisson redonne les 5 454 accidents observés, pas la binomiale négative
+sum(fitted(m2_nb))
+tapply(fitted(m2_nb), tab_cat$categorie, sum)
+
+exp(cbind(rapport = coef(m2_p), confint.default(m2_p)))[-1, ]
+exp(cbind(rapport = coef(m2), confint.default(m2)))[-1, ]
+exp(cbind(rapport = coef(m2_nb), confint.default(m2_nb)))[-1, ]
+
+# même chose par tronçon
+m3_p <- glm(nb_acc ~ categorie + log(TMJA) + idf, family = poisson,
+            offset = log(vehkm), data = trafic)
+m3_nb <- glm.nb(nb_acc ~ categorie + log(TMJA) + idf + offset(log(vehkm)), data = trafic)
+AIC(m3_p, m3_nb)
+sum(residuals(m3_nb, type = "pearson")^2) / df.residual(m3_nb)
+m3_nb$theta
+
+sum(fitted(m3_nb))
+tapply(fitted(m3_nb), trafic$categorie, sum)
+
+exp(cbind(effet = coef(m3_p), confint.default(m3_p)))[-1, ]
+exp(cbind(effet = coef(m3), confint.default(m3)))[-1, ]
+exp(cbind(effet = coef(m3_nb), confint.default(m3_nb)))[-1, ]
+
+# effet d'un trafic deux fois plus dense, avec IC à 95 %
+2^c(coef(m3_p)["log(TMJA)"], confint.default(m3_p)["log(TMJA)", ])
+2^c(coef(m3)["log(TMJA)"], confint.default(m3)["log(TMJA)", ])
+2^c(coef(m3_nb)["log(TMJA)"], confint.default(m3_nb)["log(TMJA)", ])
+
+# probabilités pour 10 000 km refaites avec la binomiale négative
+profils$taux_nb <- predict(m3_nb, newdata = profils, type = "response")
+profils$proba_nb <- 100 * (1 - exp(-profils$taux_nb / 1e8 * nb_veh * 10000))
+profils
+```
+
+```{r details-placement}
+sum(is.na(acc_rn$pos))
+
+a_cheval <- trafic$depD != trafic$depF
+sum(a_cheval)
+sum(a_cheval & trafic$continu)
+sum(a_cheval & !trafic$continu)
+
+# accidents non placés qui ont une position : route absente du fichier de trafic pour
+# leur département, ou route présente mais en dehors des tronçons comptés
+non_place <- subset(acc_rn, !(Num_Acc %in% paires$Num_Acc) & !is.na(pos))
+routes_dep <- c(paste(trafic$depD, trafic$route), paste(trafic$depF, trafic$route))
+absente <- !(paste(non_place$dep, non_place$route) %in% routes_dep)
+sum(absente)
+sum(!absente)
+
+# exemple de l'A86 dans les Hauts-de-Seine
+a86 <- subset(non_place, dep == "92" & route == "A0086")
+nrow(a86)
+table(a86$pr)
+subset(trafic, route == "A0086" & (depD == "92" | depF == "92"))[, c("prD", "absD", "prF", "absF")]
+
+# Paris : accidents sur une route sans trafic compté dans le département
+paris <- subset(acc_rn, dep == "75")
+sum(!(paris$route %in% trafic$route[trafic$dep == "75"]))
+nrow(paris)
+```
+
+```{r departements}
+# un tronçon est rangé dans le département de son début : accidents comptés chez le voisin
+sum(paires$dep != paires$depD)
+
+m_cat <- glm(nb_acc ~ categorie, family = quasipoisson, offset = log(vehkm), data = trafic)
+m_cat_idf <- glm(nb_acc ~ categorie + idf, family = quasipoisson, offset = log(vehkm),
+                 data = trafic)
+# la catégorie seule par tronçon redonne les prédictions de m2 par département
+all.equal(tapply(fitted(m_cat), trafic$dep, sum), tapply(fitted(m2), tab_cat$dep, sum))
+
+tab_pred <- data.frame(dep = trafic$dep, nb_acc = trafic$nb_acc, vehkm = trafic$vehkm,
+                       cat = fitted(m_cat), cat_idf = fitted(m_cat_idf),
+                       troncon = fitted(m3), binneg = fitted(m3_nb))
+dep_pred <- aggregate(cbind(nb_acc, vehkm, cat, cat_idf, troncon, binneg) ~ dep,
+                      data = tab_pred, FUN = sum)
+
+# part des actifs qui vont travailler en voiture (fichier d'Adrien)
+# colClasses pour garder "01" et pas 1
+insee <- read.csv("../Régression de Poisson/donnees_departements_consolidees-v2.csv",
+                  colClasses = c(code_departement = "character"), encoding = "UTF-8")
+insee <- insee[, c("code_departement", "transport_voiture_pct_2023")]
+names(insee) <- c("dep", "voiture")
+dep_pred <- merge(dep_pred, insee, by = "dep")
+
+# moins de 300 millions de véh-km = moins de 10 accidents attendus : on enlève (dont Paris)
+dep_pred <- subset(dep_pred, vehkm >= 3e8)
+nrow(dep_pred)
+
+# trois groupes de même taille, fixés avant de regarder les prédictions
+seuils <- quantile(dep_pred$voiture, c(1/3, 2/3))
+seuils
+dep_pred$groupe <- ifelse(dep_pred$voiture <= seuils[1], "urbain",
+                          ifelse(dep_pred$voiture <= seuils[2], "intermédiaire", "rural"))
+table(dep_pred$groupe)
+
+# écarts en valeur absolue, puis erreur en % des accidents observés
+dep_pred$abs_cat <- abs(dep_pred$nb_acc - dep_pred$cat)
+dep_pred$abs_cat_idf <- abs(dep_pred$nb_acc - dep_pred$cat_idf)
+dep_pred$abs_troncon <- abs(dep_pred$nb_acc - dep_pred$troncon)
+dep_pred$abs_binneg <- abs(dep_pred$nb_acc - dep_pred$binneg)
+
+100 * colSums(dep_pred[, c("abs_cat", "abs_cat_idf", "abs_troncon", "abs_binneg")]) /
+  sum(dep_pred$nb_acc)
+
+tab_groupe <- aggregate(cbind(nb_acc, cat, cat_idf, troncon, binneg,
+                              abs_cat, abs_cat_idf, abs_troncon, abs_binneg) ~ groupe,
+                        data = dep_pred, FUN = sum)
+tab_groupe[, 1:6]
+data.frame(groupe = tab_groupe$groupe, 100 * tab_groupe[, 7:10] / tab_groupe$nb_acc)
+
+# même erreur tronçon par tronçon
+100 * sum(abs(trafic$nb_acc - fitted(m_cat_idf))) / sum(trafic$nb_acc)
+100 * sum(abs(trafic$nb_acc - fitted(m3))) / sum(trafic$nb_acc)
+```
+
+```{r figure-departements, fig.cap = "Accidents observés et prédits par le modèle par tronçon dans chaque département"}
+groupes <- c("urbain", "intermédiaire", "rural")
+couleurs_groupes <- c("#08519c", "#6baed6", "#969696")
+formes <- c(19, 17, 15)
+grad <- c(0, 10, 50, 100, 200, 400, 600)
+lim <- sqrt(max(dep_pred$nb_acc, dep_pred$troncon)) * 1.08
+
+par(mar = c(4.5, 4.5, 1, 1))
+# axes en racine carrée, sinon les petits départements sont tous collés en bas à gauche
+plot(NA, xlim = c(0, lim), ylim = c(0, lim), xaxt = "n", yaxt = "n",
+     xlab = "Accidents prédits (modèle par tronçon)", ylab = "Accidents observés",
+     panel.first = abline(0, 1, col = "grey60", lty = 2))
+axis(1, at = sqrt(grad), labels = grad)
+axis(2, at = sqrt(grad), labels = grad, las = 1)
+
+for (k in 1:3) {
+  g <- subset(dep_pred, groupe == groupes[k])
+  points(sqrt(g$troncon), sqrt(g$nb_acc), pch = formes[k], col = couleurs_groupes[k])
+}
+
+# numéro des 5 départements les plus loin de la droite
+dep_pred$residu <- (dep_pred$nb_acc - dep_pred$troncon) / sqrt(dep_pred$troncon)
+loin <- head(dep_pred[order(-abs(dep_pred$residu)), ], 5)
+loin[, c("dep", "nb_acc", "cat", "cat_idf", "troncon", "binneg")]
+text(sqrt(loin$troncon), sqrt(loin$nb_acc), labels = loin$dep, pos = 4, cex = 0.8)
+legend("topleft", legend = groupes, pch = formes, col = couleurs_groupes, bty = "n")
+```
