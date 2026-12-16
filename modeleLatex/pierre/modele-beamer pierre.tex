@@ -1,0 +1,49 @@
+\documentclass[11pt]{beamer}
+\usetheme{Warsaw}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pgfplots} 
+\usepackage{sistyle} 
+\SIdecimalsign{,}
+\SIproductsign{\cdot}
+\usepackage{xcolor}
+
+% Configuration Beamer
+\setbeamertemplate{caption}[numbered]
+\definecolor{vertfoncé}{rgb}{0.0, 0.5, 0.0}
+\setbeamertemplate{footline}[frame number]
+
+% Pour afficher le plan au début de chaque section
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Sommaire}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\author{Adrien Chausse}
+\title{Modélisation de la sévérité et de la fréquence des accidents routiers}
+\date{Decembre 2026}
+
+\begin{document}
+% --- Page de titre ---
+\begin{frame}
+\titlepage
+\end{frame}
+
+
+% --- Plan Global ---
+\begin{frame}{Plan de la présentation}
+    \tableofcontents
+\end{frame}
+
+
+
+
+
+\end{document}
