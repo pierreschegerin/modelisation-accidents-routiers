@@ -707,8 +707,70 @@ Enfin, le pouvoir explicatif modéré du modèle linéaire ($R^2 = 11{,}66\,\%$)
 \end{tabular}
 \end{table}
 
-\end{document}
+\clearpage
 
+\subsection{Partitionnement ($k$-means)}
 
+\subsubsection{Choix du nombre de clusters (coude et silhouette)}
+
+La méthode du coude ne présente pas de résultats clairs. La méthode de la silhouette propose différents choix en fonction de la finesse voulue. Il semblerait que $10$ clusters soit un bon choix pour la régression linéaire car la courbe augmente moins vite après ce nombre de clusters. On peut aussi envisager le nombre de clusters $5$ : le score de silhouette y est effectivement moins élevé que pour $2$ clusters, mais il reste plus intéressant à interpréter car, comme on le verra avec les $5$ clusters, une partition en $2$ clusters ne ferait pas apparaître d'autre distinction que \texttt{agglo} et \texttt{hors\_agglo}. Nous retenons donc $10$ clusters pour la régression linéaire et $5$ clusters pour l'interprétation ($10$ présentant une difficulté trop importante pour bien analyser et différencier chaque groupe un à un).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{coude_kmeans.png}
+        \caption{Méthode du coude}
+        \label{fig:coude_kmeans}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{silhouette_kmeans.png}
+        \caption{Indice de silhouette}
+        \label{fig:silhouette_kmeans}
+    \end{subfigure}
+    \caption{Évaluation du nombre de clusters par méthode du coude et indice de silhouette}
+    \label{fig:choix_k_kmeans}
+\end{figure}
+
+\subsubsection{Profils des $5$ clusters}
+
+On peut déjà voir que le partitionnement trouvé sépare nettement certaines variables (comme \texttt{agglo}), tandis que d'autres ne parviennent pas à se distinguer (comme la saison). Le tableau~\ref{tab:profils_clusters_k5} et la figure~\ref{fig:profils_clusters_k5} résument les proportions des modalités dominantes pour chacun des $5$ clusters.
+
+\begin{table}[H]
+\centering
+\caption{Modalités dominantes par cluster ($K=5$, $n = 57\,783$ accidents)}
+\label{tab:profils_clusters_k5}
+\small
+\begin{tabular}{l c l l l l l}
+\toprule
+\textbf{Cluster} & \textbf{Effectif (part)} & \textbf{Agglo} & \textbf{Luminosité} & \textbf{Météo} & \textbf{Type de voie} & \textbf{Pente / Saison} \\
+\midrule
+\textbf{1} & $18\,988$ ($32{,}9\,\%$) & \texttt{agglo} ($100{,}0\,\%$) & \texttt{jour} ($100{,}0\,\%$) & \texttt{normale} ($84{,}5\,\%$) & \texttt{autre\_voie} ($95{,}6\,\%$) & \texttt{plat} ($85{,}5\,\%$) / \texttt{ete} ($29{,}2\,\%$) \\
+\textbf{2} & $7\,110$ ($12{,}3\,\%$) & \texttt{hors\_agglo} ($99{,}6\,\%$) & \texttt{nuit\_obscure} ($69{,}5\,\%$) & \texttt{normale} ($69{,}4\,\%$) & \texttt{departementale} ($51{,}0\,\%$) & \texttt{plat} ($75{,}9\,\%$) / \texttt{hiver} ($33{,}4\,\%$) \\
+\textbf{3} & $13\,544$ ($23{,}4\,\%$) & \texttt{hors\_agglo} ($100{,}0\,\%$) & \texttt{jour} ($100{,}0\,\%$) & \texttt{normale} ($81{,}4\,\%$) & \texttt{departementale} ($53{,}2\,\%$) & \texttt{plat} ($73{,}6\,\%$) / \texttt{ete} ($34{,}0\,\%$) \\
+\textbf{4} & $8\,858$ ($15{,}3\,\%$) & \texttt{agglo} ($98{,}9\,\%$) & \texttt{nuit\_eclaire} ($72{,}6\,\%$) & \texttt{normale} ($73{,}2\,\%$) & \texttt{autre\_voie} ($94{,}9\,\%$) & \texttt{plat} ($85{,}0\,\%$) / \texttt{hiver} ($34{,}1\,\%$) \\
+\textbf{5} & $9\,283$ ($16{,}1\,\%$) & \texttt{agglo} ($100{,}0\,\%$) & \texttt{jour} ($66{,}5\,\%$) & \texttt{normale} ($79{,}1\,\%$) & \texttt{departementale} ($99{,}7\,\%$) & \texttt{plat} ($80{,}9\,\%$) / \texttt{automne} ($28{,}5\,\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{profils_clusters_k5.png}
+    \caption{Proportions des variables par cluster pour $K=5$}
+    \label{fig:profils_clusters_k5}
+\end{figure}
+
+Si l'on essaie de comprendre ces cinq premiers clusters avant de chercher d'autres informations, on peut proposer des hypothèses d'interprétation (les données restant incomplètes sur d'autres dimensions) :
+
+\begin{itemize}
+    \item \textbf{Cluster 1 :} l'accident type est un accident de jour en zone urbaine sous une météo clémente dans une voie autre que \{autoroute, route nationale, départementale\} (à comprendre : communale).
+    \item \textbf{Cluster 2 :} l'accident type est un accident qui a lieu durant la nuit (non éclairée) en zone rurale avec une météo normale (bien que cela soit moins fréquent que dans les autres clusters), probablement sur une route départementale. Bien que la zone soit majoritairement plate, elle l'est moins souvent que dans les clusters 1, 4 et 5 (clusters en agglomération).
+    \item \textbf{Cluster 3 :} l'accident type est un accident hors agglomération de jour sur une départementale, avec une part de météo clémente plus élevée ($81{,}4\,\%$) que dans le cluster 2 ($69{,}4\,\%$) et une part estivale marquée ($34{,}0\,\%$).
+    \item \textbf{Cluster 4 :} l'accident type est un accident en agglomération durant la nuit en zone éclairée, avec une météo clémente en général.
+    \item \textbf{Cluster 5 :} l'accident type est un accident en zone urbaine sur une départementale avec une météo clémente, se produisant en général le jour.
+\end{itemize}
 
 \end{document}
