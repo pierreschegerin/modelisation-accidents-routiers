@@ -9,6 +9,7 @@
 \documentclass[11pt,a4paper]{article}
 
 % package
+\usepackage{booktabs}
 %symbole math de l'American Mathematical Society (AMS)
 \usepackage{amsfonts,amssymb,amsmath,amsthm}
 %utiliser les regles de typographie francaise
@@ -538,6 +539,185 @@ Enfin, le pouvoir explicatif modéré du modèle linéaire ($R^2 = 11{,}66\,\%$)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
+
+\section{Annexe}
+\subsection{Régression de poisson}
+
+\small
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 1 (\texttt{mod1}) : Infrastructures, France entière ($n = 96$, sans log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-6{,}403 \times 10^{0}$ & $< 2 \times 10^{-16}$ \\
+\texttt{autoroutes\_km\_2023} & $-4{,}966 \times 10^{-4}$ & $5{,}55 \times 10^{-16}$ \\
+\texttt{routes\_nationales\_km\_2023} & $-8{,}243 \times 10^{-4}$ & $< 2 \times 10^{-16}$ \\
+\texttt{routes\_dept\_communales\_km\_2023} & $-4{,}488 \times 10^{-5}$ & $< 2 \times 10^{-16}$ \\
+\texttt{pistes\_cyclables\_km\_2025} & $7{,}602 \times 10^{-5}$ & $2{,}84 \times 10^{-11}$ \\
+\texttt{voies\_vertes\_km\_2025} & $-4{,}018 \times 10^{-4}$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{9\,525,4}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 2 (\texttt{mod2}) : Infrastructures, hors Paris ($n = 95$, sans log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-6{,}640 \times 10^{0}$ & $< 2 \times 10^{-16}$ \\
+\texttt{autoroutes\_km\_2023} & $5{,}393 \times 10^{-4}$ & $< 2 \times 10^{-16}$ \\
+\texttt{routes\_nationales\_km\_2023} & $1{,}068 \times 10^{-4}$ & $0{,}207$ \\
+\texttt{routes\_dept\_communales\_km\_2023} & $-4{,}420 \times 10^{-5}$ & $< 2 \times 10^{-16}$ \\
+\texttt{pistes\_cyclables\_km\_2025} & $-2{,}325 \times 10^{-6}$ & $0{,}844$ \\
+\texttt{voies\_vertes\_km\_2025} & $-4{,}060 \times 10^{-4}$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{7\,246,8}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 5 (\texttt{mod5}) : Infrastructures, France entière ($n = 96$, avec log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-3{,}690258$ & $< 2 \times 10^{-16}$ \\
+\texttt{cyclables\_log} & $0{,}120555$ & $< 2 \times 10^{-16}$ \\
+\texttt{autoroutes\_log} & $-0{,}064524$ & $< 2 \times 10^{-16}$ \\
+\texttt{dept\_commu\_log} & $-0{,}351529$ & $< 2 \times 10^{-16}$ \\
+\texttt{natio\_log} & $-0{,}022424$ & $3{,}35 \times 10^{-15}$ \\
+\texttt{vertes\_log} & $-0{,}110579$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{8\,025,4}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 5.5 (\texttt{mod5.5}) : Infrastructures, hors Paris ($n = 95$, avec log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-3{,}626552$ & $< 2 \times 10^{-16}$ \\
+\texttt{cyclables\_log} & $0{,}042343$ & $2{,}26 \times 10^{-9}$ \\
+\texttt{autoroutes\_log} & $0{,}008211$ & $0{,}0415$ \\
+\texttt{dept\_commu\_log} & $-0{,}379265$ & $< 2 \times 10^{-16}$ \\
+\texttt{natio\_log} & $0{,}007632$ & $0{,}0138$ \\
+\texttt{vertes\_log} & $-0{,}073962$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{7\,009,7}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 3 (\texttt{mod3}) : Parts modales, France entière ($n = 100$, sans log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-5{,}133006$ & $7{,}83 \times 10^{-16}$ \\
+\texttt{transport\_deux\_roues\_motorise\_pct\_2023} & $0{,}051877$ & $2{,}86 \times 10^{-13}$ \\
+\texttt{transport\_velo\_pct\_2023} & $-0{,}031692$ & $3{,}04 \times 10^{-5}$ \\
+\texttt{transport\_transports\_en\_commun\_pct\_2023} & $-0{,}015143$ & $0{,}0168$ \\
+\texttt{transport\_voiture\_pct\_2023} & $-0{,}029538$ & $6{,}40 \times 10^{-6}$ \\
+\texttt{transport\_marche\_pct\_2023} & $0{,}045049$ & $3{,}45 \times 10^{-7}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{6\,263}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 3.5 (\texttt{mod3.5}) : Parts modales, hors Île-de-France ($n = 92$, sans log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-3{,}787350$ & $3{,}61 \times 10^{-6}$ \\
+\texttt{transport\_deux\_roues\_motorise\_pct\_2023} & $0{,}042501$ & $6{,}87 \times 10^{-6}$ \\
+\texttt{transport\_velo\_pct\_2023} & $-0{,}060079$ & $5{,}79 \times 10^{-9}$ \\
+\texttt{transport\_transports\_en\_commun\_pct\_2023} & $-0{,}024567$ & $0{,}001246$ \\
+\texttt{transport\_voiture\_pct\_2023} & $-0{,}043942$ & $2{,}00 \times 10^{-7}$ \\
+\texttt{transport\_marche\_pct\_2023} & $0{,}036916$ & $0{,}000949$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{5\,050,6}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 6 (\texttt{mod6}) : Parts modales, France entière ($n = 100$, avec log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-6{,}638634$ & $< 2 \times 10^{-16}$ \\
+\texttt{marche\_log} & $0{,}460949$ & $< 2 \times 10^{-16}$ \\
+\texttt{velo\_log} & $-0{,}061794$ & $4{,}93 \times 10^{-13}$ \\
+\texttt{voiture\_log} & $-0{,}358845$ & $< 2 \times 10^{-16}$ \\
+\texttt{moto\_log} & $0{,}289922$ & $< 2 \times 10^{-16}$ \\
+\texttt{trans\_com\_log} & $0{,}046823$ & $7{,}18 \times 10^{-12}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{5\,823}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 6.5 (\texttt{mod6.5}) : Parts modales, hors Île-de-France ($n = 92$, avec log)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-0{,}89143$ & $0{,}164$ \\
+\texttt{moto\_log2} & $0{,}25989$ & $< 2 \times 10^{-16}$ \\
+\texttt{voiture\_log2} & $-1{,}59523$ & $< 2 \times 10^{-16}$ \\
+\texttt{trans\_com\_log2} & $-0{,}09655$ & $1{,}52 \times 10^{-10}$ \\
+\texttt{velo\_log2} & $-0{,}10457$ & $< 2 \times 10^{-16}$ \\
+\texttt{marche\_log2} & $0{,}42407$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{4\,528,3}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Modèle 4 (\texttt{mod4}) : Tranches d'âge ($n = 100$)}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\midrule
+(Intercept) & $-1584{,}0904$ & $< 2 \times 10^{-16}$ \\
+\texttt{part\_moins\_15\_ans} & $15{,}8177$ & $< 2 \times 10^{-16}$ \\
+\texttt{part\_15\_24\_ans} & $15{,}6478$ & $< 2 \times 10^{-16}$ \\
+\texttt{part\_25\_39\_ans} & $16{,}0006$ & $< 2 \times 10^{-16}$ \\
+\texttt{part\_40\_54\_ans} & $15{,}5609$ & $< 2 \times 10^{-16}$ \\
+\texttt{part\_55\_64\_ans} & $15{,}7212$ & $< 2 \times 10^{-16}$ \\
+\texttt{part\_65\_ans\_plus} & $15{,}8230$ & $< 2 \times 10^{-16}$ \\
+\midrule
+\textbf{AIC} & \multicolumn{2}{r}{\textbf{7\,542,7}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
 
 
 

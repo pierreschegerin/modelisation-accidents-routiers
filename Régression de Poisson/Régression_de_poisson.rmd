@@ -138,4 +138,5 @@ mod6.5 <- glm( donn_sans_idf$Freq ~ moto_log2+voiture_log2+trans_com_log2+velo_l
 
 summary(mod6.5)
 ```
-```
+
+\`\`\`
