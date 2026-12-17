@@ -26,7 +26,7 @@
   \end{frame}
 }
 
-\author{Adrien Chausse}
+\author{Adrien Chausse, Pierre Schegerin}
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
 \date{Decembre 2026}
 
@@ -36,14 +36,107 @@
 \titlepage
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% --- Plan Global ---
 \begin{frame}{Plan de la présentation}
     \tableofcontents
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Exploration et reconstitution des données manquantes}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}{Exploration et reconstitution des données manquantes}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Diagnostic ($n = 57\,783$)}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{Bilan humain complet à 100\,\%} (\texttt{nb\_tue}, \texttt{nb\_hospitalise}, \texttt{nb\_blesse}).
+                    \item \textbf{Variables écartées :} repères routiers et largeurs de voirie ($27\,\%$ à $99,7\,\%$ de NA) ; GPS conservés en l'état.
+                    \item \textbf{Variables imputées ($<6\,\%$ de NA) :} 11 variables descriptives (\texttt{circ} : $5,51\,\%$, \texttt{plan} : $2,22\,\%$, \texttt{prof} : $1,45\,\%$, \texttt{surf} : $1,38\,\%$\dots).
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Stratégie et validation}
+                \footnotesize
+                \begin{itemize}
+                    \item \textbf{1. Règles métier :} météo déduite d'une chaussée sèche ; collision (\texttt{col}) déduite de $N_{\text{veh}}$.
+                    \item \textbf{2. Couplage météo-chaussée :} \texttt{surf} aligné sur les précipitations.
+                    \item \textbf{3. Tendance centrale :} médiane (\texttt{nbv}) et mode (variables qualitatives).
+                    \item \textbf{Validation :} \textbf{1\,483 dossiers} sauvés (évite un biais vers les cas graves) ; distributions stables ($<0,5$ pt) et $R^2_{\text{ajusté}}$ inchangé ($0,1164$).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modélisation linéaire de la sévérité des accidents}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Slide 1 : Sélection des variables et choix du modèle
+\begin{frame}{Modélisation linéaire : sélection et choix du modèle}
+\small
+    \begin{itemize}
+        \item \textbf{Scores retenus :} Score absolu ($S$) et Coût sociétal (le score normé étant affine à $S$, et le score tués redondant avec le coût sociétal).
+        \item \textbf{Démarche de sélection en 3 étapes :}
+        \begin{enumerate}
+            \item Élimination des variables non significatives ($\alpha = 5\,\%$) et suppression de \texttt{catr} (colinéarité avec \texttt{agg} : $\chi^2 = 24\,896$, $p < 2,2 \cdot 10^{-16}$).
+            \item Fusion des doublons et fixation des modalités standards en référence.
+            \item Regroupement des modalités rares ou non significatives en catégorie "autre"{}.
+        \end{enumerate}
+    \end{itemize}
+
+    \begin{table}
+        \centering
+        \scriptsize
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{lcccc}
+            \hline
+            \textbf{Score modélisé} & \textbf{Variables retenues} & \textbf{ddl rés.} & \textbf{$R^2_{\text{ajusté}}$} & \textbf{Stat. F} \\
+            \hline
+            \textbf{Score absolu ($S$)} & \texttt{agg, lum, col, plan, nb\_veh*} & 57\,765 & \textbf{11,64\,\%} & \textbf{448,6} \\
+            Coût sociétal & + \texttt{atm, surf, int} & 57\,753 & 9,59\,\% & 212,4 \\
+            \hline
+        \end{tabular}
+    \end{table}
+        \footnotesize \textit{Modèle principal retenu :} Score absolu ($S$) pour son pouvoir explicatif supérieur et sa lecture directe en nombre de victimes ($\hat{\beta}_0 = 1,215$).
+\end{frame}
+
+% Slide 2 : Interprétation et validation des hypothèses
+\small
+\begin{frame}{Modélisation linéaire : interprétation et limites}
+    \begin{columns}[T]
+        \footnotesize
+        \begin{column}{0.50\textwidth}
+                    \begin{block}{Facteurs aggravants et protecteurs ($S$)}
+                \begin{itemize}
+                    \item \textbf{Cinétique du choc :} hors agglo ($+0,153$), collisions multiples ($+0,465$) et frontales ($+0,301$) aggravent fortement le bilan (vs choc arrière $-0,046$).
+                    \item \textbf{Visibilité \& tracé :} nuit sans éclairage ($+0,090$) et tracés sinueux en S ($+0,092$) accroissent la sévérité.
+                    \item \textbf{Type de véhicule :} $+0,099$ par voiture (multi-occupants), mais effet négatif sur $S$ pour motos ($-0,164$), vélos ($-0,202$) et camions ($-0,078$, mais $+0,043$ sur le coût sociétal).
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.47\textwidth}
+            \begin{alertblock}{Diagnostic et limites du modèle}
+                \begin{itemize}
+                    \item \textbf{Pas de multicolinéarité :} tous les $GVIF^{1/(2\cdot\text{ddl})} < 1,68$ (seuil $2,5$).
+                    \item \textbf{Hétéroscédasticité :} variance des résidus $4\times$ plus élevée au-dessus de la médiane (p-values limites fragiles).
+                    \item \textbf{Non-normalité :} résidus asymétriques à droite (corrigée asymptotiquement par $n = 57\,783$).
+                    \item \textbf{Limite majeure :} $R^2 = 11,66\,\%$ dû à l'absence de variables comportementales (vitesse, alcool).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
 
 
-
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \end{document}
