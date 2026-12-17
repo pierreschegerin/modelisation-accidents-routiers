@@ -3,7 +3,15 @@
 ## 1. Informations générales
 
 | Information | Détail |
+<<<<<<< HEAD
 |-|-|
+=======
+<<<<<<< HEAD
+|----|----|
+=======
+|------------------------------------|------------------------------------|
+>>>>>>> 0359fda0de9167935db1c2ac2765fd08c0b75cb3
+>>>>>>> c4dfe2a3e5ef79d912a1fdf04676293b8bdf17bd
 | **Intitulé du projet** | Modélisation de la sévérité et de la fréquence des accidents routiers |
 | **Numéro du projet** | Équipe 55 |
 | **Encadrant(e)** | Christophe Dutang |
@@ -19,7 +27,22 @@
 Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
+<<<<<<< HEAD
 |-|-|-|-|-|-|
+=======
+<<<<<<< HEAD
+|----|----|----|----|----|----|
+| Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
+| Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
+| Méthodologie | 25% | 10% | 15% | 45% | 5% |
+| Développement / réalisation | 20% | 25% | 25% | 25% | 5% |
+| Expérimentation / tests | 25% | 15% | 5% | 45% | 10% |
+| Analyse des résultats | 22 | 20% | 30% | 20% | 8% |
+| Rédaction du rapport | 30% | 20% | 15% | 10% | 25% |
+| Préparation de la présentation |  |  |  |  |  |
+=======
+|------------|------------|------------|------------|------------|------------|
+>>>>>>> c4dfe2a3e5ef79d912a1fdf04676293b8bdf17bd
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
 | Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
 | Méthodologie | 25% | 25% | 15% | 30% | 5% |
@@ -28,6 +51,7 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 | Analyse des résultats | 22% | 20% | 30% | 20% | 8% |
 | Rédaction du rapport | 25% | 25% | 15% | 15% | 20% |
 | Préparation de la présentation | 20% | 22% | 23% | 18% | 17% |
+>>>>>>> 0359fda0de9167935db1c2ac2765fd08c0b75cb3
 
 ## 3. Suivi détaillé des contributions individuelles
 
@@ -65,7 +89,11 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ### Identification des outils utilisés
 
 | Outil d'IA | Version / Modèle | Utilisation principale |
+<<<<<<< HEAD
+|----|----|----|
+=======
 |------------------------|------------------------|------------------------|
+>>>>>>> 0359fda0de9167935db1c2ac2765fd08c0b75cb3
 | Gemini | Hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture, aide à la rédaction Latex |
 | Chat GPT | Luna 5.6 | Recherche bibliographique |
 | OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
@@ -76,7 +104,15 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ### Journal des utilisations de l'IA
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l'IA | Vérification humaine |
+<<<<<<< HEAD
 |-|-|-|-|-|
+=======
+<<<<<<< HEAD
+|----|----|----|----|----|
+=======
+|---------------|---------------|---------------|---------------|---------------|
+>>>>>>> 0359fda0de9167935db1c2ac2765fd08c0b75cb3
+>>>>>>> c4dfe2a3e5ef79d912a1fdf04676293b8bdf17bd
 | 08/12 | Chat GPT | Recherche d'informations | Trouver les références bibliographiques en ligne | Parfois les documents étaient les bons, parfois non |
 | 09/12 | Gemini | Aide à la conception | Créer un filtre pour classer les données par région en fonction du département | Vérifier que le filtre donnait un résultat |
 | 09/12 | Gemini | Aide formule R | Fournir les fonctions R et expliquer les arguments à intégrer | Validation avec la documentation interne Rstudio via help() dans la console |
