@@ -380,6 +380,79 @@ Hors IDF :transports en commun = influence négatif $\Delta AIC = -522$
 \end{alertblock}
 \end{frame}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\section{Annexes}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Annexe 1 : Coude et silhouette
+\begin{frame}{Annexe 1 - Partitionnement : choix du nombre de clusters $K$}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \centering
+    \textbf{\small Méthode du coude}\\[0.3em]
+    \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{coude_kmeans.png}
+  \end{column}
+  \hfill
+  \begin{column}{0.48\textwidth}
+    \centering
+    \textbf{\small Indice de silhouette}\\[0.3em]
+    \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{silhouette_kmeans.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% Annexe 2 : Tableau des modalités dominantes (K=5)
+\begin{frame}{Annexe 2 - Tableau des modalités dominantes ($K=5$)}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{c r c l l}
+  \hline
+  \textbf{Cl.} & \textbf{Effectif} & \textbf{Part} & \textbf{Agglo / Lum.} & \textbf{Voie / Météo dominantes} \\
+  \hline
+  \textbf{1} & $18\,988$ & $32{,}9\,\%$ & \texttt{agglo} ($100\,\%$), \texttt{jour} ($100\,\%$) & \texttt{autre\_voie} ($95{,}6\,\%$), \texttt{normale} ($84{,}5\,\%$) \\
+  \textbf{2} & $7\,110$ & $12{,}3\,\%$ & \texttt{hors\_agglo} ($99{,}6\,\%$), \texttt{nuit\_obs.} ($69{,}5\,\%$) & \texttt{dép.} ($51{,}0\,\%$), \texttt{normale} ($69{,}4\,\%$) \\
+  \textbf{3} & $13\,544$ & $23{,}4\,\%$ & \texttt{hors\_agglo} ($100\,\%$), \texttt{jour} ($100\,\%$) & \texttt{dép.} ($53{,}2\,\%$), \texttt{normale} ($81{,}4\,\%$) \\
+  \textbf{4} & $8\,858$ & $15{,}3\,\%$ & \texttt{agglo} ($98{,}9\,\%$), \texttt{nuit\_écl.} ($72{,}6\,\%$) & \texttt{autre\_voie} ($94{,}9\,\%$), \texttt{normale} ($73{,}2\,\%$) \\
+  \textbf{5} & $9\,283$ & $16{,}1\,\%$ & \texttt{agglo} ($100\,\%$), \texttt{jour} ($66{,}5\,\%$) & \texttt{dép.} ($99{,}7\,\%$), \texttt{normale} ($79{,}1\,\%$) \\
+  \hline
+\end{tabular}%
+}
+\end{frame}
+
+% Annexe 3 : Composition des 5 clusters (graphique seul)
+\begin{frame}{Annexe 3 - Composition des $5$ clusters}
+\centering
+\includegraphics[width=1\textwidth,height=1\textheight,keepaspectratio]{profils_clusters_k5.png}
+\end{frame}
+
+% Annexe 4 : Carte des clusters
+\begin{frame}{Annexe 4 - Répartition géographique des clusters ($K=5$)}
+\centering
+\includegraphics[width=1\textwidth,height=0.95\textheight,keepaspectratio]{carte_clusters_dep.png}
+\end{frame}
+
+% Annexe 5 : Résultats fréquence (taux par catégorie et prédictions)
+\begin{frame}{Annexe 5 - Fréquence : taux par catégorie et prédictions}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \centering
+    \textbf{\small Taux par catégorie de route}\\[0.3em]
+    \includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{freq_taux-categories.png}
+  \end{column}
+  \hfill
+  \begin{column}{0.48\textwidth}
+    \centering
+    \textbf{\small Observés vs prédits (88 dép.)}\\[0.3em]
+    \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{freq_departements.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+
 
 
 
