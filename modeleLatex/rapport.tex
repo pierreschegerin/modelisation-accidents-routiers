@@ -804,10 +804,12 @@ On peut déjà voir que le partitionnement trouvé sépare nettement certaines v
 \centering
 \caption{Modalités dominantes par cluster ($K=5$, $n = 57\,783$ accidents)}
 \label{tab:profils_clusters_k5}
-\small
-\begin{tabular}{l c l l l l l}
+\resizebox{\textwidth}{!}{%
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{c l l l l l l}
 \toprule
-\textbf{Cluster} & \textbf{Effectif (part)} & \textbf{Agglo} & \textbf{Luminosité} & \textbf{Météo} & \textbf{Type de voie} & \textbf{Pente / Saison} \\
+\textbf{Cl.} & \textbf{Effectif (part)} & \textbf{Agglo} & \textbf{Luminosité} & \textbf{Météo} & \textbf{Type de voie} & \textbf{Pente / Saison} \\
 \midrule
 \textbf{1} & $18\,988$ ($32{,}9\,\%$) & \texttt{agglo} ($100{,}0\,\%$) & \texttt{jour} ($100{,}0\,\%$) & \texttt{normale} ($84{,}5\,\%$) & \texttt{autre\_voie} ($95{,}6\,\%$) & \texttt{plat} ($85{,}5\,\%$) / \texttt{ete} ($29{,}2\,\%$) \\
 \textbf{2} & $7\,110$ ($12{,}3\,\%$) & \texttt{hors\_agglo} ($99{,}6\,\%$) & \texttt{nuit\_obscure} ($69{,}5\,\%$) & \texttt{normale} ($69{,}4\,\%$) & \texttt{departementale} ($51{,}0\,\%$) & \texttt{plat} ($75{,}9\,\%$) / \texttt{hiver} ($33{,}4\,\%$) \\
@@ -815,8 +817,10 @@ On peut déjà voir que le partitionnement trouvé sépare nettement certaines v
 \textbf{4} & $8\,858$ ($15{,}3\,\%$) & \texttt{agglo} ($98{,}9\,\%$) & \texttt{nuit\_eclaire} ($72{,}6\,\%$) & \texttt{normale} ($73{,}2\,\%$) & \texttt{autre\_voie} ($94{,}9\,\%$) & \texttt{plat} ($85{,}0\,\%$) / \texttt{hiver} ($34{,}1\,\%$) \\
 \textbf{5} & $9\,283$ ($16{,}1\,\%$) & \texttt{agglo} ($100{,}0\,\%$) & \texttt{jour} ($66{,}5\,\%$) & \texttt{normale} ($79{,}1\,\%$) & \texttt{departementale} ($99{,}7\,\%$) & \texttt{plat} ($80{,}9\,\%$) / \texttt{automne} ($28{,}5\,\%$) \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
+
 
 \begin{figure}[H]
     \centering
