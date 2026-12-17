@@ -100,4 +100,4 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 
 **Solutions mises en œuvre :** - Préparation d'une liste de questions en vue des points hebdomadaires avec le professeur encadrant. - Utilisation des LLMs pour expliquer les notions complexes non abordées en cours. - Transformation logartithmique pour la régression de Poisson
 
-**Axes d'amélioration :** - Améliorer la gestion des branches avec Git (nous avons principalement travaillé sur la branche main). - Autre transformation possible avec des regroupement
+**Axes d'amélioration :** - Améliorer la gestion des branches avec Git (nous avons principalement travaillé sur la branche main). - Autre transformation possible avec des regroupement. - Nouveaux essais avec d'autres variables pour les clusters. - Communication à améliorer entre les membres de l'équipe.
