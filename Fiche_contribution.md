@@ -21,12 +21,12 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
 |------------|------------|------------|------------|------------|------------|
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
-| Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
+| Analyse de la  problématique | 25% | 25% | 25% | 25% | 0% |
 | Méthodologie | 25% | 25% | 15% | 30% | 5% |
 | Développement / réalisation | 20% | 25% | 25% | 25% | 5% |
 | Expérimentation / tests | 25% | 25% | 20% | 20% | 10% |
 | Analyse des résultats | 22% | 20% | 30% | 20% | 8% |
-| Rédaction du rapport | 25% | 25% | 15% | 15% | 20% |
+| Rédaction du rapport | 15% | 20% | 15% | 15% | 35% |
 | Préparation de la présentation | 20% | 22% | 23% | 18% | 17% |
 
 ## 3. Suivi détaillé des contributions individuelles
