@@ -55,7 +55,7 @@
 \section{Exploration et reconstitution des données manquantes}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Exploration et reconstitution des données manquantes}
+\begin{frame}[shrink=5]{Exploration et reconstitution des données manquantes}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{block}{Diagnostic ($n = 57\,783$)}
@@ -87,7 +87,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Slide 1 : Sélection des variables et choix du modèle
-\begin{frame}{Modélisation linéaire : sélection et choix du modèle}
+\begin{frame}[shrink=5]{Modélisation linéaire : sélection et choix du modèle}
 \small
     \begin{itemize}
         \item \textbf{Scores retenus :} Score absolu ($S$) et Coût sociétal (le score normé étant affine à $S$, et le score tués redondant avec le coût sociétal).
@@ -117,12 +117,15 @@
 
 % Slide 2 : Interprétation et validation des hypothèses
 \small
-\begin{frame}{Modélisation linéaire : interprétation et limites}
+\begin{frame}[shrink=5]{Modélisation linéaire : interprétation et limites}
+\small
     \begin{columns}[T]
         \footnotesize
         \begin{column}{0.50\textwidth}
                     \begin{block}{Facteurs aggravants et protecteurs ($S$)}
                 \begin{itemize}
+                		\setlength{\itemsep}{2pt}
+  			\setlength{\parskip}{0pt}
                     \item \textbf{Cinétique du choc :} hors agglo ($+0,153$), collisions multiples ($+0,465$) et frontales ($+0,301$) aggravent fortement le bilan (vs choc arrière $-0,046$).
                     \item \textbf{Visibilité \& tracé :} nuit sans éclairage ($+0,090$) et tracés sinueux en S ($+0,092$) accroissent la sévérité.
                     \item \textbf{Type de véhicule :} $+0,099$ par voiture (multi-occupants), mais effet négatif sur $S$ pour motos ($-0,164$), vélos ($-0,202$) et camions ($-0,078$, mais $+0,043$ sur le coût sociétal).
@@ -133,6 +136,8 @@
         \begin{column}{0.47\textwidth}
             \begin{alertblock}{Diagnostic et limites du modèle}
                 \begin{itemize}
+                \setlength{\itemsep}{2pt}
+  \setlength{\parskip}{0pt}
                     \item \textbf{Pas de multicolinéarité :} tous les $GVIF^{1/(2\cdot\text{ddl})} < 1,68$ (seuil $2,5$).
                     \item \textbf{Hétéroscédasticité :} variance des résidus $4\times$ plus élevée au-dessus de la médiane (p-values limites fragiles).
                     \item \textbf{Non-normalité :} résidus asymétriques à droite (corrigée asymptotiquement par $n = 57\,783$).
