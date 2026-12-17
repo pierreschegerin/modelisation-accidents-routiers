@@ -302,11 +302,7 @@ Note : la base de données utilisée est, lors de cette partie clustering, la ba
 
 \subsection{Choix des variables et recodage des modalités}
 
-Le choix des variables ainsi que celui de leurs modalités est crucial lors de l’implémentation d’un algorithme de clustering. Le choix ne peut être fait de manière scientifiquement parfaite et l’utilisation de certaines variables plus que d'autres peut causer des biais importants et une mauvaise interprétation des résultats. Il est de bonne pratique de n’utiliser que des variables distinctes : dans notre exemple, utiliser une variable pour la lumière et une autre pour la nuit serait en partie une répétition et induirait une proportion très importante du jeu de la luminosité dans le cadre de l’étude (bien que le choix de les garder les deux soit justifiable par exemple par le fait que la nuit implique une fatigue que le manque de lumière ne justifie pas toujours).
-
-Le but du choix des variables sera de limiter autant que possible les répétitions. Nous essayerons aussi de prendre un nombre de modalité qui garde la logique de l’accident mais nous laissera analyser les résultats sans trop d’encombre.
-
-Voici la liste des choix des variables, inclure leurs modalités serait trop long et coûteux en espace. Les conditions atmosphériques, les conditions lumineuses, le profil de la pente, le type de route, le fait que l’accident ait lieu en agglomération ou non et enfin la saison.
+Le choix des variables et de leurs modalités conditionne directement les groupes obtenus : il faut éviter les redondances qui surpondéreraient un même facteur, tout en gardant un nombre de modalités lisible. Nous retenons six variables distinctes sur la base nettoyée : conditions atmosphériques, luminosité, profil de pente, type de route, agglomération et saison.
 
 \subsection{Méthode et algorithme des k-means.}
 
@@ -330,13 +326,7 @@ Avec cet encodage, deux observations différentes d’une même variable (ex : $
 
 \subsection{Explication méthode du coude de la méthode de la silhouette et choix du nombre de clusters}
 
-Nous pouvons rapidement remarquer l’importance d’un nombre de clusters bien défini. Comme précédemment expliqué, nous cherchons à réduire l’inertie intra-classe des clusters afin d’obtenir des clusters dont les représentants ont de véritables ressemblances.
-
-Il semble donc logique d’appliquer la méthode du coude : lancer des k-means pour k allant de 2 à 20 (ou plus) et vérifier quand l’inertie arrête de diminuer rapidement (le point coude). Cependant, notre base de données est très importante et le résultat donné par la méthode du coude ne nous permet pas de trancher.
-
-Nous pouvons alors compléter cette approche avec l’inertie inter-classe. Le but est ici de maximiser l’inertie inter-classe (tout en conservant une inertie intra-classe faible) afin de pouvoir avoir des clusters les plus distincts possible (ce qui correspond à la séparation en plus de la cohésion). Cette méthode, appelée méthode de la silhouette, nous permet d’obtenir un ensemble de partitionnement intéressant à étudier. On notera notamment $k=5$ et $k=10$ qui se distinguent sur la courbe ainsi obtenue.
-
-Nous utiliserons donc par souci de précision le clustering à 10 clusters pour la régression linéaire et le clustering à 5 clusters pour pouvoir l’analyser (un partitionnement de 10 clusters étant trop conséquent à analyser).
+L'objectif est de réduire l'inertie intra-classe (cohésion) tout en favorisant la séparation entre groupes. Sur une base volumineuse, la méthode du coude ($k$ de $2$ à $20$ ou plus) ne tranche pas nettement. Nous nous appuyons donc sur l'indice de silhouette, où ressortent notamment $K=5$ et $K=10$ : nous conservons $K=10$ pour la régression linéaire (précision) et $K=5$ pour l'analyse descriptive et cartographique (lisibilité).
 
 \subsection{Traitement des données et résultats obtenus}
 
