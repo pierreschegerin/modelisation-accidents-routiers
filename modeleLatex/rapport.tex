@@ -376,52 +376,49 @@ Afin d'évaluer l'apport d'une typologie globale des accidents, nous intégrons 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Régression de Poisson}
-Enfin il nous fallait trouver un modèle pour éstimer la frécquence des accidents de la route en fonction d'une mesure d'exposition. Pour cela nous avons utilisé une régression de Poisson. En effet uen régression linéaire simple ne serait ici pas pertinante car elle pourait modéliser un nombre négatif d'accident ce qui n'a pas de sens.
+Enfin, il nous fallait trouver un modèle pour estimer la fréquence des accidents de la route en fonction d'une mesure d'exposition. Pour cela, nous avons utilisé une régression de Poisson. En effet, une régression linéaire simple ne serait ici pas pertinente, car elle pourrait modéliser un nombre négatif d'accidents, ce qui n'a pas de sens.
 
 \subsection{Définition}
-Pour modéliser la fréquence des accidents on suppose que le nombre d'accident suit une loi de Poisson. Hypothèse raisonable car cette dernière modélise le résultat d'un processus de comptage. La régression de Poisson ce présente comme suit :
+Pour modéliser la fréquence des accidents, on suppose que le nombre d'accidents suit une loi de Poisson. C'est une hypothèse raisonnable, car cette dernière modélise le résultat d'un processus de comptage. La régression de Poisson se présente comme suit :
 
 \[
 \begin{cases}
-    \ln {(\lambda)} = \beta _0 +\beta _1x \\
-    y \sim Pois(\lambda)
+    \ln(\lambda) = \beta_0 + \beta_1 x \\
+    y \sim \mathrm{Pois}(\lambda)
 \end{cases}
 \]
-Où $ y$ représente le nombre d'accident dont la moyenne de la distribution de poisson est $\lambda$ qui est déterminé par régression linéaire classique en fonction de la variable explicative $x$. Dans notre cas nous avons une mesure d'exposition $e$ pour la fréquence d'accident ce qui nous donne la formule suivante $ \ln\left(\frac{\lambda}{e}\right) = \beta^T X  \Leftrightarrow \lambda = e * exp(\beta^T X)$, où $X$ représente le vecteur des variables explicative et où $\beta^T$ représentent la transposé du vecteur des coefficiants lorsqu'il y a plusieurs variables explicatives.
+où $y$ représente le nombre d'accidents dont la moyenne de la distribution de Poisson est $\lambda$, qui est déterminée par régression linéaire classique en fonction de la variable explicative $x$. Dans notre cas, nous avons une mesure d'exposition $e$ pour la fréquence d'accidents, ce qui nous donne la formule suivante : $\ln\left(\frac{\lambda}{e}\right) = \beta^T X \Leftrightarrow \lambda = e \cdot \exp(\beta^T X)$, où $X$ représente le vecteur des variables explicatives et où $\beta^T$ représente la transposée du vecteur des coefficients lorsqu'il y a plusieurs variables explicatives.
 
 \subsection{Modèle en fonction de la population}
-Pour les premiers modèles la mesure d'exposition est la population totale par départenement. Ces données datent du 1 \up{er} janvier 2023. Les données pour Mayotte n'étant pas disponible Le département n'est pas pris en compte dans l'étude.
+Pour les premiers modèles, la mesure d'exposition est la population totale par département. Ces données datent du 1\up{er} janvier 2023. Les données pour Mayotte n'étant pas disponibles, le département n'est pas pris en compte dans l'étude.
 \begin{enumerate}
-\item \textbf{ Etablissement de la base de donnée.}
-Pour établir nos modèles nous avons commencé par chercher et trier les données.
-Nous avons choisi de nous baser sur une zone géographique correspondant aux départements de France. Ainsi nous avons compté le nombre d'accident recensé par les données de l'ONISR dans chaque département. Ensuite nous avons trouvée les données correspondant aux variables explicatives et aux mesure d'exposition dans les rapports de l'INSEE.
+\item \textbf{Établissement de la base de données.}
+Pour établir nos modèles, nous avons commencé par chercher et trier les données.
+Nous avons choisi de nous baser sur une zone géographique correspondant aux départements de France. Ainsi, nous avons compté le nombre d'accidents recensés par les données de l'ONISR dans chaque département. Ensuite, nous avons trouvé les données correspondant aux variables explicatives et aux mesures d'exposition dans les rapports de l'INSEE.
 
 \item \textbf{Premiers modèles.}
-Pour ce premier modèle nous avons choisi de prendre comme variable explicative le nombre de km d'autouroutes, de routes nationales, de routes départementale et communales, de piste cyclables et de piste verte. Les données que nous avons réussi à trouver dataient de 2023 sauf pour les pistes cyclables et les bandes vertes qui faisaient dataient de 2025. La régression linéaire a montré qu'a l'exeception des pistes cyclables plus le nombre de km de route était élevé  moins la fréquence l'étaient. 
-
-
+Pour ce premier modèle, nous avons choisi de prendre comme variables explicatives le nombre de km d'autoroutes, de routes nationales, de routes départementales et communales, de pistes cyclables et de voies vertes. Les données que nous avons réussi à trouver dataient de 2023, sauf pour les pistes cyclables et les voies vertes qui dataient de 2025. La régression linéaire a montré qu'à l'exception des pistes cyclables, plus le nombre de km de routes était élevé, moins la fréquence l'était.
 
 \item \textbf{Troisième modèle.}
-Pour ce troisième modèle nous avons choisi d'étudier les différents mode de transport des usagers de la route. Les variables explicatives étaient les pourcentages de la populations actives de chaque départment utilisant les moyens de transport suivant : deux roues motorisé, vélo, transport en commun et voiture. La somme des derniers pourcentage n'atteint pas 100 car nous n'avons pas pris en compte le personnes se déplaçant à pied ou ne se déplacant pas.
+Pour ce troisième modèle, nous avons choisi d'étudier les différents modes de transport des usagers de la route. Les variables explicatives étaient les pourcentages de la population active de chaque département utilisant les moyens de transport suivants : deux-roues motorisés, vélo, transports en commun et voiture. La somme de ces pourcentages n'atteint pas 100\,\%, car nous n'avons pas pris en compte les personnes se déplaçant à pied ou ne se déplaçant pas.
 
-Les résultats que nous avons obtenu montrent que seul le pourcentage d'actif se déplaçant en deux roues motorisés fait augmenter la fréquence d'accident. On note tout de même un résultat surprenant, le pourcentage de personne utilisant les transports en commun fait moins baissé la fréquence des accidents que le pourcentage des actifs utilisant la voiture.
-
+Les résultats que nous avons obtenus montrent que seul le pourcentage d'actifs se déplaçant en deux-roues motorisés fait augmenter la fréquence d'accidents. On note tout de même un résultat surprenant : le pourcentage de personnes utilisant les transports en commun fait moins baisser la fréquence des accidents que le pourcentage d'actifs utilisant la voiture.
 
 \item \textbf{Quatrième modèle.}
-Pour le dernie modèle avec la population comme mesure d'exposition  nous avons choisi de prendre comme variable explicative le pourcentage de la population dans les tranches d'age suivantes : < 15 ans , 15-24 ans, 25-39 ans, 40-54 ans; 55-64 ans, >65 ans.
+Pour le dernier modèle avec la population comme mesure d'exposition, nous avons choisi de prendre comme variables explicatives le pourcentage de la population dans les tranches d'âge suivantes : $<$ 15 ans, 15--24 ans, 25--39 ans, 40--54 ans, 55--64 ans et $>$ 65 ans.
 
-Les résultats ne montrent pas de grande différences entre les tranches d'âge. Le plus haut coefficants étant à 16 et le plus bas à 15,64.
+Les résultats ne montrent pas de grandes différences entre les tranches d'âge, le plus haut coefficient étant à 16 et le plus bas à 15,64.
 \end{enumerate}
 
 \subsection{Modèles après transformation}
-Après exploration des données nous avons remarqué que certaines valeurs étaient éloignées des autres et pouvaient fausser les avoir une trop grosse influence sur les résultats nous avons décidé de transformer les variables en prenant leur logarithme.
+Après exploration des données, nous avons remarqué que certaines valeurs étaient éloignées des autres et pouvaient fausser les résultats en ayant une trop grande influence sur ceux-ci. Nous avons donc décidé de transformer les variables en prenant leur logarithme.
 
 \begin{enumerate}
-\item Pour les modèles en fonction des infrastructures routière nous avons fait la transformation suivante $log_cyclable=log(cyclable +1)$ car certaines variables était parfois nulle. Les résultats obtennus sont dans un premier temps simmilaire au premier modèle puis lorsque l'on a retiré Paris qui présentait plus de 7\% des accidents pour seulement $\frac{1}{33}$ de la population. Après cette supression on constate que désormais seul les pistes vertes et les départementales/communales contribuent à faire baisser le nombre d'accident. Les nouveaux modèles ont une AIC plus faible ils sont donc meilleurs.  
+\item Pour les modèles en fonction des infrastructures routières, nous avons fait la transformation suivante : $\text{log\_cyclable} = \log(\text{cyclable} + 1)$, car certaines variables étaient parfois nulles. Les résultats obtenus sont dans un premier temps similaires à ceux du premier modèle. Nous avons ensuite retiré Paris, qui présentait plus de 7\,\% des accidents pour seulement $\frac{1}{33}$ de la population. Après cette suppression, on constate que désormais seules les voies vertes et les départementales/communales contribuent à faire baisser le nombre d'accidents. Les nouveaux modèles ont un AIC plus faible, ils sont donc meilleurs.
 
-\item Enfin pour les modèles en fonction du mode de transpot nous avons fait la même transformation sans le +1 qui n'avait plus lieux d'être. On observe un changement du signe du coefficiant pour les transports en commun il fait désormais augmenter le nombre d'accident. Mais lorsque l'on enlève l'île de France,où les actifs utilisent massivement les transports en commun, celui ci redevient négatif. De nouveau l'AIC est inférieur pour les nouveaux modèles.
+\item Enfin, pour les modèles en fonction du mode de transport, nous avons fait la même transformation sans le $+1$, qui n'avait plus lieu d'être. On observe un changement du signe du coefficient pour les transports en commun : il fait désormais augmenter le nombre d'accidents. Mais lorsque l'on enlève l'Île-de-France, où les actifs utilisent massivement les transports en commun, celui-ci redevient négatif. De nouveau, l'AIC est inférieur pour les nouveaux modèles.
 
-\item Nous pouvons conclure que les modèles avec une transformation logarithmique sont meilleurs que sans cette transformation et nous décidons de garder leur coefficiants.
+\item Nous pouvons conclure que les modèles avec une transformation logarithmique sont meilleurs que ceux sans transformation, et nous décidons de garder leurs coefficients.
 \end{enumerate}
 
 \subsection{Modèle en fonction du trafic}
@@ -521,7 +518,7 @@ Sur le plan de la sévérité, la reconstitution hiérarchisée des données man
 
 Le partitionnement par $k$-means sur encodage disjonctif normalisé enrichit cette lecture en dégageant une structure spatiale opposant les grands pôles urbains aux départements plus ruraux (marqués par les axes départementaux hors agglomération). L'intégration des $K=10$ groupes dans le modèle linéaire montre que cette typologie affine surtout la prédiction de la mortalité ($+1{,}54$ point de $R^2_{\text{ajusté}}$ sur le coût sociétal), en opposant la dangerosité des routes départementales hors agglomération de jour à l'effet protecteur des chaussées à sens séparés sur autoroute.
 
-Concernant la fréquence des accidents, la régression de Poisson rapportée à la population départementale met en évidence l'effet aggravant de la part des actifs circulant en deux-roues motorisés, alors que la pyramide des âges présente un impact marginal. La transformation logarithmique des variables explicatives améliore nettement la qualité d'ajustement (AIC) et révèle le poids atypique de Paris et de l'Île-de-France (plus de $7\,\%$ des accidents pour environ $1/33$ de la population) : une fois cette région isolée, le recours aux transports en commun et le développement des pistes vertes s'associent bien à une diminution de la fréquence d'accidents.
+Concernant la fréquence des accidents, la régression de Poisson rapportée à la population départementale met en évidence l'effet aggravant de la part des actifs circulant en deux-roues motorisés, alors que la pyramide des âges présente un impact marginal. La transformation logarithmique des variables explicatives améliore nettement la qualité d'ajustement (AIC) et révèle le poids atypique de Paris et de l'Île-de-France (plus de $7\,\%$ des accidents pour environ $1/33$ de la population) : une fois cette région isolée, le recours aux transports en commun et le développement des voies vertes s'associent bien à une diminution de la fréquence d'accidents.
 
 Enfin, si ces modèles dégagent des tendances robustes sur un grand échantillon, le pouvoir explicatif limité de la régression linéaire ($R^2 = 11{,}66\,\%$) et la présence d'hétéroscédasticité rappellent l'absence de variables comportementales déterminantes (vitesse pratiquée, alcoolémie, fatigue). 
 
