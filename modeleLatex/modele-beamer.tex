@@ -255,6 +255,7 @@
 
 \section{Régression de Poisson}
 
+<<<<<<< HEAD
 
 
 \begin{frame}{Population comme mesure d'exposition}
@@ -315,69 +316,68 @@ Hors IDF :transports en commun = influence négatif $\Delta AIC = -522$
 
 
 
-\begin{frame}{Fréquence rapportée au trafic : exposition et placement}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Exposition : trafic 2018 (TMJA)}
-                \footnotesize
-                \begin{itemize}
-                    \item 4\,424 tronçons d'autoroutes et de nationales (16\,364~km).
-                    \item $e_s = \text{TMJA}_s \times \text{longueur}_s \times 365$ véhicules-km par an.
-                    \item $\log \mathbb{E}(N) = \log(e) + X\beta$.
-                    \item 8\,471 accidents d'autoroute et de nationale.
-                \end{itemize}
-            \end{block}
-        \end{column}
 
-        \begin{column}{0.48\textwidth}
-            \begin{block}{Placement des accidents sur les tronçons}
-                \footnotesize
-                \begin{itemize}
-                    \item Par département : 4,9 accidents pour $10^8$ véh-km, mais déviance/ddl $= 113$.
-                    \item Accidents et trafic pas sur les mêmes routes : à Paris, 26 accidents sur 30 hors du trafic compté.
-                    \item Placement par PR et distance : 5\,454 accidents (64\,\%).
-                    \item Déviance/ddl : 113 $\rightarrow$ 59.
-                \end{itemize}
-            \end{block}
-        \end{column}
-    \end{columns}
+\begin{frame}{Fréquence : exposition trafic, modèles et probabilités}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.54\textwidth}
+    \begin{block}{\small Exposition (TMJA 2018) et placement}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+        \item $4\,424$ tronçons ($16\,364\text{ km}$), $e_s = \text{TMJA}_s \times L_s \times 365$, $\log \mathbb{E}(N) = \log(e) + X\beta$.
+        \item Placement PR/distance : $5\,454/8\,471$ accidents ($64\,\%$) ; dispersion/ddl : $113 \to 59$.
+      \end{itemize}
+    \end{block}
+>>>>>>> abfb533e9eb30cb3daf65f699ba905c262a24543
+
+    \vspace{0.1cm}
+
+    \begin{block}{\small Catégories et modèles}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+        \item vs concédées : nationales $\times 2{,}2$, non concédées $\times 4{,}7$ (quasi-Poisson ; $\approx \times 2$ hors IDF).
+        \item Binomiale négative : meilleur AIC ($8\,757$ vs $10\,518$), IDF $\approx \times 3{,}6$, mais quasi-Poisson retenu pour prédire ($5\,454$ obs. vs $5\,869$ BN).
+      \end{itemize}
+    \end{block}
+  \end{column}
+  \hfill
+  \begin{column}{0.43\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{freq_probabilite.png}
+    \vspace{0.2em}
+    \scriptsize
+    $P = 1 - e^{-\lambda d}$ ($\lambda \approx 2 \times$ taux). À $10\,000\text{ km/an}$ : de \textbf{$0{,}024\,\%$} (concédée hors IDF) à \textbf{$0{,}33\,\%$} (non concédée en IDF).
+  \end{column}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Fréquence rapportée au trafic : catégories de route}
-    \begin{center}
-        \includegraphics[width=0.62\textwidth]{freq_taux-categories.png}
-    \end{center}
-    \small
-    \begin{itemize}
-        \item Quasi-Poisson sur 189 cases département $\times$ catégorie : dispersion de 56 à 26 en séparant les autoroutes concédées.
-        \item Par rapport aux concédées : nationales $\times 2{,}2$ [1,6 ; 3,2], autoroutes non concédées $\times 4{,}7$ [3,4 ; 6,5].
-        \item Sans l'Île-de-France, les deux rapports tombent à environ 2.
-    \end{itemize}
-\end{frame}
+\section{Conclusions}
 
-\begin{frame}{Binomiale négative et probabilité d'accident}
-    \begin{columns}[T]
-        \begin{column}{0.45\textwidth}
-            \begin{block}{Binomiale négative (par tronçon)}
-                \footnotesize
-                \begin{itemize}
-                    \item AIC : 10\,518 (Poisson) $\rightarrow$ 8\,757.
-                    \item Mêmes conclusions : non concédées et nationales $\approx \times 2$, Île-de-France $\times 3{,}6$.
-                    \item Prédit 5\,869 accidents pour 5\,454 : on garde le quasi-Poisson pour prédire.
-                    \item Par département, erreur d'environ un tiers ; ruraux surestimés (643 prédits pour 534).
-                \end{itemize}
-            \end{block}
-        \end{column}
+\begin{frame}{Conclusions}
+\footnotesize
+\scriptsize
+\begin{block}{Sévérité des accidents ($n = 57\,783$, $1\,483$ dossiers imputés)}
+  \begin{itemize}\setlength{\itemsep}{0.05pt}
+    \item \textbf{Deux lectures complémentaires :} score absolu orienté volume de victimes (voitures) vs coût sociétal sensible à la gravité/mortalité (poids lourds).
+    \item \textbf{Facteurs clés :} hors agglomération, chocs frontaux/multiples et nuit sans éclairage aggravent le bilan ; la typologie ($K=10$) améliore surtout le coût sociétal ($+1{,}54$~pt de $R^2_{\text{ajusté}}$).
+  \end{itemize}
+\end{block}
 
-        \begin{column}{0.52\textwidth}
-            \includegraphics[width=\textwidth]{freq_probabilite.png}
-            \footnotesize
-            $P = 1 - e^{-\lambda d}$, avec $\lambda \approx 2 \times$ le taux (2,0 véhicules par accident).
+\vspace{0.1cm}
 
-            \vspace{0.3em}
-            Modèle par tronçon, 10\,000~km par an : de 0,024\,\% (concédée hors Île-de-France) à 0,33\,\% (non concédée en Île-de-France).
-        \end{column}
-    \end{columns}
+\scriptsize
+\begin{block}{Fréquence et exposition au risque}
+  \begin{itemize}\setlength{\itemsep}{1.5pt}
+    \item \textbf{Effet du trafic (TMJA) :} écarts marqués entre catégories de voies et fort poids de l'Île-de-France ($5\,454$ accidents placés).
+    \item \textbf{Risque annuel ($10\,000\text{ km}$) :} probabilité d'au moins un accident corporel d'environ $0{,}024\,\%$ à $0{,}33\,\%$ selon le profil.
+  \end{itemize}
+\end{block}
+
+\vspace{0.1cm}
+
+\begin{alertblock}{Limites}
+  \scriptsize
+  $R^2$ modéré ($11{,}66\,\%$), hétéroscédasticité et réseau TMJA partiel : intérêt d'intégrer les facteurs comportementaux (vitesse, alcool) et le réseau secondaire.
+\end{alertblock}
 \end{frame}
 
 
