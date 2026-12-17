@@ -309,13 +309,9 @@ Le choix des variables et de leurs modalités conditionne directement les groupe
 
 L'algorithme des $k$-moyens (\textit{$k$-means}) partitionne les observations en $k$ groupes homogènes (fixés a priori) en minimisant l'inertie intra-classe (somme des carrés des distances euclidiennes aux centroïdes). Après l'\textbf{initialisation} aléatoire de $k$ centres, l'algorithme répète l'\textbf{affectation} de chaque point au centroïde le plus proche et la \textbf{mise à jour} de chaque centroïde comme barycentre de son groupe jusqu'à stabilisation ; plusieurs initialisations aléatoires sont lancées afin de retenir celle d'inertie intra-classe minimale et limiter le risque de minima locaux.
 
-\subsection{Présentation du fonctionnement de la méthode one-hot}
+\subsection{Encodage disjonctif complet (\textit{one-hot})}
 
-L’algorithme des k-moyens fonctionnant sur des distances euclidiennes, il ne peut pas être appliqué directement à des variables qualitatives. La méthode suivante permet de régler cela via un encodage disjonctif complet (one-hot encoding en anglais).
-
-Chaque variable qualitative possédant $m$ modalités (modalités à comprendre sous le sens de variations) est transformée en $m$ variables indicatrices binaires prenant la valeur 1 ou 0 en fonction de si la donnée fait partie de la modalité concernée.
-
-Avec cet encodage, deux observations différentes d’une même variable (ex : $(1, 0)$ et $(0, 1)$) possèdent une distance euclidienne au carré de $1^2 + (-1)^2 = 2 \neq 1$. Pour pallier à ce problème, il faut diviser l’encodage binaire par $\sqrt{2}$ ( pour reprendre l’exemple : $(\frac{1}{\sqrt{2}}, 0)$ et $(0, \frac{1}{\sqrt{2}})$ ). Ce qui permet de normaliser les contributions aux distances.
+Les variables qualitatives à $m$ modalités sont converties en $m$ indicatrices binaires afin d'utiliser la distance euclidienne du $k$-means. Comme deux modalités distinctes (ex. $(1,0)$ et $(0,1)$) présentent une distance euclidienne au carré égale à $2$, on divise l'encodage par $\sqrt{2}$ (ex. $(1/\sqrt{2}, 0)$ et $(0, 1/\sqrt{2})$) pour normaliser la contribution de chaque modalité à la distance.
 
 \subsection{Explication méthode du coude de la méthode de la silhouette et choix du nombre de clusters}
 
