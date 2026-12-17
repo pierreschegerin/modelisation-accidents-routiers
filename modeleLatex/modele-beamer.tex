@@ -4,12 +4,11 @@
 \usepackage{amsmath}
 \usepackage{amsfonts}
 \usepackage{amssymb}
+\usepackage[french]{babel}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{pgfplots} 
 \usepackage{sistyle} 
-\SIdecimalsign{,}
-\SIproductsign{\cdot}
 \usepackage{xcolor}
 
 % Configuration Beamer
@@ -18,13 +17,6 @@
 \setbeamertemplate{footline}[frame number]
 
 % Pour afficher le plan au début de chaque section
-\AtBeginSection[]
-{
-  \begin{frame}
-    \frametitle{Sommaire}
-    \tableofcontents[currentsection]
-  \end{frame}
-}
 
 \author{Adrien Chausse, Pierre Schegerin}
 \title{Modélisation de la sévérité et de la fréquence des accidents routiers}
@@ -43,7 +35,22 @@
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Score de sévérité}
+\begin{frame}{Score de sévérité}
+\begin{itemize}
+\item Score absolu : $S = \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$
+\vspace{0.75cm}
+\item Score normalisé : $S_n\frac{S-mean(S)}{sd(S)} $
+\vspace{0.75cm}
+\item Score axé sur le nombre de mort : $S_{ft} =25 \text{nbr\_tué}+\text{nbr\_hospitalisé}+\text{nbr\_blessé}$
+\vspace{0.75cm}
+\item Score lié au coût socio-économique : $S_{cse} =\frac{ 5350000\text{nbr\_tué}+830000\text{nbr\_hospitalisé}+26750\text{nbr\_blessé}}{5 350000+26750+830000}$
 
+\item score socio-économique normalisé : $S_{cse n}=\frac{S_{cse}-mean(S_{cse])}}{sd(S_{cse})} $
+
+\end{itemize}
+
+\end{frame}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Exploration et reconstitution des données manquantes}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -137,6 +144,179 @@
 \end{frame}
 
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% Partitionnement et typologie des accidents %%%%%%%%%%%%%%
+\section{Partitionnement et typologie des accidents}
+
+% =========================================================
+% DIAPO 1 : Variables, encodage one-hot normalisé et k-means
+% =========================================================
+\begin{frame}{Partitionnement : variables et encodage}
+\begin{columns}[T,onlytextwidth]
+
+  % --- Colonne gauche : Variables ---
+  \begin{column}{0.43\textwidth}
+    \begin{block}{6 variables retenues}
+      \small
+      Base nettoyée sans \texttt{NR} ($n = 57\,783$) :
+      \begin{itemize}
+        \item \textbf{Localisation :} en / hors agglo
+        \item \textbf{Luminosité :} jour, nuit éclairée / obscure
+        \item \textbf{Type de route :} autoroute, nat., dép., comm.
+        \item \textbf{Météo :} normale, pluie, autre
+        \item \textbf{Profil :} plat, pente
+        \item \textbf{Saison :} hiver, été...
+      \end{itemize}
+    \end{block}
+  \end{column}
+
+  % --- Colonne droite : One-hot + K-means ---
+  \begin{column}{0.53\textwidth}
+    \begin{block}{Encodage disjonctif (\textit{one-hot}) normalisé}
+      \small
+      Exemple sur la variable \texttt{Pente} ($m=3$) :
+      \vspace{0.4em}
+      \begin{center}
+      \scriptsize
+      \begin{tabular}{l | c c c}
+        \textbf{Accident} & \textbf{Plat} & \textbf{Pente} & \textbf{Haut / Bas} \\
+        \hline
+        $i$ (Plat) & $1/\sqrt{2}$ & $0$ & $0$ \\
+        $j$ (Haut / Bas) & $0$ & $0$ & $1/\sqrt{2}$ \\
+      \end{tabular}
+      \end{center}
+      \vspace{0.3em}
+      $\Rightarrow d^2(i,j) = \left(\frac{1}{\sqrt{2}}\right)^2 + \left(-\frac{1}{\sqrt{2}}\right)^2 = 1$
+    \end{block}
+
+    \vspace{0.3em}
+    \begin{block}{Algorithme}
+      \small
+      \textbf{$k$-means} sur distances euclidiennes (\texttt{nstart = 50}) pour minimiser l'inertie intra-classe.
+    \end{block}
+  \end{column}
+
+\end{columns}
+\end{frame}
+
+% =========================================================
+% DIAPO 2 : Méthode du coude, silhouette et choix de K
+% =========================================================
+\begin{frame}{Choix du nombre de clusters $K$}
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{coude_kmeans.png}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \includegraphics[width=\textwidth]{silhouette_kmeans.png}
+  \end{column}
+\end{columns}
+\vspace{0.4em}
+\begin{itemize}
+  \small
+  \item \textbf{Coude :} décroissance régulière sans rupture franche.
+  \item \textbf{Silhouette (échantillon de $3\,000$ obs.) :} mise en avant de \textbf{$K = 10$} pour la régression linéaire et \textbf{$K = 5$} pour une interprétation lisible.
+\end{itemize}
+\end{frame}
+
+% =========================================================
+% DIAPO 3 : Modalités dominantes (K=5) et carte des départements
+% =========================================================
+\begin{frame}{Typologie ($K=5$) et répartition géographique}
+\begin{columns}[T,onlytextwidth]
+
+  % --- Colonne gauche : Synthèse lisible ---
+  \begin{column}{0.43\textwidth}
+    \scriptsize
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{C1 ($32{,}9\,\%$) :} agglo ($100\,\%$), jour ($100\,\%$), autre voie ($95{,}6\,\%$)
+      \item \textbf{C2 ($12{,}3\,\%$) :} hors agglo ($99{,}6\,\%$), nuit obs. ($69{,}5\,\%$), météo norm. ($69{,}4\,\%$)
+      \item \textbf{C3 ($23{,}4\,\%$) :} hors agglo ($100\,\%$), jour ($100\,\%$), dép. ($53{,}2\,\%$), météo ($81{,}4\,\%$)
+      \item \textbf{C4 ($15{,}3\,\%$) :} agglo ($98{,}9\,\%$), nuit écl. ($72{,}6\,\%$), autre voie ($94{,}9\,\%$)
+      \item \textbf{C5 ($16{,}1\,\%$) :} agglo ($100\,\%$), jour ($66{,}5\,\%$), dép. ($99{,}7\,\%$)
+    \end{itemize}
+    \vspace{0.2em}
+    \tiny \textit{Profils plat et saisons peu discriminants.}
+  \end{column}
+
+  % --- Colonne droite : Carte élargie ---
+  \begin{column}{0.55\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{carte_clusters_dep.png}
+  \end{column}
+
+\end{columns}
+\end{frame}
+
+
+\section{Régression de Poisson}
+
+\begin{frame}{Fréquence rapportée au trafic : exposition et placement}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Exposition : trafic 2018 (TMJA)}
+                \footnotesize
+                \begin{itemize}
+                    \item 4\,424 tronçons d'autoroutes et de nationales (16\,364~km).
+                    \item $e_s = \text{TMJA}_s \times \text{longueur}_s \times 365$ véhicules-km par an.
+                    \item $\log \mathbb{E}(N) = \log(e) + X\beta$.
+                    \item 8\,471 accidents d'autoroute et de nationale.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Placement des accidents sur les tronçons}
+                \footnotesize
+                \begin{itemize}
+                    \item Par département : 4,9 accidents pour $10^8$ véh-km, mais déviance/ddl $= 113$.
+                    \item Accidents et trafic pas sur les mêmes routes : à Paris, 26 accidents sur 30 hors du trafic compté.
+                    \item Placement par PR et distance : 5\,454 accidents (64\,\%).
+                    \item Déviance/ddl : 113 $\rightarrow$ 59.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Fréquence rapportée au trafic : catégories de route}
+    \begin{center}
+        \includegraphics[width=0.62\textwidth]{freq_taux-categories.png}
+    \end{center}
+    \small
+    \begin{itemize}
+        \item Quasi-Poisson sur 189 cases département $\times$ catégorie : dispersion de 56 à 26 en séparant les autoroutes concédées.
+        \item Par rapport aux concédées : nationales $\times 2{,}2$ [1,6 ; 3,2], autoroutes non concédées $\times 4{,}7$ [3,4 ; 6,5].
+        \item Sans l'Île-de-France, les deux rapports tombent à environ 2.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Binomiale négative et probabilité d'accident}
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Binomiale négative (par tronçon)}
+                \footnotesize
+                \begin{itemize}
+                    \item AIC : 10\,518 (Poisson) $\rightarrow$ 8\,757.
+                    \item Mêmes conclusions : non concédées et nationales $\approx \times 2$, Île-de-France $\times 3{,}6$.
+                    \item Prédit 5\,869 accidents pour 5\,454 : on garde le quasi-Poisson pour prédire.
+                    \item Par département, erreur d'environ un tiers ; ruraux surestimés (643 prédits pour 534).
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.52\textwidth}
+            \includegraphics[width=\textwidth]{freq_probabilite.png}
+            \footnotesize
+            $P = 1 - e^{-\lambda d}$, avec $\lambda \approx 2 \times$ le taux (2,0 véhicules par accident).
+
+            \vspace{0.3em}
+            Modèle par tronçon, 10\,000~km par an : de 0,024\,\% (concédée hors Île-de-France) à 0,33\,\% (non concédée en Île-de-France).
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+
+
 
 \end{document}
