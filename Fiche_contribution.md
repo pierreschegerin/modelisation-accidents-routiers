@@ -12,7 +12,7 @@
 | Étudiant 1 | Adrien Chausse |
 | Étudiant 2 | Pierre Schegerin |
 | Étudiant 3 | Nicolas Barthélemy |
-| Étudiant 4 | À compléter |
+| Étudiant 4 | Taha Nour Akh El Arab |
 
 ## 2. Répartition des responsabilités
 
@@ -22,10 +22,10 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 |------------|------------|------------|------------|------------|------------|
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
 | Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
-| Méthodologie | 25% | 10% | 15% |  | 5% |
-| Développement / réalisation | 20% | 25% | 25% |  | 5% |
-| Expérimentation / tests | 25% | 15% | 5% |  | 10% |
-| Analyse des résultats | 22 | 20% | 30% |  | 8% |
+| Méthodologie | 25% | 10% | 15% | 45% | 5% |
+| Développement / réalisation | 20% | 25% | 25% | 25% | 5% |
+| Expérimentation / tests | 25% | 15% | 5% | 45% | 10% |
+| Analyse des résultats | 22 | 20% | 30% | 20% | 8% |
 | Rédaction du rapport | 30% | 20% | 15% | 10% | 25% |
 | Préparation de la présentation |  |  |  |  |  |
 
@@ -57,9 +57,11 @@ Détailler les tâches principales réalisées (en mots)
 
 ### Étudiant 4 - Travaux réalisés
 
-- 
+- Calcul de l'exposition au trafic (TMJA 2018) et placement des accidents d'autoroute et de nationale sur les tronçons.
 
-- 
+- Régression de Poisson rapportée au trafic : quasi-Poisson par catégorie de route et comparaison avec la binomiale négative.
+
+- Prédiction du nombre d'accidents par département et probabilité d'accident selon les kilomètres parcourus.
 
 ## 4. Contributions de l'intelligence artificielle s'il y a lieu
 
