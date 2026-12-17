@@ -3,7 +3,7 @@
 ## 1. Informations générales
 
 | Information | Détail |
-|------------------------------------|------------------------------------|
+|-|-|
 | **Intitulé du projet** | Modélisation de la sévérité et de la fréquence des accidents routiers |
 | **Numéro du projet** | Équipe 55 |
 | **Encadrant(e)** | Christophe Dutang |
@@ -19,7 +19,7 @@
 Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
-|------------|------------|------------|------------|------------|------------|
+|-|-|-|-|-|-|
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
 | Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
 | Méthodologie | 25% | 25% | 15% | 30% | 5% |
@@ -76,7 +76,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ### Journal des utilisations de l'IA
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l'IA | Vérification humaine |
-|---------------|---------------|---------------|---------------|---------------|
+|-|-|-|-|-|
 | 08/12 | Chat GPT | Recherche d'informations | Trouver les références bibliographiques en ligne | Parfois les documents étaient les bons, parfois non |
 | 09/12 | Gemini | Aide à la conception | Créer un filtre pour classer les données par région en fonction du département | Vérifier que le filtre donnait un résultat |
 | 09/12 | Gemini | Aide formule R | Fournir les fonctions R et expliquer les arguments à intégrer | Validation avec la documentation interne Rstudio via help() dans la console |
