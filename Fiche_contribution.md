@@ -21,12 +21,12 @@ Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
 |------------|------------|------------|------------|------------|------------|
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
-| Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
+| Analyse de la  problématique | 25% | 25% | 25% | 25% | 0% |
 | Méthodologie | 25% | 25% | 15% | 30% | 5% |
 | Développement / réalisation | 20% | 25% | 25% | 25% | 5% |
 | Expérimentation / tests | 25% | 25% | 20% | 20% | 10% |
 | Analyse des résultats | 22% | 20% | 30% | 20% | 8% |
-| Rédaction du rapport | 25% | 25% | 15% | 15% | 20% |
+| Rédaction du rapport | 15% | 20% | 15% | 15% | 35% |
 | Préparation de la présentation | 20% | 22% | 23% | 18% | 17% |
 
 ## 3. Suivi détaillé des contributions individuelles
@@ -68,7 +68,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 |------------------------|------------------------|------------------------|
 | Gemini | Hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture, aide à la rédaction LaTeX |
 | Chat GPT | Luna 5.6 | Recherche bibliographique |
-| OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
+| OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique, réduction et reformulation du rapport LaTeX |
 | Claude Code | Sonnet 5.5 | Relecture et vérification de cohérence (rapport/code R) |
 | Deepseek | V 4.1 Flash | Relecture de code (R) |
 | Claude cowork | Sonnet 5.5 | Aide à la méthode et au code R de la partie trafic, correction orthographique du rapport LaTeX |
@@ -90,6 +90,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 | 14/12 | OpenCode | Correction orthographique et grammaticale | Correction du texte français de modeleLatex/Adrien.tex (LaTeX et formules inchangés) | Validation par groupes de fautes |
 | 15/12 | Claude | Valider la rigueur scientifique de la partie "modèle linéaire" du rapport | Comparaison entre le rapport et le code R pour vérifier des potentielles erreurs de valeurs et audit scientifique de la démarche | Relecture et vérification que les erreurs relevées étaient bien présentes |
 | 15-16/12 | Claude | Modèles quasi-Poisson et binomiale négative | Fonctions R à utiliser, explication de la démarche | Démarche discutée et validée, usage pistes de l'encadrant rapportées par moi, vérification cohérence résultats des modèles |
+| 17/12 | OpenCode | Réduction et reformulation du rapport | Raccourcissement  ,reformulation et compactage du titre pour gagner 4 pages sur le rapport | Proposition soumise et validée par Adrien avant application |
 
 ## 5. Bilan collectif et retour d'expérience
 
@@ -99,6 +100,4 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 
 **Solutions mises en œuvre :** - Préparation d'une liste de questions en vue des points hebdomadaires avec le professeur encadrant. - Utilisation des LLMs pour expliquer les notions complexes non abordées en cours. - Transformation logartithmique pour la régression de Poisson
 
-**Axes d'amélioration :** - Améliorer la gestion des branches avec Git (nous avons principalement travaillé sur la branche main). - Autre transformation
-
-\-
+**Axes d'amélioration :** - Améliorer la gestion des branches avec Git (nous avons principalement travaillé sur la branche main). - Autre transformation possible avec des regroupement
