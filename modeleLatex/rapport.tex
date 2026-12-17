@@ -355,7 +355,7 @@ La mesure d'exposition retenue est la population totale par département au 1\up
 
 \item \textbf{Modes de transport (modèle 3).} Nous étudions les parts d'actifs utilisant les deux-roues motorisés, la marche, le vélo, les transports en commun et la voiture (la somme n'atteint pas 100\,\% car la catégorie «~sans transport~» est exclue). Seuls les deux-roues motorisés et la marche sont associés à une hausse de la fréquence d'accidents. De manière surprenante, les transports en commun la font moins baisser que la voiture.
 
-\item \textbf{Tranches d'âge (modèle 4).} Les variables sont les parts de la population dans les classes d'âge $<$ 15, 15--24, 25--39, 40--54, 55--64 et $>$ 65 ans. Les coefficients obtenus sont très proches d'une tranche à l'autre, compris entre 15,56 et 16,00.
+\item \textbf{Tranches d'âge (modèle 4).} Pour le modèle par tranche d'age on observe qu'en mettant en reférence la part d'âge en dessous de 15 ans on observe que seuls les personnes entre 25 et 39 ans et les personnes au dessus de 65 ans font augmenter le nombre d'accident. Mais cette dernière valeurs n'est pas exploitable car la p valeur est suppérieur à 0.05.
 \end{enumerate}
 
 \subsection{Modèles après transformation logarithmique}
@@ -752,19 +752,19 @@ Modes de transport (\texttt{mod3.5} vs \texttt{mod6.5}) & Hors Île-de-France & 
 \begin{table}[h!]
 \centering
 \caption{Modèle 4 (\texttt{mod4}) : Tranches d'âge ($n = 100$)}
-\begin{tabular}{lrr}
+\begin{tabular}{lrrrcl}
 \toprule
-\textbf{Variable} & \textbf{Coefficient} & \textbf{p-value} \\
+\textbf{Variable} & \textbf{Coefficient} & \textbf{Erreur-type} & \textbf{Valeur $z$} & \textbf{$p$-value} & \textbf{Signif.} \\
 \midrule
-(Intercept) & $-1584{,}0904$ & $< 2 \times 10^{-16}$ \\
-\texttt{part\_moins\_15\_ans} & $15{,}8177$ & $< 2 \times 10^{-16}$ \\
-\texttt{part\_15\_24\_ans} & $15{,}6478$ & $< 2 \times 10^{-16}$ \\
-\texttt{part\_25\_39\_ans} & $16{,}0006$ & $< 2 \times 10^{-16}$ \\
-\texttt{part\_40\_54\_ans} & $15{,}5609$ & $< 2 \times 10^{-16}$ \\
-\texttt{part\_55\_64\_ans} & $15{,}7212$ & $< 2 \times 10^{-16}$ \\
-\texttt{part\_65\_ans\_plus} & $15{,}8230$ & $< 2 \times 10^{-16}$ \\
+\texttt{(Intercept)} & $-1{,}796255$ & $0{,}304008$ & $-5{,}909$ & $3{,}45 \times 10^{-9}$ & \texttt{***} \\
+\texttt{part\_15\_24\_ans} & $-0{,}166628$ & $0{,}006311$ & $-26{,}401$ & $< 2 \times 10^{-16}$ & \texttt{***} \\
+\texttt{part\_25\_39\_ans} & $0{,}159744$ & $0{,}002241$ & $71{,}297$ & $< 2 \times 10^{-16}$ & \texttt{***} \\
+\texttt{part\_40\_54\_ans} & $-0{,}246429$ & $0{,}009251$ & $-26{,}639$ & $< 2 \times 10^{-16}$ & \texttt{***} \\
+\texttt{part\_55\_64\_ans} & $-0{,}123138$ & $0{,}009611$ & $-12{,}812$ & $< 2 \times 10^{-16}$ & \texttt{***} \\
+\texttt{part\_65\_ans\_plus} & $0{,}003732$ & $0{,}003032$ & $1{,}231$ & $0{,}218$ & \\
 \midrule
-\textbf{AIC} & \multicolumn{2}{r}{\textbf{7\,542,7}} \\
+\multicolumn{6}{l}{\footnotesize Déviance nulle : $16\,154{,}2$ (99 ddl) \quad|\quad Déviance résiduelle : $7\,165{,}6$ (94 ddl) \quad|\quad \textbf{AIC : $7\,950{,}9$}} \\
+\multicolumn{6}{l}{\footnotesize $n = 100$ (1 observation manquante exclue). Codes : \texttt{***} $p < 0{,}001$, \texttt{**} $p < 0{,}01$, \texttt{*} $p < 0{,}05$.} \\
 \bottomrule
 \end{tabular}
 \end{table}

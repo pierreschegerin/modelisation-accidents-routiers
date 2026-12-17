@@ -3,7 +3,7 @@
 ## 1. Informations générales
 
 | Information | Détail |
-|----|----|
+|------------------------------------|------------------------------------|
 | **Intitulé du projet** | Modélisation de la sévérité et de la fréquence des accidents routiers |
 | **Numéro du projet** | Équipe 55 |
 | **Encadrant(e)** | Christophe Dutang |
@@ -19,7 +19,7 @@
 Remplir par un simple pourcentage, rajouter des lignes si nécessaire.
 
 | Domaine de travail | Étudiant 1 | Étudiant 2 | Étudiant 3 | Étudiant 4 | IA (s'il y a lieu) |
-|----|----|----|----|----|----|
+|------------|------------|------------|------------|------------|------------|
 | Recherche bibliographique | 40% | 5% | 10% | 15% | 30% |
 | Analyse du problématique | 25% | 25% | 25% | 25% | 0% |
 | Méthodologie | 25% | 25% | 15% | 30% | 5% |
@@ -65,7 +65,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ### Identification des outils utilisés
 
 | Outil d'IA | Version / Modèle | Utilisation principale |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | Gemini | Hydrogen | Recherche bibliographique, aide en R, mise en forme, relecture, aide à la rédaction LaTeX |
 | Chat GPT | Luna 5.6 | Recherche bibliographique |
 | OpenCode | SubQ Savant 1.4 Free | Rédaction et mise à jour du README, correction orthographique du rapport LaTeX |
@@ -76,7 +76,7 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 ### Journal des utilisations de l'IA
 
 | Date | Outil utilisé | Objectif / Tâche | Contribution de l'IA | Vérification humaine |
-|----|----|----|----|----|
+|---------------|---------------|---------------|---------------|---------------|
 | 08/12 | Chat GPT | Recherche d'informations | Trouver les références bibliographiques en ligne | Parfois les documents étaient les bons, parfois non |
 | 09/12 | Gemini | Aide à la conception | Créer un filtre pour classer les données par région en fonction du département | Vérifier que le filtre donnait un résultat |
 | 09/12 | Gemini | Aide formule R | Fournir les fonctions R et expliquer les arguments à intégrer | Validation avec la documentation interne RStudio via help() dans la console |
@@ -95,8 +95,10 @@ En remplissant cette section, les étudiants déclarent avoir utilisé les outil
 
 **Points forts du travail en groupe :** - Progression dans l'utilisation de Git, gestion de conflits.
 
-**Difficultés rencontrées :** - Certaines fonctions R ont posé des problèmes à être utilisées, car elles nous étaient inconnues (par exemple `relevel()` pour la régression linéaire). - Difficultés à savoir ce qui était attendu de nous pour les différentes parties.
+**Difficultés rencontrées :** - Certaines fonctions R ont posé des problèmes à être utilisées, car elles nous étaient inconnues (par exemple `relevel()` pour la régression linéaire). - Difficultés à savoir ce qui était attendu de nous pour les différentes parties. - Difficultés pour l'exploitation des données lors de la régression avec certaines données trop éloignées des autres
 
-**Solutions mises en œuvre :** - Préparation d'une liste de questions en vue des points hebdomadaires avec le professeur encadrant. - Utilisation des LLMs pour expliquer les notions complexes non abordées en cours.
+**Solutions mises en œuvre :** - Préparation d'une liste de questions en vue des points hebdomadaires avec le professeur encadrant. - Utilisation des LLMs pour expliquer les notions complexes non abordées en cours. - Transformation logartithmique pour la régression de Poisson
 
-**Axes d'amélioration :** - Améliorer la gestion des branches avec Git (nous avons principalement travaillé sur la branche main).
+**Axes d'amélioration :** - Améliorer la gestion des branches avec Git (nous avons principalement travaillé sur la branche main). - Autre transformation
+
+\-
