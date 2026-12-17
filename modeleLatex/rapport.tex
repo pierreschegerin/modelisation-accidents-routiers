@@ -139,8 +139,9 @@
 
 \maketitle
 
+\setcounter{tocdepth}{1}
 \tableofcontents
-\newpage
+\vspace{1.5em}
 
 \section{Introduction}
 
@@ -306,15 +307,7 @@ Le choix des variables et de leurs modalités conditionne directement les groupe
 
 \subsection{Méthode et algorithme des k-means.}
 
-La méthode des K-moyens (appelée k-means en anglais) est un algorithme de partitionnement non supervisé permettant de séparer des données en $k$ classes homogènes et distinctes, où $k$, le nombre de clusters est fixé au préalable. L’algorithme cherche à minimiser l’inertie intra-classe (la somme des carrés des écarts entre les points et le centre de leur groupe). Le fonctionnement itératif est le suivant :
-
-\textbf{Initialisation} : L’algorithme initialise k points aléatoirement, généralement à partir d’observations des données.
-
-\textbf{Affectation} : Toutes les données sont assignées à leur point le plus proche (en termes de distance euclidienne).
-
-\textbf{Mise à jour} : Le centre de chaque centroïde est recalculé en tant que barycentre des observations qui lui sont associées.
-
-Les étapes d’affectation et de mise à jour sont répétées jusqu’à ce que les effectifs soient stabilisés (convergence de l’algorithme). L’affectation première des k-points aléatoires impliquant une convergence vers différents minima locaux possible, l’algorithme lance plusieurs acquisitions aléatoires et ne prend en compte que celle ayant la plus petite inertie intra-classe.
+L'algorithme des $k$-moyens (\textit{$k$-means}) partitionne les observations en $k$ groupes homogènes (fixés a priori) en minimisant l'inertie intra-classe (somme des carrés des distances euclidiennes aux centroïdes). Après l'\textbf{initialisation} aléatoire de $k$ centres, l'algorithme répète l'\textbf{affectation} de chaque point au centroïde le plus proche et la \textbf{mise à jour} de chaque centroïde comme barycentre de son groupe jusqu'à stabilisation ; plusieurs initialisations aléatoires sont lancées afin de retenir celle d'inertie intra-classe minimale et limiter le risque de minima locaux.
 
 \subsection{Présentation du fonctionnement de la méthode one-hot}
 
