@@ -223,7 +223,7 @@ La construction des modèles finaux suit une démarche en trois étapes :
 
 \subsection{Interprétation}
 
-La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à un accident survenant en agglomération, en plein jour, sur une route rectiligne, lors d'une collision latérale entre deux véhicules. Le tableau~\ref{tab:coef_score_absolu} détaille les coefficients estimés dans le modèle final.
+La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à un accident survenant en agglomération, en plein jour, sur une route rectiligne, lors d'une collision latérale entre deux véhicules. Le détail complet des coefficients estimés, écarts-types et $p$-values est reporté en annexe (tableau~\ref{tab:coef_score_absolu}).
 
 \textbf{Analyse des facteurs déterminants :}
 \begin{itemize}
@@ -231,44 +231,6 @@ La situation de référence (intercept $\hat{\beta}_0 = 1{,}215$) correspond à 
     \item \textbf{Visibilité et géométrie de la voirie :} La conduite de nuit sans éclairage accroît le score de $+0{,}090$ (contre $+0{,}062$ avec éclairage allumé), traduisant un temps de réaction réduit et des vitesses d'impact plus élevées. Les tracés sinueux (en S : $+0{,}092$ ; courbe à droite : $+0{,}065$) aggravent également le bilan par rapport à une ligne droite.
     \item \textbf{Effet de capacité des véhicules (effet mécanique) :} Chaque voiture supplémentaire augmente le score absolu de $+0{,}099$, car un véhicule léger transporte fréquemment plusieurs occupants susceptibles d'être blessés. À l'inverse, à nombre total de véhicules fixé, la présence d'un deux-roues (\texttt{nb\_moto} : $-0{,}164$ ; \texttt{nb\_velo} : $-0{,}202$) ou d'un poids lourd (\texttt{nb\_camion} : $-0{,}078$, dont le conducteur est très protégé) diminue le nombre total de victimes recensées par accident (un deux-roues ne comportant généralement qu'un seul usager). Notons que sur le score de coût sociétal, \texttt{nb\_camion} a au contraire un effet positif ($+0{,}043$), confirmant que les poids lourds génèrent moins de victimes au total mais des accidents nettement plus mortels.
 \end{itemize}
-
-\begin{table}[htbp]
-\centering
-\caption{Estimation des paramètres du modèle linéaire retenu pour le score de sévérité absolu}
-\label{tab:coef_score_absolu}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{l l r r r l}
-\noalign{\hrule height 0.08em}
-\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{Modalité / Unité} & \textbf{Est. ($\hat{\beta}$)} & \textbf{Éc.-type} & \textbf{Stat. $t$} & \textbf{$p$-value} \\[0.35em]
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2151$ & $0,0132$ & $92,05$ & $< 2 \times 10^{-16}$ \\[0.35em]
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1526$ & $0,0073$ & $21,01$ & $< 2 \times 10^{-16}$ \\[0.35em]
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0623$ & $0,0087$ & $7,17$ & $7,55 \times 10^{-13}$ \\
-\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0901$ & $0,0110$ & $8,17$ & $3,18 \times 10^{-16}$ \\
- & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0019$ & $0,0116$ & $-0,17$ & $0,8678$ \textit{(NS)} \\[0.35em]
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh - multiple} & $+0,4655$ & $0,0191$ & $24,35$ & $< 2 \times 10^{-16}$ \\
-\textit{(réf. : deux veh - cote)} & \texttt{deux veh - frontal} & $+0,3010$ & $0,0119$ & $25,30$ & $< 2 \times 10^{-16}$ \\
- & \texttt{3+ veh - en chaine} & $+0,1988$ & $0,0182$ & $10,93$ & $< 2 \times 10^{-16}$ \\
- & \texttt{deux veh - arriere} & $-0,0458$ & $0,0104$ & $-4,43$ & $9,57 \times 10^{-6}$ \\
- & \texttt{sans} \textit{(collision)} & $-0,0963$ & $0,0130$ & $-7,43$ & $1,14 \times 10^{-13}$ \\
- & \texttt{autre} & $-0,1247$ & $0,0095$ & $-13,10$ & $< 2 \times 10^{-16}$ \\[0.35em]
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0920$ & $0,0273$ & $3,37$ & $0,0008$ \\
-\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0646$ & $0,0112$ & $5,78$ & $7,40 \times 10^{-9}$ \\
- & \texttt{en courbe a gauche} & $+0,0176$ & $0,0108$ & $1,62$ & $0,1048$ \textit{(NS)} \\[0.35em]
-\noalign{\hrule height 0.05em}
-\rule{0pt}{2.4ex}\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,63$ & $< 2 \times 10^{-16}$ \\
-\textit{(par unité)} & \texttt{nb\_camion} & $-0,0779$ & $0,0161$ & $-4,85$ & $1,26 \times 10^{-6}$ \\
- & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,84$ & $< 2 \times 10^{-16}$ \\
- & \texttt{nb\_velo} & $-0,2019$ & $0,0119$ & $-16,96$ & $< 2 \times 10^{-16}$ \\[0.35em]
-\noalign{\hrule height 0.08em}
-\end{tabular}
-\end{table}
-
 
 \subsection{Validation des hypothèses et limites de la modélisation linéaire}
 
@@ -520,6 +482,47 @@ Enfin, le pouvoir explicatif modéré du modèle linéaire ($R^2 = 11{,}66\,\%$)
 
 
 \section{Annexe}
+
+\subsection{Modélisation linéaire de la sévérité}
+
+\begin{table}[H]
+\centering
+\caption{Estimation des paramètres du modèle linéaire retenu pour le score de sévérité absolu}
+\label{tab:coef_score_absolu}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l l r r r l}
+\noalign{\hrule height 0.08em}
+\rule{0pt}{2.4ex}\textbf{Variable} & \textbf{Modalité / Unité} & \textbf{Est. ($\hat{\beta}$)} & \textbf{Éc.-type} & \textbf{Stat. $t$} & \textbf{$p$-value} \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Constante} & \texttt{(Intercept)} & $+1,2151$ & $0,0132$ & $92,05$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Localisation} & \texttt{hors agglo} \textit{(réf. : en agglo)} & $+0,1526$ & $0,0073$ & $21,01$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Luminosité} & \texttt{nuit avec eclairage allume} & $+0,0623$ & $0,0087$ & $7,17$ & $7,55 \times 10^{-13}$ \\
+\textit{(réf. : plein jour)} & \texttt{nuit sans eclairage} & $+0,0901$ & $0,0110$ & $8,17$ & $3,18 \times 10^{-16}$ \\
+ & \texttt{autre} \textit{(aube/crépuscule, écl. éteint)} & $-0,0019$ & $0,0116$ & $-0,17$ & $0,8678$ \textit{(NS)} \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Collision} & \texttt{3+ veh - multiple} & $+0,4655$ & $0,0191$ & $24,35$ & $< 2 \times 10^{-16}$ \\
+\textit{(réf. : deux veh - cote)} & \texttt{deux veh - frontal} & $+0,3010$ & $0,0119$ & $25,30$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{3+ veh - en chaine} & $+0,1988$ & $0,0182$ & $10,93$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{deux veh - arriere} & $-0,0458$ & $0,0104$ & $-4,43$ & $9,57 \times 10^{-6}$ \\
+ & \texttt{sans} \textit{(collision)} & $-0,0963$ & $0,0130$ & $-7,43$ & $1,14 \times 10^{-13}$ \\
+ & \texttt{autre} & $-0,1247$ & $0,0095$ & $-13,10$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Tracé en plan} & \texttt{en S} & $+0,0920$ & $0,0273$ & $3,37$ & $0,0008$ \\
+\textit{(réf. : rectiligne)} & \texttt{en courbe a droite} & $+0,0646$ & $0,0112$ & $5,78$ & $7,40 \times 10^{-9}$ \\
+ & \texttt{en courbe a gauche} & $+0,0176$ & $0,0108$ & $1,62$ & $0,1048$ \textit{(NS)} \\[0.35em]
+\noalign{\hrule height 0.05em}
+\rule{0pt}{2.4ex}\textbf{Véhicules} & \texttt{nb\_voiture} & $+0,0992$ & $0,0063$ & $15,63$ & $< 2 \times 10^{-16}$ \\
+\textit{(par unité)} & \texttt{nb\_camion} & $-0,0779$ & $0,0161$ & $-4,85$ & $1,26 \times 10^{-6}$ \\
+ & \texttt{nb\_moto} & $-0,1644$ & $0,0083$ & $-19,84$ & $< 2 \times 10^{-16}$ \\
+ & \texttt{nb\_velo} & $-0,2019$ & $0,0119$ & $-16,96$ & $< 2 \times 10^{-16}$ \\[0.35em]
+\noalign{\hrule height 0.08em}
+\end{tabular}
+\end{table}
+
+
 \subsection{Régression de poisson}
 
 \small
