@@ -255,6 +255,66 @@
 
 \section{Régression de Poisson}
 
+
+
+\begin{frame}{Population comme mesure d'exposition}
+
+\begin{block}{Régression de poisson}
+\[
+\begin{cases}
+    \ln\!\left(\frac{\lambda}{e}\right) = \beta^T X \iff \lambda = e \cdot \exp(\beta^T X) \\
+    y \sim \mathrm{Pois}(\lambda)
+\end{cases}
+\]
+
+\end{block}
+
+\begin{columns}[T]
+\begin{column}{0.48 \textwidth}
+{ Modèle naïf}
+{\scriptsize
+\begin{itemize}
+\item \textbf{Infrastructure} 
+
++ piste cyclables $\Rightarrow$ + accident
+
+\item \textbf{Moyen de transport} Seuls les deux roues et la marche font augmenter la fréquence des accidents
+
+\item \textbf{Age} Les personnes entre 25 et 39 ans font augmenter la fréquence des accidents.
+
+\end{itemize}
+}
+\end{column}
+
+\begin{column}{0.48 \textwidth}
+Modèle Transfomée 
+{\scriptsize
+\begin{itemize}
+
+\item \textbf{Infrastructure} $x_{log} = \ln(x+1)$
+
+Avec Paris : Même conclusion $\Delta AIC = -1500$
+
+Sans Paris : Seuls les départementales et les voies vertes font baisser la fréquence d'accident $\Delta AIC = -237$
+
+\item \textbf{Moyen de transport} $x_{log} = \ln(x)$
+
+Avec IDF : transports en commun = influence positive $\Delta AIC = -440$
+Hors IDF :transports en commun = influence négatif $\Delta AIC = -522$ 
+
+\end{itemize}
+}
+
+
+
+\end{column}
+\end{columns}
+
+\end{frame}
+
+
+
+
 \begin{frame}{Fréquence rapportée au trafic : exposition et placement}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
