@@ -1,0 +1,259 @@
+%----------------------------------------------------------------------------------------------------------
+% 	The following Latex code is given as an example and not The example
+%	of using Latex to write report, memoir or thesis. 
+%
+%	Please visit the wikibook : https://fr.wikibooks.org/wiki/LaTeX
+% 
+%----------------------------------------------------------------------------------------------------------
+
+\documentclass[11pt,a4paper]{article}
+
+% package
+\usepackage{booktabs}
+%symbole math de l'American Mathematical Society (AMS)
+\usepackage{amsfonts,amssymb,amsmath,amsthm}
+%utiliser les regles de typographie francaise
+\usepackage[french]{babel}
+% accents 
+%\usepackage[applemac]{inputenc} %MAC encoding
+\usepackage[utf8]{inputenc} %UNIX encoding
+%\usepackage[ansinew]{inputenc} %WINDOWS encoding
+\usepackage{amsmath}
+%Pour que la carte soit  placée exactement à l'endroit où on la met dans le code
+\usepackage{float}
+
+%graphique
+\usepackage{color, graphicx, wrapfig, subcaption}
+
+%citation
+\usepackage{natbib}
+
+%reference hypertext
+\usepackage[pagebackref=false, hyperfootnotes=false]{hyperref}
+
+%pour les url
+\usepackage{url}
+\urlstyle{sf}
+
+%plusieur colonne dans tableau
+% \multicolumn{nomb_col}{alignement}{contenu}
+% \multirow{nomb_ligne}{largeur}{contenu}
+\usepackage{multirow, multicol}
+
+
+% layout
+\usepackage[left=2cm, right=2cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+
+
+
+% les macros generales - exemples
+
+%layout
+\newcommand{\HRuleTop}{\noindent\rule{\linewidth}{.5pt}}
+\newcommand{\HRuleBottom}{\rule{\linewidth}{.5pt}}
+\newcommand{\ligne}{\rule[2mm]{.3\textwidth}{0,5mm}\\}
+\newcommand{\myskip}{\vspace{\parskip}}
+\newcommand{\blank}{ \clearpage{\pagestyle{empty}\cleardoublepage} }
+
+%sets
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\X}{\mathbb X}
+\newcommand{\C}{\mathbb C}
+\newcommand{\K}{\mathbb K}
+
+\newcommand{\calN}{\mathcal N}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calG}{\mathcal G}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calU}{\mathcal U}
+\newcommand{\barA}{\overline A}
+\newcommand{\barV}{\overline V}
+
+\newcommand{\bA}{\boldsymbol{A}}
+\newcommand{\bB}{\boldsymbol{B}}
+\newcommand{\bC}{\boldsymbol{C}}
+\newcommand{\bD}{\boldsymbol{D}}
+\newcommand{\bH}{\boldsymbol{H}}
+\newcommand{\bL}{\boldsymbol{L}}
+\newcommand{\bM}{\boldsymbol{M}}
+\newcommand{\bN}{\boldsymbol{N}}
+\newcommand{\bP}{\boldsymbol{P}}
+\newcommand{\bQ}{\boldsymbol{Q}}
+\newcommand{\bR}{\boldsymbol{R}}
+\newcommand{\bT}{\boldsymbol{T}}
+\newcommand{\bU}{\boldsymbol{U}}
+\newcommand{\bX}{\boldsymbol{X}}
+
+\newcommand{\bzero}{\boldsymbol{0}}
+\newcommand{\be}{\boldsymbol{e}}
+\newcommand{\bff}{\boldsymbol{f}}
+\newcommand{\bI}{\boldsymbol{I}}
+\newcommand{\bx}{\boldsymbol{x}}
+\newcommand{\by}{\boldsymbol{y}}
+\newcommand{\bz}{\boldsymbol{z}}
+\newcommand{\bt}{\boldsymbol{t}}
+
+
+%text style
+\newcommand{\pkg}{\textbf}
+\newcommand{\sigle}{\textsc}
+\newcommand{\code}{\texttt}
+\newcommand{\soft}{\textsf}
+\newcommand{\expo}{\textsuperscript}
+
+%_____________ avec couleur _____________ 
+\newcommand{\cyan}[1]{{\color{cyan}#1}}
+\newcommand{\red}[1]{{\color{red}#1}}
+\newcommand{\blue}[1]{{\color{blue}#1}}
+
+
+
+%math operator
+\newcommand{\abs}[1]{\left\lvert#1\right\overt}
+\newcommand{\bigo}[1]{\mathcal O \hskip -0,2em \left(#1\right)}
+\DeclareMathOperator{\Ker}{Ker}
+\newcommand{\littleo}[1]{o\hskip -0,2em \left(#1\right)}
+\DeclareMathOperator{\mat}{mat}
+\DeclareMathOperator{\rg}{rg}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\Sp}{Sp}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\vect}{vect}
+
+
+\title{Modélisation de la sévérité et de la fréquence des accidents routiers}
+\author{Nicolas Barthelemy, Adrien Chausse, Pierre Schegerin, Taha Nour Akh El Arab}
+
+\makeatletter
+\def\@maketitle{%
+  \newpage
+  \null
+  \vskip 0em%
+  \begin{center}%
+  \let \footnote \thanks
+    {\LARGE \@title \par}%
+    \vskip 0.8em%
+    {\large
+      \lineskip .5em%
+      \begin{tabular}[t]{c}%
+        \@author
+      \end{tabular}\par}%
+    \vskip 0.5em%
+    {\large \@date}%
+  \end{center}%
+  \par
+  \vskip 0.5em}
+\makeatother
+
+
+\begin{document}
+
+
+
+Pour estimer la fréquence des accidents de la route selon une mesure d'exposition, nous avons utilisé une régression de Poisson. Contrairement à une régression linéaire simple, elle garantit des prédictions positives, adaptées à des données de comptage.
+
+\subsection{Définition}
+En supposant que le nombre d'accidents $y$ suit une loi de Poisson de moyenne $\lambda$, et en introduisant la mesure d'exposition $e$ ainsi que le vecteur des variables explicatives $X$ associé aux coefficients $\beta$, le modèle s'écrit :
+\[
+\begin{cases}
+    \ln\!\left(\frac{\lambda}{e}\right) = \beta^T X \iff \lambda = e \cdot \exp(\beta^T X) \\
+    y \sim \mathrm{Pois}(\lambda)
+\end{cases}
+\]
+
+\subsection{Modèles en fonction de la population}
+La mesure d'exposition retenue est la population totale par département au 1\up{er} janvier 2023 (hors Mayotte, non disponible). Les données croisent le nombre d'accidents recensés par l'ONISR (2018) avec les variables explicatives issues des rapports de l'INSEE.
+
+\begin{enumerate}
+\item \textbf{Infrastructures routières (modèle 1).} Les variables explicatives sont les longueurs (en km) d'autoroutes, de routes nationales, de routes départementales et communales (2023), ainsi que de pistes cyclables et de voies vertes (2025). La régression de Poisson montre qu'à l'exception des pistes cyclables, plus ces longueurs sont élevées, plus la fréquence d'accidents diminue.
+
+\item \textbf{Modes de transport (modèle 3).} Nous étudions les parts d'actifs utilisant les deux-roues motorisés, la marche, le vélo, les transports en commun et la voiture (la somme n'atteint pas 100\,\% car la catégorie «~sans transport~» est exclue). Seuls les deux-roues motorisés et la marche sont associés à une hausse de la fréquence d'accidents. De manière surprenante, les transports en commun la font moins baisser que la voiture.
+
+\item \textbf{Tranches d'âge (modèle 4).} Les variables sont les parts de la population dans les classes d'âge $<$ 15, 15--24, 25--39, 40--54, 55--64 et $>$ 65 ans. Les coefficients obtenus sont très proches d'une tranche à l'autre, compris entre 15,56 et 16,00.
+\end{enumerate}
+
+\subsection{Modèles après transformation logarithmique}
+L'exploration des données ayant révélé des valeurs extrêmes susceptibles de biaiser les estimations, nous avons appliqué une transformation logarithmique aux variables explicatives :
+
+\begin{enumerate}
+\item \textbf{Infrastructures.} Nous avons posé $x_{\log} = \ln(x + 1)$ pour toutes les longueurs afin de traiter les valeurs nulles (autoroutes, nationales, voies vertes). Les résultats initiaux restent proches du modèle 1. En retirant ensuite Paris (environ 10\,\% des accidents pour 3\,\% de la population), seules les voies vertes et les routes départementales/communales demeurent associées à une baisse de la fréquence d'accidents.
+
+\item \textbf{Modes de transport.} La même transformation sans $+1$ (aucune valeur nulle) inverse le signe du coefficient des transports en commun, qui devient positif. Lorsque l'Île-de-France est retirée, compte tenu du poids massif de ce mode dans la région, ce coefficient redevient négatif.
+\end{enumerate}
+
+Dans l'ensemble des cas, la transformation logarithmique réduit l'AIC : nous retenons donc ces modèles et leurs coefficients.
+
+
+
+
+
+
+
+\subsection{Compléments méthodologiques sur la régression de Poisson}
+
+\subsubsection{Passage du modèle simple au modèle avec exposition}
+La loi de Poisson étant adaptée à la modélisation d'un processus de comptage, on considère d'abord un modèle univarié simple où le nombre d'accidents $y$ suit une loi de Poisson de moyenne $\lambda$, déterminée par une régression linéaire sur le prédicteur $x$ via une fonction de lien logarithmique :
+\[
+\begin{cases}
+    \ln(\lambda) = \beta_0 + \beta_1 x \\
+    y \sim \mathrm{Pois}(\lambda)
+\end{cases}
+\]
+Cette formulation garantit $\lambda = \exp(\beta_0 + \beta_1 x) > 0$, contrairement à une régression linéaire classique qui pourrait prédire un nombre négatif d'accidents.
+
+Dans le cadre de cette étude, nous intégrons d'une part plusieurs variables explicatives regroupées dans un vecteur $X$ (avec $\beta^T$ la transposée du vecteur des coefficients associés), et d'autre part une mesure d'exposition $e$ (ici la population totale du département) pour modéliser un \emph{taux} d'accidents plutôt qu'un volume brut :
+\[
+\ln\!\left(\frac{\lambda}{e}\right) = \beta^T X \iff \ln(\lambda) = \beta^T X + \ln(e) \iff \lambda = e \cdot \exp(\beta^T X).
+\]
+Dans R, le terme $\ln(e)$ est introduit comme terme de décalage (\texttt{offset(log(population\_totale))}), dont le coefficient est fixé à $1$.
+
+\subsubsection{Établissement de la base de données}
+Les données sont agrégées à l'échelle départementale selon la chaîne de traitement suivante :
+\begin{enumerate}
+    \item \textbf{Accidents (ONISR, 2018) :} comptage du nombre d'accidents corporels recensés par département (\texttt{ONISR-2018-population-v2.csv}, 57\,783 accidents répartis sur 101 départements).
+    \item \textbf{Variables administratives, routières et modales :} jointure gauche sur le code département avec la table consolidée (\texttt{donnees\_departements\_consolidees-v2.csv}) regroupant la population au 1\up{er} janvier 2023, les longueurs de routes au 31 décembre 2023, les aménagements cyclables (2025) et les parts modales des actifs (2023).
+    \item \textbf{Structure par âge :} jointure gauche avec les répartitions par tranche d'âge (\texttt{departement\_age\_2023.csv}).
+\end{enumerate}
+
+\noindent\textbf{Observations exclues et justifications des transformations :}
+\begin{itemize}
+    \item \textbf{Mayotte (976)} est exclue de l'ensemble des modèles faute de données de population totale ($n = 100$).
+    \item \textbf{Départements d'outre-mer (971 à 974 et 976)} sont exclus des modèles d'infrastructures, les longueurs routières et cyclables n'étant disponibles qu'en France métropolitaine ($n = 96$).
+    \item \textbf{Transformation $\ln(x + 1)$ (infrastructures) :} le décalage $+1$ est nécessaire car plusieurs départements présentent des valeurs nulles pour les autoroutes (9 départements : 07, 16, 22, 29, 2A, 2B, 32, 56, 70), les routes nationales (12 départements : 01, 06, 11, 19, 2A, 2B, 45, 67, 72, 75, 82, 85) et les voies vertes (1 département : 23). Les routes départementales/communales et les pistes cyclables n'ont aucun zéro.
+    \item \textbf{Transformation $\ln(x)$ sans $+1$ (modes de transport) :} les cinq parts modales retenues (\emph{voiture}, \emph{transports en commun}, \emph{marche}, \emph{vélo}, \emph{deux-roues motorisé}) sont toutes strictement positives (minimum : 0,21\,\% pour le vélo). La somme des cinq parts vaut en moyenne 95,53\,\% (de 92,32\,\% à 97,42\,\%), la part exclue correspondant aux actifs sans transport (moyenne : 4,47\,\%).
+    \item \textbf{Périmètres restreints :}
+    \begin{itemize}
+        \item \emph{Hors Paris (\texttt{mod2} et \texttt{mod5.5}, $n = 95$)} : Paris (75) concentre 5\,591 accidents, soit 10,03\,\% des accidents métropolitains pour 3,15\,\% de la population ($\approx \frac{1}{32}$), soit un fort effet levier.
+        \item \emph{Hors Île-de-France (\texttt{mod3.5} et \texttt{mod6.5}, $n = 92$)} : les 8 départements franciliens cumulent 30,34\,\% des accidents (sur $n = 100$) pour 18,14\,\% de la population, avec une part moyenne d'actifs en transports en commun de 41,86\,\% contre 5,69\,\% dans le reste de la France.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Comparaison des critères AIC avant et après transformation}
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Famille de modèles} & \textbf{Périmètre} & \textbf{$n$} & \textbf{AIC sans log} & \textbf{AIC avec log} & \textbf{$\Delta$ AIC} \\
+\midrule
+Infrastructures (\texttt{mod1} vs \texttt{mod5}) & France métropolitaine & 96 & 9\,525,4 & 8\,025,4 & $-1\,500,0$ \\
+Infrastructures (\texttt{mod2} vs \texttt{mod5.5}) & Métropole hors Paris & 95 & 7\,246,8 & 7\,009,7 & $-237,1$ \\
+Modes de transport (\texttt{mod3} vs \texttt{mod6}) & France (hors Mayotte) & 100 & 6\,263,0 & 5\,823,0 & $-440,0$ \\
+Modes de transport (\texttt{mod3.5} vs \texttt{mod6.5}) & Hors Île-de-France & 92 & 5\,050,6 & 4\,528,3 & $-522,3$ \\
+\bottomrule
+\end{tabular}
+\caption{Évolution de l'AIC à périmètre identique entre modèles bruts et modèles après transformation logarithmique.}
+\end{table}
+
+
+
+\end{document}
