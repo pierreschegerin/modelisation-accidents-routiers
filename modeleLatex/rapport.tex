@@ -343,12 +343,11 @@ La plupart des départements à dominante \texttt{agglo} ($\{1, 4, 5\}$) hors pe
 
 \subsection{Ajout des groupes dans le modèle linéaire}\label{sec:ajout_clusters}
 
-Afin d'évaluer l'apport d'une typologie globale des accidents, nous intégrons la variable qualitative cluster ($K=10$) dans nos deux modèles linéaires finaux, en choisissant le Cluster 4 (routes départementales en agglomération de jour, $12{,}7\%$ des accidents) comme profil urbain de référence. L'analyse des estimations met en évidence trois enseignements principaux :
+Intégrer la typologie en $K=10$ clusters (référence : Cluster~4, $12{,}7\,\%$ des accidents) améliore surtout la prédiction du \textbf{coût sociétal} ($R^2_{\text{ajusté}}$ de $9{,}62\,\%$ à $11{,}16\,\%$, soit $+1{,}54$~point) plutôt que le \textbf{score absolu} ($11{,}64\,\%$ à $11{,}78\,\%$, $+0{,}14$~point), confirmant que la partition capture d'abord des écarts de gravité/mortalité.
 
 \begin{itemize}
-    \item \textbf{Gain explicatif ciblé sur la mortalité :} L'ajout des clusters améliore marginalement le score absolu ($R^2_{\text{ajusté}}$ passant de $11{,}64\%$ à $11{,}78\%$, soit $+0{,}14$~point), mais augmente nettement le pouvoir explicatif du coût sociétal ($R^2_{\text{ajusté}}$ passant de $9{,}62\%$ à $11{,}16\%$, soit $+1{,}54$~point). La segmentation capture donc avant tout des disparités de mortalité plutôt que de simple volume de victimes.
-    \item \textbf{Effet d'absorption de la localisation :} L'introduction des clusters divise par deux le coefficient \texttt{hors agglo} (de $+0{,}153$ à $+0{,}069$ sur le score absolu), confirmant que le clustering intègre déjà une large part de la structure urbain/rural.
-    \item \textbf{Hiérarchie nette des profils routiers :} Par rapport au Cluster 4, les accidents sur voirie locale en agglomération (Clusters 1, 5, 6, 7 et 10) affichent tous un coût sociétal significativement inférieur ($-0{,}028$ à $-0{,}051$, $p < 10^{-4}$). À l'inverse, les départementales hors agglomération de jour (Cluster 2) constituent le seul régime aggravant simultanément le volume de victimes ($+0{,}115^{***}$) et le coût sociétal ($+0{,}043^{***}$), tandis que le réseau autoroutier (Cluster 9) génère davantage de victimes par accident ($+0{,}054^{**}$, carambolages) mais le coût sociétal le plus faible ($-0{,}063^{***}$), illustrant l'efficacité des chaussées à sens séparés contre les chocs mortels.
+    \item \textbf{Localisation :} l'effet \texttt{hors agglo} sur le score absolu est réduit de moitié ($+0{,}153$ à $+0{,}069$), une partie de la structure urbain/rural étant déjà absorbée par les clusters.
+    \item \textbf{Profils routiers :} par rapport au Cluster~4, les voiries locales urbaines (Clusters~1, 5, 6, 7 et 10) ont un coût sociétal plus faible ($-0{,}028$ à $-0{,}051$, $p < 10^{-4}$). Le Cluster~2 aggrave à la fois le volume ($+0{,}115^{***}$) et le coût sociétal ($+0{,}043^{***}$), tandis que l'autoroute (Cluster~9) augmente le volume ($+0{,}054^{**}$) mais réduit le plus le coût sociétal ($-0{,}063^{***}$, chaussées séparées).
 \end{itemize}
 
 
