@@ -150,33 +150,37 @@
 % =========================================================
 % DIAPO 1 : Variables, encodage one-hot normalisé et k-means
 % =========================================================
+% =========================================================
+% DIAPO 1 : Variables, encodage one-hot normalisé et k-means
+% =========================================================
 \begin{frame}{Partitionnement : variables et encodage}
+\footnotesize
 \begin{columns}[T,onlytextwidth]
 
   % --- Colonne gauche : Variables ---
-  \begin{column}{0.43\textwidth}
+  \begin{column}{0.42\textwidth}
     \begin{block}{6 variables retenues}
-      \small
+      \scriptsize
       Base nettoyée sans \texttt{NR} ($n = 57\,783$) :
-      \begin{itemize}
+      \begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
         \item \textbf{Localisation :} en / hors agglo
         \item \textbf{Luminosité :} jour, nuit éclairée / obscure
         \item \textbf{Type de route :} autoroute, nat., dép., comm.
         \item \textbf{Météo :} normale, pluie, autre
         \item \textbf{Profil :} plat, pente
-        \item \textbf{Saison :} hiver, été...
+        \item \textbf{Saison :} hiver, été\dots
       \end{itemize}
     \end{block}
   \end{column}
-
+  \hfill
   % --- Colonne droite : One-hot + K-means ---
-  \begin{column}{0.53\textwidth}
+  \begin{column}{0.52\textwidth}
     \begin{block}{Encodage disjonctif (\textit{one-hot}) normalisé}
-      \small
-      Exemple sur la variable \texttt{Pente} ($m=3$) :
-      \vspace{0.4em}
-      \begin{center}
       \scriptsize
+      Exemple sur la variable \texttt{Pente} ($m=3$) :
+      \vspace{0.25em}
+      \begin{center}
+      \setlength{\tabcolsep}{4pt}
       \begin{tabular}{l | c c c}
         \textbf{Accident} & \textbf{Plat} & \textbf{Pente} & \textbf{Haut / Bas} \\
         \hline
@@ -184,19 +188,20 @@
         $j$ (Haut / Bas) & $0$ & $0$ & $1/\sqrt{2}$ \\
       \end{tabular}
       \end{center}
-      \vspace{0.3em}
+      \vspace{0.2em}
       $\Rightarrow d^2(i,j) = \left(\frac{1}{\sqrt{2}}\right)^2 + \left(-\frac{1}{\sqrt{2}}\right)^2 = 1$
     \end{block}
 
-    \vspace{0.3em}
+    \vspace{0.2em}
     \begin{block}{Algorithme}
-      \small
+      \scriptsize
       \textbf{$k$-means} sur distances euclidiennes (\texttt{nstart = 50}) pour minimiser l'inertie intra-classe.
     \end{block}
   \end{column}
 
 \end{columns}
 \end{frame}
+
 
 % =========================================================
 % DIAPO 2 : Méthode du coude, silhouette et choix de K

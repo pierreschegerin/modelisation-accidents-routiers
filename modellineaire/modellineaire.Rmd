@@ -110,7 +110,7 @@ Le rapport $\frac{X^2}{df}=3557>>1$ indique que le lien entre ces deux variable 
 
 ## Mise en place des modèles linéaires pour les scores absolu :
 
-**Changement des références avec relevel pour le score absolu : **
+**Changement des références avec relevel pour le score absolu :**
 
 ```{r}
 df_score <- df
@@ -143,7 +143,7 @@ mod_score <- lm(score_sev ~ agg + lum + col + plan + nb_moto + nb_velo + nb_voit
 summary(mod_score)
 ```
 
-**Changement des références avec relevel pour le score absolu : **
+**Changement des références avec relevel pour le score absolu :**
 
 ```{r}
 df_cout <- df
@@ -166,7 +166,6 @@ mod_cout_temp <- lm(score_sev_cout_social ~ agg + lum + col + plan + nb_moto + n
 summary(mod_cout_temp)
 ```
 
-
 **Regroupement de modalité pour le score cout sociétal**
 
 ```{r}
@@ -182,20 +181,15 @@ mod_score_cout <- lm(score_sev_cout_social ~ agg + lum + col + plan + nb_moto + 
 summary(mod_score_cout)
 ```
 
+On obtient les coefficients de détemination suivants :
 
-On obtient les coefficients de détemination suivants : 
-
-- Pour le score absolu, $R^2=0.1164$ 
+- Pour le score absolu, $R^2=0.1164$
 
 - Pour le score du cout sociétal normalisé, $R^2=0.09587$
 
 **Le scores absolu obtient le R2 les plus élevé (11,6%)**
 
-Les principaux facteurs qui augmentent ce score sont :
-- la localisation hors agglomération (+0,153, liée à des vitesses plus élevées)
-- les collisions multiples (+0,466) et frontales (+0,301)
-- la conduite de nuit sans éclairage (+0,090)
-- les routes en courbe à droite (+0,064) ou en S (+0,087) par rapport à une route rectiligne
+Les principaux facteurs qui augmentent ce score sont : - la localisation hors agglomération (+0,153, liée à des vitesses plus élevées) - les collisions multiples (+0,466) et frontales (+0,301) - la conduite de nuit sans éclairage (+0,090) - les routes en courbe à droite (+0,064) ou en S (+0,087) par rapport à une route rectiligne
 
 À l'inverse, les chocs arrière (-0,046) et les accidents sans collision (-0,096) réduisent le score par rapport à un choc latéral.
 
@@ -213,7 +207,6 @@ summary(res)
 
 La distribution est extrêmement asymétrique à droite à cause des accidents mortels.
 
-
 **2. Homoscédasticité** ($Var(\epsilon_i)=cste$):
 
 ```{r}
@@ -223,6 +216,7 @@ pred <- fitted(mod_score)
 var(res[pred < median(pred)])
 var(res[pred >= median(pred)])
 ```
+
 Hypothèse non validée, plus les accidents sont graves, plus les paramètre deviennent difficiles à prédir.
 
 **3. Normalité des erreurs** ($\epsilon \sim \mathcal{N}(0, \sigma^2 I_n)$):
@@ -240,10 +234,9 @@ Bien que 95,7 % des résidus soient compris dans $[-2\sigma, +2\sigma]$, l'asym�
 vif(mod_score)
 ```
 
-Tous les GVIF sont inférieurs à 2 ce qui valide l'indépendance entre les variables 
+Tous les GVIF sont inférieurs à 2 ce qui valide l'indépendance entre les variables
 
 Toutes les valeurs ajustées $\text{GVIF}^{1/(2\cdot\text{Df})}$ sont inférieures à $1,67$ (bien sous le seuil de $2,5$), ce qui valide l'absence de multicolinéarité entre les variables explicatives.
-
 
 ## Ajout des clusters dans le modèle linéaires
 
@@ -263,5 +256,3 @@ mod_score_cout_clust <- lm(score_sev_cout_social ~ cluster + agg + lum + col + p
 summary(mod_score_cout_clust)
 
 ```
-
-
