@@ -261,7 +261,7 @@ L'analyse des résidus $\hat{\varepsilon}_i = S_i - \hat{S}_i$ ($\hat{\sigma} = 
 
 \section{Partitionnement de la base de données}
 
-Note : la base de données utilisée est, lors de cette partie clustering, la base de données nettoyée auparavant.
+Note : la base de données utilisée est, la base de données nettoyée au préalable.
 
 \subsection{Choix des variables et recodage des modalités}
 
@@ -291,13 +291,13 @@ La saison et la pente, peu discriminantes ici, ne sont pas approfondies.
 
 \subsection{Résultats géographiques}
 
-Nous pouvons directement remarquer la sur-représentation des clusters 1 et 3 en clusters dominants. Cela est directement dû au fait que ces deux clusters sont les plus représentés de leurs catégories respectives (agglomération et hors-agglomération). On remarque que le cluster 3 est plus représenté que le cluster 1 bien que les accidents du cluster 1 représentent un nombre plus important, cela est dû à la concentration des accidents du cluster 1 sur certaines régions spécifiques plus densément peuplées.
+Seuls les clusters $1$, $3$ et $5$ apparaissent dominants à l'échelle départementale, reflétant le poids de ces profils dans leurs catégories respectives (\texttt{agglo} et \texttt{hors\_agglo}). Le cluster $3$ domine davantage de départements que le cluster $1$ malgré un effectif global moindre, ce dernier étant concentré sur des zones plus densément peuplées.
 
-On note aussi que seuls les clusters 1, 3 et 5 sont dominants sur au moins un département. On remarque que la majorité des départements (sauf ceux de la petite couronne parisienne) qui ont une dominante d’accident d’agglomération \{1, 4, 5\} ont une dominante secondaire d’accident hors-agglomération \{2, 3\}, l’inverse n’étant pas vrai. On remarque de même que pour les départements des 10 villes les plus peuplées de France, seul le département de la Gironde (Bordeaux) n’a pas le cluster 1 comme cluster dominant (mais l’a comme cluster secondaire).
+La plupart des départements à dominante \texttt{agglo} ($\{1, 4, 5\}$) hors petite couronne parisienne présentent une dominante secondaire \texttt{hors\_agglo} ($\{2, 3\}$), l'inverse n'étant pas vrai. Parmi les départements des $10$ plus grandes villes, seule la Gironde a le cluster $1$ en position secondaire plutôt que dominante.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{carte_clusters_dep.png}
+    \includegraphics[width=0.6\textwidth]{carte_clusters_dep.png}
     \caption{Répartition des deux clusters dominants par département en France métropolitaine}
     \label{fig:carte_clusters}
 \end{figure}
@@ -305,12 +305,11 @@ On note aussi que seuls les clusters 1, 3 et 5 sont dominants sur au moins un d�
 
 \subsection{Ajout des groupes dans le modèle linéaire}\label{sec:ajout_clusters}
 
-Afin d'évaluer l'apport d'une typologie globale des accidents, nous intégrons la variable qualitative cluster ($K=10$) dans nos deux modèles linéaires finaux, en choisissant le Cluster 4 (routes départementales en agglomération de jour, $12{,}7\%$ des accidents) comme profil urbain de référence. L'analyse des estimations met en évidence trois enseignements principaux :
+Intégrer la typologie en $K=10$ clusters (référence : Cluster~4, $12{,}7\,\%$ des accidents) améliore surtout la prédiction du \textbf{coût sociétal} ($R^2_{\text{ajusté}}$ de $9{,}62\,\%$ à $11{,}16\,\%$, soit $+1{,}54$~point) plutôt que le \textbf{score absolu} ($11{,}64\,\%$ à $11{,}78\,\%$, $+0{,}14$~point), confirmant que la partition capture d'abord des écarts de gravité/mortalité.
 
 \begin{itemize}
-    \item \textbf{Gain explicatif ciblé sur la mortalité :} L'ajout des clusters améliore marginalement le score absolu ($R^2_{\text{ajusté}}$ passant de $11{,}64\%$ à $11{,}78\%$, soit $+0{,}14$~point), mais augmente nettement le pouvoir explicatif du coût sociétal ($R^2_{\text{ajusté}}$ passant de $9{,}62\%$ à $11{,}16\%$, soit $+1{,}54$~point). La segmentation capture donc avant tout des disparités de mortalité plutôt que de simple volume de victimes.
-    \item \textbf{Effet d'absorption de la localisation :} L'introduction des clusters divise par deux le coefficient \texttt{hors agglo} (de $+0{,}153$ à $+0{,}069$ sur le score absolu), confirmant que le clustering intègre déjà une large part de la structure urbain/rural.
-    \item \textbf{Hiérarchie nette des profils routiers :} Par rapport au Cluster 4, les accidents sur voirie locale en agglomération (Clusters 1, 5, 6, 7 et 10) affichent tous un coût sociétal significativement inférieur ($-0{,}028$ à $-0{,}051$, $p < 10^{-4}$). À l'inverse, les départementales hors agglomération de jour (Cluster 2) constituent le seul régime aggravant simultanément le volume de victimes ($+0{,}115^{***}$) et le coût sociétal ($+0{,}043^{***}$), tandis que le réseau autoroutier (Cluster 9) génère davantage de victimes par accident ($+0{,}054^{**}$, carambolages) mais le coût sociétal le plus faible ($-0{,}063^{***}$), illustrant l'efficacité des chaussées à sens séparés contre les chocs mortels.
+    \item \textbf{Localisation :} l'effet \texttt{hors agglo} sur le score absolu est réduit de moitié ($+0{,}153$ à $+0{,}069$), une partie de la structure urbain/rural étant déjà absorbée par les clusters.
+    \item \textbf{Profils routiers :} par rapport au Cluster~4, les voiries locales urbaines (Clusters~1, 5, 6, 7 et 10) ont un coût sociétal plus faible ($-0{,}028$ à $-0{,}051$, $p < 10^{-4}$). Le Cluster~2 aggrave à la fois le volume ($+0{,}115^{***}$) et le coût sociétal ($+0{,}043^{***}$), tandis que l'autoroute (Cluster~9) augmente le volume ($+0{,}054^{**}$) mais réduit le plus le coût sociétal ($-0{,}063^{***}$, chaussées séparées).
 \end{itemize}
 
 
@@ -454,13 +453,13 @@ Le profil le plus risqué est l'autoroute non concédée en Île-de-France, avec
 
 \section{Conclusions}\label{conclusions}
 
-L'analyse des $57\,783$ accidents corporels de la base ONISR 2018 montre que la sévérité et la fréquence des accidents obéissent à des mécaniques distinctes et dépendent fortement de l'indicateur retenu.
+L'analyse des $57\,783$ accidents corporels (ONISR 2018) montre que la sévérité et la fréquence suivent des logiques distinctes selon l'indicateur retenu.
 
-Côté sévérité, la reconstitution des données manquantes a permis de conserver $1\,483$ dossiers sans biais vers les cas graves. Le score absolu ($S$) reflète surtout le volume de victimes (notamment avec le nombre de voitures), tandis que le coût sociétal ($S_{\text{cse}}$) fait ressortir la gravité économique et la mortalité (comme l'effet positif des poids lourds sur $S_{\text{cse}}$ malgré un bilan total moindre). La régression linéaire met en avant le poids de la cinétique et de la visibilité hors agglomération ($+0{,}153$), collisions frontales ou multiples, nuit sans éclairage et tracés en S, tandis que l'ajout des $K=10$ clusters améliore surtout la prédiction du coût sociétal ($+1{,}54$ point de $R^2_{\text{ajusté}}$) en distinguant les profils routiers (départementales hors agglomération plus lourdes, autoroutes à chaussées séparées plus protectrices). Une analyse plus fine des clusters dégage ainsi une structure spatiale opposant les départements urbains et ruraux.
+Côté \textbf{sévérité}, l'imputation a permis de conserver $1\,483$ dossiers sans biais vers les cas graves. Le score absolu ($S$) reflète surtout le volume de victimes (notamment avec le nombre de voitures), tandis que le coût sociétal ($S_{\text{cse}}$) met en avant la gravité et la mortalité (effet positif des poids lourds). La régression linéaire souligne l'impact de la cinétique et de la visibilité (\texttt{hors agglo} à $+0{,}153$, collisions frontales/multiples, nuit sans éclairage, tracés en S), et l'ajout des $K=10$ clusters améliore surtout la prédiction du coût sociétal ($+1{,}54$~point de $R^2_{\text{ajusté}}$) en distinguant les profils routiers et les structures urbaines/rurales.
 
-Côté fréquence, la régression de Poisson rapportée à la population départementale met en exergue le rôle des deux-roues motorisés, l'intérêt des transformations logarithmiques (meilleur AIC) et le poids particulier de Paris et de l'Île-de-France pour les différents types de moyen de transport. En affinant l'exposition par le TMJA sur les autoroutes et routes nationales ($5\,454$ accidents rattachés aux tronçons), les modèles quasi-Poisson et binomiale négative confirment des écarts marqués entre catégories de voies et un effet régional fort de l'Île-de-France, avec une surdispersion persistante entre départements. Rapportée à $10\,000\text{ km/an}$, la probabilité d'au moins un accident corporel varie ainsi d'environ $0{,}024\,\%$ (autoroute concédée hors Île-de-France) à $0{,}33\,\%$ (autoroute non concédée en Île-de-France).
+Côté \textbf{fréquence}, la régression de Poisson rapportée à la population met en avant les deux-roues motorisés, l'apport des transformations logarithmiques et le poids de Paris et de l'Île-de-France. Sur le TMJA des autoroutes et nationales ($5\,454$ accidents rattachés), les modèles quasi-Poisson et binomiale négative confirment des écarts selon la catégorie de voie, l'effet Île-de-France et une surdispersion départementale ; à $10\,000\text{ km/an}$, la probabilité d'au moins un accident corporel va d'environ $0{,}024\,\%$ (autoroute concédée hors Île-de-France) à $0{,}33\,\%$ (autoroute non concédée en Île-de-France).
 
-Enfin, le pouvoir explicatif modéré du modèle linéaire ($R^2 = 11{,}66\,\%$), l'hétéroscédasticité et la restriction du calcul TMJA aux grands axes rattachés rappellent les limites liées à l'absence de variables comportementales (vitesse, alcool) et de données de trafic sur l'ensemble du réseau secondaire.
+Enfin, le pouvoir explicatif modéré du modèle linéaire ($R^2 = 11{,}66\,\%$), l'hétéroscédasticité et la restriction du TMJA aux grands axes rattachés rappellent les limites liées à l'absence de données comportementales (vitesse, alcool) et de trafic sur le réseau secondaire.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
