@@ -10,7 +10,7 @@
 \usepackage{pgfplots} 
 \usepackage{sistyle} 
 \usepackage{xcolor}
-
+\usepackage{booktabs}
 % Configuration Beamer
 \setbeamertemplate{caption}[numbered]
 \definecolor{vertfoncé}{rgb}{0.0, 0.5, 0.0}
@@ -438,8 +438,266 @@ Hors IDF :transports en commun = influence négatif $\Delta AIC = -522$
 \includegraphics[width=1\textwidth,height=0.95\textheight,keepaspectratio]{carte_clusters_dep.png}
 \end{frame}
 
+
+
+
+
+
+
+
+\appendix
+
+% ============================================================
+% SLIDE 1 : Infrastructures routières (sans log) - mod1 & mod2
+% ============================================================
+\begin{frame}{Annexe : Infrastructures routières (sans transformation)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\aboverulesep}{0.6pt}
+\setlength{\belowrulesep}{0.6pt}
+
+\textbf{Modèle 1 --- France métropolitaine ($n = 96$, AIC = $9\,525{,}4$)}\par
+{\tiny Dév. nulle : $15\,893{,}3$ (95 ddl) \quad|\quad Dév. rés. : $8\,771{,}5$ (90 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                & $-6{,}403$                 & $< 2 \times 10^{-16}$    & \texttt{***} \\
+Autoroutes (km)            & $-4{,}966 \times 10^{-4}$  & $5{,}55 \times 10^{-16}$ & \texttt{***} \\
+Routes nationales (km)     & $-8{,}243 \times 10^{-4}$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+Routes dép. et comm. (km)  & $-4{,}488 \times 10^{-5}$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+Pistes cyclables (km)      & $7{,}602 \times 10^{-5}$   & $2{,}84 \times 10^{-11}$ & \texttt{***} \\
+Voies vertes (km)          & $-4{,}018 \times 10^{-4}$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+
+\textbf{Modèle 2 --- Métropole hors Paris ($n = 95$, AIC = $7\,246{,}8$)}\par
+{\tiny Dév. nulle : $10\,329{,}7$ (94 ddl) \quad|\quad Dév. rés. : $6\,503{,}4$ (89 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                & $-6{,}640$                 & $< 2 \times 10^{-16}$ & \texttt{***} \\
+Autoroutes (km)            & $5{,}393 \times 10^{-4}$   & $< 2 \times 10^{-16}$ & \texttt{***} \\
+Routes nationales (km)     & $1{,}068 \times 10^{-4}$   & $0{,}207$             & --           \\
+Routes dép. et comm. (km)  & $-4{,}420 \times 10^{-5}$  & $< 2 \times 10^{-16}$ & \texttt{***} \\
+Pistes cyclables (km)      & $-2{,}325 \times 10^{-6}$  & $0{,}844$             & --           \\
+Voies vertes (km)          & $-4{,}060 \times 10^{-4}$  & $< 2 \times 10^{-16}$ & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.08cm}
+{\tiny Codes : \texttt{***} $p < 0{,}001$, \texttt{**} $p < 0{,}01$, \texttt{*} $p < 0{,}05$, -- non significatif.}
+\end{frame}
+
+% ============================================================
+% SLIDE 2 : Infrastructures routières (avec log) - mod5 & mod5.5
+% ============================================================
+\begin{frame}{Annexe : Infrastructures routières (après $\ln(x + 1)$)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\aboverulesep}{0.6pt}
+\setlength{\belowrulesep}{0.6pt}
+
+\textbf{Modèle 5 --- France métropolitaine ($n = 96$, AIC = $8\,025{,}4$)}\par
+{\tiny Dév. nulle : $15\,893{,}3$ (95 ddl) \quad|\quad Dév. rés. : $7\,271{,}5$ (90 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                         & $-3{,}690258$ & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Pistes cyclables} + 1)$  & $0{,}120555$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Autoroutes} + 1)$        & $-0{,}064524$ & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Routes dép./comm.} + 1)$ & $-0{,}351529$ & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Routes nationales} + 1)$ & $-0{,}022424$ & $3{,}35 \times 10^{-15}$ & \texttt{***} \\
+$\ln(\text{Voies vertes} + 1)$      & $-0{,}110579$ & $< 2 \times 10^{-16}$    & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+
+\textbf{Modèle 5.5 --- Métropole hors Paris ($n = 95$, AIC = $7\,009{,}7$)}\par
+{\tiny Dév. nulle : $10\,329{,}7$ (94 ddl) \quad|\quad Dév. rés. : $6\,266{,}3$ (89 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                         & $-3{,}626552$ & $< 2 \times 10^{-16}$   & \texttt{***} \\
+$\ln(\text{Pistes cyclables} + 1)$  & $0{,}042343$  & $2{,}26 \times 10^{-9}$ & \texttt{***} \\
+$\ln(\text{Autoroutes} + 1)$        & $0{,}008211$  & $0{,}0415$              & \texttt{*}   \\
+$\ln(\text{Routes dép./comm.} + 1)$ & $-0{,}379265$ & $< 2 \times 10^{-16}$   & \texttt{***} \\
+$\ln(\text{Routes nationales} + 1)$ & $0{,}007632$  & $0{,}0138$              & \texttt{*}   \\
+$\ln(\text{Voies vertes} + 1)$      & $-0{,}073962$ & $< 2 \times 10^{-16}$   & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.08cm}
+{\tiny Codes : \texttt{***} $p < 0{,}001$, \texttt{**} $p < 0{,}01$, \texttt{*} $p < 0{,}05$, -- non significatif.}
+\end{frame}
+
+% ============================================================
+% SLIDE 3 : Modes de transport (sans log) - mod3 & mod3.5
+% ============================================================
+\begin{frame}{Annexe : Modes de transport (sans transformation)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\aboverulesep}{0.6pt}
+\setlength{\belowrulesep}{0.6pt}
+
+\textbf{Modèle 3 --- France hors Mayotte ($n = 100$, AIC = $6\,263{,}0$)}\par
+{\tiny Dév. nulle : $16\,154{,}2$ (99 ddl) \quad|\quad Dév. rés. : $5\,477{,}7$ (94 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                 & $-5{,}133006$ & $7{,}83 \times 10^{-16}$ & \texttt{***} \\
+Deux-roues motorisé (\%)    & $0{,}051877$  & $2{,}86 \times 10^{-13}$ & \texttt{***} \\
+Vélo (\%)                   & $-0{,}031692$ & $3{,}04 \times 10^{-5}$  & \texttt{***} \\
+Transports en commun (\%)   & $-0{,}015143$ & $0{,}0168$               & \texttt{*}   \\
+Voiture (\%)                & $-0{,}029538$ & $6{,}40 \times 10^{-6}$  & \texttt{***} \\
+Marche (\%)                 & $0{,}045049$  & $3{,}45 \times 10^{-7}$  & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+
+\textbf{Modèle 3.5 --- Hors Île-de-France ($n = 92$, AIC = $5\,050{,}6$)}\par
+{\tiny Dév. nulle : $6\,516{,}5$ (91 ddl) \quad|\quad Dév. rés. : $4\,339{,}8$ (86 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                 & $-3{,}787350$ & $3{,}61 \times 10^{-6}$ & \texttt{***} \\
+Deux-roues motorisé (\%)    & $0{,}042501$  & $6{,}87 \times 10^{-6}$ & \texttt{***} \\
+Vélo (\%)                   & $-0{,}060079$ & $5{,}79 \times 10^{-9}$ & \texttt{***} \\
+Transports en commun (\%)   & $-0{,}024567$ & $0{,}001246$            & \texttt{**}  \\
+Voiture (\%)                & $-0{,}043942$ & $2{,}00 \times 10^{-7}$ & \texttt{***} \\
+Marche (\%)                 & $0{,}036916$  & $0{,}000949$            & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.08cm}
+{\tiny Codes : \texttt{***} $p < 0{,}001$, \texttt{**} $p < 0{,}01$, \texttt{*} $p < 0{,}05$, -- non significatif.}
+\end{frame}
+
+% ============================================================
+% SLIDE 4 : Modes de transport (avec log) - mod6 & mod6.5
+% ============================================================
+\begin{frame}{Annexe : Modes de transport (après $\ln(x)$)}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\aboverulesep}{0.6pt}
+\setlength{\belowrulesep}{0.6pt}
+
+\textbf{Modèle 6 --- France hors Mayotte ($n = 100$, AIC = $5\,823{,}0$)}\par
+{\tiny Dév. nulle : $16\,154{,}2$ (99 ddl) \quad|\quad Dév. rés. : $5\,037{,}7$ (94 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                   & $-6{,}638634$ & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Marche})$          & $0{,}460949$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Vélo})$            & $-0{,}061794$ & $4{,}93 \times 10^{-13}$ & \texttt{***} \\
+$\ln(\text{Voiture})$         & $-0{,}358845$ & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Deux-roues mot.})$ & $0{,}289922$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Transp. en comm.})$& $0{,}046823$  & $7{,}18 \times 10^{-12}$ & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+
+\textbf{Modèle 6.5 --- Hors Île-de-France ($n = 92$, AIC = $4\,528{,}3$)}\par
+{\tiny Dév. nulle : $6\,516{,}5$ (91 ddl) \quad|\quad Dév. rés. : $3\,817{,}5$ (86 ddl)\par}\vspace{1.5pt}
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)                   & $-0{,}89143$  & $0{,}164$                & --           \\
+$\ln(\text{Deux-roues mot.})$ & $0{,}25989$   & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Voiture})$         & $-1{,}59523$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Transp. en comm.})$& $-0{,}09655$  & $1{,}52 \times 10^{-10}$ & \texttt{***} \\
+$\ln(\text{Vélo})$            & $-0{,}10457$  & $< 2 \times 10^{-16}$    & \texttt{***} \\
+$\ln(\text{Marche})$          & $0{,}42407$   & $< 2 \times 10^{-16}$    & \texttt{***} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.08cm}
+{\tiny Codes : \texttt{***} $p < 0{,}001$, \texttt{**} $p < 0{,}01$, \texttt{*} $p < 0{,}05$, -- non significatif.}
+\end{frame}
+
+
+% ============================================================
+% SLIDE 5 : Tranches d'âge (mod4 corrigé) + Comparaison AIC
+% ============================================================
+\begin{frame}{Annexe : Tranches d'âge et comparaison des AIC}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\setlength{\aboverulesep}{1.5pt}
+\setlength{\belowrulesep}{1.5pt}
+
+\textbf{Modèle 4 --- Tranches d'âge ($n = 100$, AIC = $7\,950{,}9$)}\\[2pt]
+\begin{tabular}{lrrc}
+\toprule
+\textbf{Variable} & \textbf{Coef.} & \textbf{$p$-value} & \textbf{Signif.} \\
+\midrule
+(Intercept)   & $-1{,}796255$ & $3{,}45 \times 10^{-9}$ & \texttt{***} \\
+15--24 ans    & $-0{,}166628$ & $< 2 \times 10^{-16}$   & \texttt{***} \\
+25--39 ans    & $0{,}159744$  & $< 2 \times 10^{-16}$   & \texttt{***} \\
+40--54 ans    & $-0{,}246429$ & $< 2 \times 10^{-16}$   & \texttt{***} \\
+55--64 ans    & $-0{,}123138$ & $< 2 \times 10^{-16}$   & \texttt{***} \\
+65 ans et +   & $0{,}003732$  & $0{,}218$               & --           \\
+\midrule
+\multicolumn{4}{l}{\tiny Déviance nulle : $16\,154{,}2$ (99 ddl) \quad|\quad Déviance résiduelle : $7\,165{,}6$ (94 ddl)} \\
+\multicolumn{4}{l}{\tiny Référence : moins de 15~ans (1 observation manquante exclue).} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.35cm}
+
+\textbf{Synthèse comparative des AIC (sans log vs avec log)}\\[2pt]
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Famille de modèles} & \textbf{$n$} & \textbf{AIC brut} & \textbf{AIC log} & \textbf{$\Delta$AIC} \\
+\midrule
+Infrastructures (\texttt{mod1} vs \texttt{mod5})                & 96  & $9\,525{,}4$ & $8\,025{,}4$ & $-1\,500{,}0$ \\
+Infrastructures hors Paris (\texttt{mod2} vs \texttt{mod5.5})   & 95  & $7\,246{,}8$ & $7\,009{,}7$ & $-237{,}1$ \\
+Modes de transport (\texttt{mod3} vs \texttt{mod6})             & 100 & $6\,263{,}0$ & $5\,823{,}0$ & $-440{,}0$ \\
+Modes de transport hors IdF (\texttt{mod3.5} vs \texttt{mod6.5})& 92  & $5\,050{,}6$ & $4\,528{,}3$ & $-522{,}3$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+{\tiny Codes : \texttt{***} $p < 0{,}001$, \texttt{**} $p < 0{,}01$, \texttt{*} $p < 0{,}05$, -- non significatif.}
+\end{frame}
+
+\begin{frame}{Annexe 10}
+\begin{columns}
+\hspace{-1.2 cm}
+\begin{column}{0.48 \textwidth}
+
+\begin{figure}
+\includegraphics[scale=0.37]{freq=f(piste_cyclables).png}
+\end{figure}
+\end{column}
+
+\begin{column}{0.48 \textwidth}
+\begin{figure}
+\includegraphics[scale=0.37]{freq=f(moto).png}
+\end{figure}
+\end{column}
+
+
+
+\end{columns}
+\end{frame}
+
+
+
+
 % Annexe 5 : Résultats fréquence (taux par catégorie et prédictions)
-\begin{frame}{Annexe 5 - Fréquence : taux par catégorie et prédictions}
+\begin{frame}{Annexe 11 - Fréquence : taux par catégorie et prédictions}
 \begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
     \centering
@@ -454,8 +712,6 @@ Hors IDF :transports en commun = influence négatif $\Delta AIC = -522$
   \end{column}
 \end{columns}
 \end{frame}
-
-
 
 
 \end{document}
