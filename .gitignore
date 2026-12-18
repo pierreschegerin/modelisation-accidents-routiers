@@ -1,5 +1,5 @@
 *.DS_Store
-*.csv
+.csv
 .Rproj.user
 *.history
 *.aux
