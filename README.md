@@ -4,6 +4,8 @@ Projet de mathématiques appliquées (1A, ENSIMAG) – équipe 55.
 
 Étude de l'accidentologie routière à partir des bases de l'ONISR (accidents corporels de l'année 2018) : construction de scores de sévérité, modèle linéaire, partitionnement et régression de Poisson.
 
+[Télécharger le rapport](modellineaire/rapport.pdf?raw=true)
+
 ## Table des matières
 
 - [Aperçu du projet](#aperçu-du-projet)
